@@ -8,6 +8,7 @@ from paa.build_state import BuildState
 from paa.compute.ephemeris import validate_ephemeris_rows
 from paa.paths import resolve_site_year_dir, site_year_dir
 from paa.validate.galactic_centre import validate_galactic_centre
+from paa.validate.planetary import validate_planetary
 
 
 def validation_failures(
@@ -47,6 +48,7 @@ def validation_failures(
         failures.extend(provenance_failures)
         if not provenance_failures:
             failures.extend(validate_galactic_centre(state))
+            failures.extend(validate_planetary(data_dir, year, state.zone))
     except (OSError, ValueError, KeyError, RuntimeError, TypeError) as error:
         failures.append(f"Galactic Centre scientific validation: {error}")
     return failures

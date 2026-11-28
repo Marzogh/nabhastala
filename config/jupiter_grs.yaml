@@ -1,0 +1,14 @@
+version: 1
+source: https://skyandtelescope.org/stargazing-and-observing/interactive-stargazing-tools/transit-times-of-jupiters-great-red-spot/
+retrieved_on: '2026-11-28'
+reference_kind: published prediction model based on JUPOS trends
+reference_utc: '2026-06-01T00:00:00+00:00'
+longitude_system: 'Jovian System II, west positive'
+longitude_deg: 91.0
+drift_deg_per_month: 1.75
+drift_month_days: 30.436875
+valid_from_utc: '2026-06-01T00:00:00+00:00'
+valid_until_utc: '2027-06-01T00:00:00+00:00'
+validity_basis: Local one-year cap on the published forecast. The source does not specify a statistical uncertainty.
+projection_planetodetic_latitude_deg: -22.0
+viewing_half_width_deg: 45.0

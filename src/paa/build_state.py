@@ -21,7 +21,10 @@ SECTION_ORDER = [
     "sun_moon",
     "milky_way",
     "planets",
+    "planetary_nights",
     "moons",
+    "satellite_systems",
+    "jupiter_grs",
     "minor_planets",
     "comets",
     "occultations",
@@ -43,7 +46,10 @@ SECTION_DEPS = {
     "sun_moon": {"ephemeris", "galactic_centre"},
     "milky_way": {"sun_moon", "galactic_centre"},
     "planets": {"ephemeris"},
+    "planetary_nights": set(),
     "moons": {"planets"},
+    "satellite_systems": set(),
+    "jupiter_grs": {"satellite_systems", "planetary_nights"},
     "minor_planets": set(),
     "comets": set(),
     "occultations": set(),
@@ -92,7 +98,18 @@ SECTION_OUTPUTS = {
         "galactic_centre_policy.json",
     ],
     "planets": ["planet_visibility_daily.csv", "planet_visibility_monthly_summary.csv"],
+    "planetary_nights": [
+        "planet_observing_nights.csv", "planet_observing_events.csv",
+        "planet_observing_intervals.csv", "planetary-nights-index.json.gz",
+        *(f"planetary-nights-{month:02d}.json.gz" for month in range(1, 13)),
+    ],
     "moons": ["jupiter_moons.csv", "saturn_moons.csv"],
+    "satellite_systems": [
+        "satellite-systems.json", "satellite-events.json.gz", "satellite_events.csv",
+        *(f"satellite-{system}-{month:02d}.json.gz"
+          for system in ("jupiter", "saturn") for month in range(1, 13)),
+    ],
+    "jupiter_grs": ["jupiter-grs.json.gz", "jupiter_grs_events.csv", "jupiter_grs_intervals.csv"],
     "minor_planets": ["minor_planets.csv"],
     "comets": ["comets.csv"],
     "occultations": ["lunar_occultations.csv"],
@@ -113,6 +130,7 @@ SECTION_CONFIG = {
     "sun_moon": ("darkness", "moon"),
     "milky_way": ("milky_way",),
     "planets": ("planets",),
+    "planetary_nights": ("planets",),
     "minor_planets": ("minor_planets", "comets"),
     "comets": ("comets",),
     "occultations": ("occultations",),
@@ -120,17 +138,24 @@ SECTION_CONFIG = {
 }
 SECTION_CONFIG_FILES = {
     "moons": ("horizons_objects.yaml",),
+    "satellite_systems": ("horizons_objects.yaml",),
+    "jupiter_grs": ("jupiter_grs.yaml",),
     "minor_planets": ("horizons_objects.yaml",),
     "comets": ("horizons_objects.yaml",),
     "meteors": ("meteor_showers.yaml",),
 }
 SECTION_CODE = {
+    "planetary_nights": ("planetary_nights", "planets", "ephemeris", "galactic_centre"),
+    "satellite_systems": ("satellite_systems", "satellite_shadow", "planetary_nights", "galactic_centre"),
+    "jupiter_grs": ("jupiter_grs", "satellite_systems", "planetary_nights", "galactic_centre"),
     "sun_moon": ("sun_moon", "dark_windows"),
     "milky_way": ("milky_way", "dark_windows", "sun_moon"),
     "moons": ("moons",),
     "comets": ("minor_planets",),
     "ui_notes_bundle": ("ui_notes",),
 }
+# Older editions without planner datasets can still be validated and rendered.
+ADDITIVE_SECTIONS = {"planetary_nights", "satellite_systems", "jupiter_grs"}
 IERS_SECTIONS = {"planets", "moons", "meteors", "conjunctions"}
 COMPUTE = Path(__file__).with_name("compute")
 RENDER = Path(__file__).with_name("render")
@@ -218,7 +243,12 @@ class BuildState:
                 "astropy": version("astropy"),
                 "table_sha256": self.hash(table),
             }
-        if section in {"ephemeris", "galactic_centre", "occultations", "phenomena"}:
+        if section == "satellite_systems":
+            source = Path(__file__).with_name("sources")
+            inputs["horizons"] = {
+                name: self.hash(source / name) for name in ("horizons.py", "horizons_apparent.py")
+            }
+        if section in ADDITIVE_SECTIONS | {"ephemeris", "galactic_centre", "occultations", "phenomena"}:
             kernel = self.hash(self.kernel_path)
             if kernel is None:
                 raise RuntimeError(
@@ -250,6 +280,10 @@ class BuildState:
         failures = []
         for section in SECTION_ORDER:
             entry = manifest.get(section, {})
+            if section in ADDITIVE_SECTIONS and not entry and not any(
+                (self.edition / "data" / name).exists() for name in SECTION_OUTPUTS[section]
+            ):
+                continue
             hashes = self.outputs(section)
             if not hashes or entry.get("outputs") != hashes:
                 failures.append(f"{section} missing or changed outputs; rebuild {section}")

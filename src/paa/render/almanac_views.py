@@ -333,6 +333,8 @@ def _moon_instrument(year: int, data_dir: Path, filename: str, system: str) -> d
                     "moon_index": moon_index[row.get("moon", "")],
                     "datetime_local": row.get("datetime_local", ""),
                     "offset_arcsec": offset,
+                    "dra_arcsec": _number(row.get("dra_arcsec")),
+                    "ddec_arcsec": _number(row.get("ddec_arcsec")),
                     "x_pct": 50 + offset / extent * 46,
                     "y_pct": (timestamp - start).total_seconds() / span_seconds * 100,
                 }
@@ -884,18 +886,27 @@ def build_month_guide(
     for row in _month_rows(data_dir, "milky_way_windows.csv", year, month):
         milky_by_date[row.get("date", "")].append(row)
     planets_by_date: dict[str, list[dict[str, object]]] = defaultdict(list)
-    for row in _month_rows(data_dir, "planet_visibility_daily.csv", year, month):
-        altitude = _number(row.get("twilight_max_altitude_deg"))
-        if altitude is None or altitude <= 0 or not row.get("twilight_best_time_local"):
-            continue
-        planets_by_date[row.get("date", "")].append(
-            {
-                "planet": row.get("planet", ""),
-                "time": row.get("twilight_best_time_local", ""),
-                "altitude": altitude,
-                "rating": row.get("visibility_rating", "unavailable"),
-            }
+    observing_nights = data_dir / "planet_observing_nights.csv"
+    if observing_nights.is_file():
+        planetary_rows = (
+            (row["observing_date"], row["best_altitude_deg"], row["best_time_local"],
+             row["altitude_rating"], row["planet"].capitalize())
+            for row in _read_rows(data_dir, observing_nights.name)
+            if row["observing_date"].startswith(f"{year}-{month:02d}-")
         )
+    else:
+        planetary_rows = (
+            (row.get("date", ""), row.get("twilight_max_altitude_deg"),
+             row.get("twilight_best_time_local"), row.get("visibility_rating", "unavailable"),
+             row.get("planet", ""))
+            for row in _month_rows(data_dir, "planet_visibility_daily.csv", year, month)
+        )
+    for night_date, height, instant, rating, planet in planetary_rows:
+        altitude = _number(height)
+        if altitude is not None and altitude > 0 and instant:
+            planets_by_date[night_date].append(
+                {"planet": planet, "time": instant, "altitude": altitude, "rating": rating}
+            )
     twilight_by_date = {row["date"]: row for row in _read_rows(data_dir, "sun_twilight.csv")}
 
     def following_dawn(row):
