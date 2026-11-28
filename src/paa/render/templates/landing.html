@@ -1,33 +1,45 @@
 {% extends "base.html" %}
+{% block page_head %}
+<link rel="stylesheet" href="{{ asset_prefix }}entry.css">
+<script type="module" src="{{ asset_prefix }}homepage.js"></script>
+{% endblock %}
 {% block content %}
-  <div class="page-shell landing-page">
-    <section id="horizons" class="horizons" aria-labelledby="landing-title">
-      <header class="section-heading">
-        <h1 id="landing-title">Choose an observing location</h1>
-      </header>
-      <div class="horizon-grid">
-        {% for edition in editions %}
-          <article class="horizon-card">
-            <figure class="horizon-card__art">
-              <img class="theme-art theme-art--light" src="assets/art/heroes/{{ edition.slug }}-light.webp" width="1440" height="480" alt="" loading="lazy">
-              <img class="theme-art theme-art--dark" src="assets/art/heroes/{{ edition.slug }}-dark.webp" width="1440" height="480" alt="" loading="lazy">
-            </figure>
-            <p class="horizon-card__number" aria-hidden="true">0{{ loop.index }}</p>
-            <h3>{{ edition.name }}</h3>
-            <p class="horizon-card__coordinates">{{ edition.horizon }}</p>
-            <p>{{ edition.timezone }}</p>
-            {% if edition.years %}
-              <div class="edition-links" aria-label="Available editions for {{ edition.name }}">
-                {% for item in edition.years %}
-                  <a href="{{ item.href }}">{{ item.year }} field almanac <span aria-hidden="true">→</span></a>
-                {% endfor %}
-              </div>
-            {% else %}
-              <p class="availability-note">No edition is available yet.</p>
-            {% endif %}
-          </article>
-        {% endfor %}
+<section class="intro" aria-labelledby="landing-title">
+  <h1 id="landing-title">One sky at three horizons.</h1>
+  <p>Astronomical almanacs and observing tools for South East Queensland, Southern Tasmania and the Malabar Coast.</p>
+  <p>Explore the night sky, find the best times to observe the Milky Way, and plan observations throughout the year.</p>
+</section>
+<section id="horizons" aria-labelledby="locations-title">
+  <div class="section-head"><h2 id="locations-title">Choose your observing location</h2></div>
+  <div class="regions">
+    {% for edition in editions %}
+    <article class="region" data-region-choice data-zone="{{ edition.timezone }}">
+      {% if edition.years %}<a class="art" href="{{ edition.today }}" aria-label="Open {{ edition.short_name }} Today">{% else %}<div class="art">{% endif %}
+        {% include "_entry_region_art.html" %}
+      {% if edition.years %}</a>{% else %}</div>{% endif %}
+      <h3>{% if edition.years %}<a href="{{ edition.today }}">{{ edition.short_name }}</a>{% else %}{{ edition.short_name }}{% endif %}</h3>
+      <p class="region-meta"><span>{{ edition.country }}</span><span class="coords">{{ edition.horizon }}</span></p>
+      {% if edition.years %}
+      <div class="region-actions">
+        <label class="edition edition-select" hidden>Edition
+          <select aria-label="Annual edition for {{ edition.short_name }}">
+            {% for item in edition.years %}<option value="{{ item.year }}" data-href="{{ item.href }}">{{ item.year }}</option>{% endfor %}
+          </select>
+        </label>
+        <a class="open" href="{{ edition.today }}">Open Today
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
+        </a>
       </div>
-    </section>
+      <p class="edition-fallback">{% for item in edition.years %}{% if not loop.first %} · {% endif %}<a href="{{ item.href }}">{{ item.year }} edition</a>{% endfor %}</p>
+      {% else %}<p>No edition is available yet.</p>{% endif %}
+    </article>
+    {% endfor %}
   </div>
+</section>
+<section class="tools" id="tools" aria-labelledby="tools-title">
+  <div class="section-head"><h2 id="tools-title">Explore the sky</h2><p>Available from your regional almanac</p></div>
+  <div class="tool-grid">
+    {% include "_homepage_tools.html" %}
+  </div>
+</section>
 {% endblock %}

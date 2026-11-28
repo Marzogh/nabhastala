@@ -1,22 +1,27 @@
-import {
-  createSky,
-  minute,
-  nextFixedObjectEvents,
-  starObject,
-  vector,
-} from "./astronomy.js";
+import { minute, nextFixedObjectEvents } from "./astronomy.js";
 import {
   drawChart,
   loadMilky,
   planetColors,
-  planets,
   skyCondition,
 } from "./sky-canvas.js";
-import { clearPlanetPortrait, listMediaCredits, showObjectMedia } from "./sky-media.js";
+import {
+  clearPlanetPortrait,
+  listMediaCredits,
+  showObjectMedia,
+} from "./sky-media.js";
 import { readEditions, setOptions } from "../edition-nav.js";
 import { createDatePicker } from "./sky-date.js";
-import { localInstants, localTime } from "./sky-time.js";
+import { localInstants, localTime, watchVisibleMinutes } from "./sky-time.js";
 
+import {
+  bodies,
+  direction,
+  getJson,
+  getSkyResources,
+  loadSkyEdition,
+  searchCatalogue,
+} from "./resources.js";
 import { observingDate } from "../planetary/data.js";
 
 const $ = (id) => document.getElementById(id);
@@ -43,14 +48,6 @@ const toggles = [
   "grid",
   "milky",
 ];
-const bodies = planets.map((id) => ({
-  id,
-  name: id,
-  type: id === "Sun" ? "Star" : id === "Moon" ? "Natural satellite" : "Planet",
-  kind: "body",
-}));
-const direction = (az) =>
-  ["N", "NE", "E", "SE", "S", "SW", "W", "NW"][Math.round(az / 45) % 8];
 const missing = "—";
 const editions = new Map();
 const planetaryEditions = new Set();
@@ -90,38 +87,17 @@ function editionPath(id, year) {
   return new URL(`../../../${directory}/${year}/`, location.href);
 }
 
-async function getJson(path) {
-  const response = await fetch(path);
-  if (!response.ok) throw new Error(`Sky data unavailable: ${response.status}`);
-  return response.json();
-}
-
 function getEdition(id, year) {
   const key = `${id}/${year}`;
   if (!editions.has(key)) {
-    const path = editionPath(id, year);
     editions.set(
       key,
-      Promise.all([
-        getJson(new URL("assets/data/sky-data.json", path)),
-        getJson(new URL(`orientation-${year}.json`, import.meta.url)),
-      ]).then(([ephemeris, orientation]) => {
-        if (
-          !ephemeris.start || ephemeris.year !== year ||
-          ephemeris.timezone !== sites.get(id).zone
-        ) throw new Error("Incomplete sky data");
-        return {
-          key,
-          year,
-          localStop: Date.parse(ephemeris.localStop),
-          model: createSky(ephemeris, orientation),
-          events: null,
-          path,
-        };
-      }).catch((error) => {
-        editions.delete(key);
-        throw error;
-      }),
+      loadSkyEdition(editionPath(id, year), year, sites.get(id).zone)
+        .then((edition) => ({ ...edition, key }))
+        .catch((error) => {
+          editions.delete(key);
+          throw error;
+        }),
     );
   }
   return editions.get(key);
@@ -200,6 +176,8 @@ function updateLinks(year) {
   links[1].href = new URL("months/01.html", path);
   links[2].href = new URL("sky/index.html", path);
   links[3].href = new URL("data/index.html", path);
+  const today = document.querySelector('[data-view-link="today"]');
+  if (today) today.href = new URL("../index.html", path);
   let planetary = document.querySelector('[data-view-link="planetary"]');
   if (planetaryEditions.has(`${site}/${year}`)) {
     if (!planetary) {
@@ -225,7 +203,11 @@ function updateLinks(year) {
 function stateParams(fixed = !live) {
   const query = new URLSearchParams();
   if (site !== homeSite) query.set("site", site);
-  if (!fixed && Number(localTime(instant, sites.get(site).zone).date.slice(0, 4)) !== homeYear) {
+  if (
+    !fixed &&
+    Number(localTime(instant, sites.get(site).zone).date.slice(0, 4)) !==
+      homeYear
+  ) {
     query.set("now", "1");
   }
   if (fixed) {
@@ -272,8 +254,11 @@ function isBoundaryInstant(time) {
   if (live || !boundaryYear || !Number.isFinite(time)) return false;
   const { date, time: wallTime } = localTime(time, sites.get(site).zone);
   const previous = datePicker.range(site, boundaryYear);
-  return Boolean(previous && date === `${boundaryYear + 1}-01-01` &&
-    wallTime < "12:00" && time >= previous.stop && time < previous.paddingStop);
+  return Boolean(
+    previous && date === `${boundaryYear + 1}-01-01` &&
+      wallTime < "12:00" && time >= previous.stop &&
+      time < previous.paddingStop,
+  );
 }
 
 async function setTime(time, historyMethod) {
@@ -334,7 +319,8 @@ function loadEvents(edition) {
       .catch(() => {});
   }
   if (
-    edition.localStop - instant < 48 * 60 * minute && !edition.nextEventRequest &&
+    edition.localStop - instant < 48 * 60 * minute &&
+    !edition.nextEventRequest &&
     datePicker.range(site, edition.year + 1)
   ) {
     const next = editionPath(site, edition.year + 1);
@@ -404,7 +390,9 @@ function renderReadout(sun) {
   const position = active.model.position(object, instant);
   const events = eventTimes(object);
   $("objName").textContent = object.name;
-  const selectionTime = instant, selectionSite = site, selectionObject = object.id;
+  const selectionTime = instant,
+    selectionSite = site,
+    selectionObject = object.id;
   let context;
   if (["Jupiter", "Saturn"].includes(object.id)) {
     const zone = sites.get(site).zone;
@@ -412,8 +400,15 @@ function renderReadout(sun) {
     if (planetaryEditions.has(`${site}/${year}`)) {
       context = {
         instant,
-        edition: { site, year, zone, path: year === active.year ? active.path : editionPath(site, year) },
-        isCurrent: () => instant === selectionTime && site === selectionSite && selected === selectionObject,
+        edition: {
+          site,
+          year,
+          zone,
+          path: year === active.year ? active.path : editionPath(site, year),
+        },
+        isCurrent: () =>
+          instant === selectionTime && site === selectionSite &&
+          selected === selectionObject,
       };
     }
   }
@@ -519,24 +514,7 @@ function closeSearch() {
 }
 
 function search() {
-  const query = $("search").value.trim().toLowerCase();
-  if (!query || !catalogue) return [];
-  const matches = [];
-  for (const item of catalogue.values()) {
-    const names = [item.id, item.name, item.alias].filter(Boolean).map(
-      (value) => value.toLowerCase(),
-    );
-    if (!names.some((name) => name.includes(query))) continue;
-    const rank = names.includes(query)
-      ? 0
-      : names.some((name) => name.startsWith(query))
-      ? 1
-      : 2;
-    matches.push({ item, rank });
-  }
-  return matches.sort((a, b) => a.rank - b.rank).slice(0, 10).map(({ item }) =>
-    item
-  );
+  return catalogue ? searchCatalogue(catalogue, $("search").value) : [];
 }
 
 function showSearch() {
@@ -609,7 +587,9 @@ function manualInput() {
 function loadURL() {
   const query = new URLSearchParams(location.search);
   site = datePicker.hasSite(query.get("site")) ? query.get("site") : homeSite;
-  if (!datePicker.hasSite(site)) throw new Error("No sky data for this location");
+  if (!datePicker.hasSite(site)) {
+    throw new Error("No sky data for this location");
+  }
   selected = catalogue.has(query.get("object"))
     ? query.get("object")
     : "Neptune";
@@ -635,22 +615,31 @@ function loadURL() {
     ? choices[0]
     : choices.find((choice) => localTime(choice, zone).offset === offset);
   const now = Date.now();
-  const explicit = query.has("date") || query.has("time") || query.has("offset");
+  const explicit = query.has("date") || query.has("time") ||
+    query.has("offset");
   live = !explicit && (query.has("now") ||
     Number(localTime(now, zone).date.slice(0, 4)) === homeYear) &&
     datePicker.supports(site, now);
   boundaryYear = explicit && /^\d{4}$/.test(query.get("edition") || "")
     ? Number(query.get("edition"))
     : undefined;
-  const available = datePicker.supports(site, requested) || isBoundaryInstant(requested);
+  const available = datePicker.supports(site, requested) ||
+    isBoundaryInstant(requested);
   if (explicit && !available) {
-    toast("That date or time is unavailable. Showing the nearest time in this edition.");
+    toast(
+      "That date or time is unavailable. Showing the nearest time in this edition.",
+    );
   }
   updateSite();
   updateMagnitudeLabels();
   stopPlayback();
-  setTime(live ? now : available ? requested :
-    datePicker.closest(site, homeYear, requested ?? now));
+  setTime(
+    live
+      ? now
+      : available
+      ? requested
+      : datePicker.closest(site, homeYear, requested ?? now),
+  );
 }
 
 function updateMagnitudeLabels() {
@@ -674,18 +663,29 @@ function wireControls() {
     site = siteInput.value;
     updateSite();
     const desired = live ? Date.now() : instant;
-    const year = Number(localTime(desired, sites.get(site).zone).date.slice(0, 4));
+    const year = Number(
+      localTime(desired, sites.get(site).zone).date.slice(0, 4),
+    );
     live = live && datePicker.supports(site, desired);
     setTime(datePicker.closest(site, year, desired), "pushState");
   });
   datePicker.onChange(() => {
     const { zone } = sites.get(site);
     const possible = localInstants(datePicker.value(), $("time").value, zone);
-    if (possible.length && !possible.some((time) => datePicker.supports(site, time))) {
+    if (
+      possible.length &&
+      !possible.some((time) => datePicker.supports(site, time))
+    ) {
       live = false;
       stopPlayback();
-      setTime(datePicker.closest(site, Number(datePicker.value().slice(0, 4)), possible[0]),
-        "pushState");
+      setTime(
+        datePicker.closest(
+          site,
+          Number(datePicker.value().slice(0, 4)),
+          possible[0],
+        ),
+        "pushState",
+      );
     } else {
       manualInput();
     }
@@ -815,23 +815,16 @@ function wireControls() {
   );
   new ResizeObserver(schedule).observe($("sky").parentElement);
   globalThis.addEventListener("popstate", loadURL);
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && live) setTime(Date.now());
-  });
-  // Check the minute rather than advancing a clock, including after a sleeping tab.
-  setInterval(() => {
-    const now = Date.now();
+  watchVisibleMinutes((now) => {
     if (live && Math.floor(now / minute) !== Math.floor(instant / minute)) {
       setTime(now);
     }
-  }, 1000);
+  });
 }
 
 try {
-  const [stellar, deepRows, mediaManifest, availableEditions] = await Promise.all([
-    ...["stars.json", "deep-sky.json", "media.json"].map((path) =>
-      getJson(new URL(path, import.meta.url))
-    ),
+  const [resources, availableEditions] = await Promise.all([
+    getSkyResources(),
     readEditions(catalogueURL),
   ]);
   for (const entry of availableEditions) {
@@ -842,24 +835,16 @@ try {
     availableEditions,
     sites,
   );
-  stars = stellar.stars.map(starObject);
-  figureStars = stellar.figureStars.map(starObject);
-  constellations = stellar.constellations;
-  chartColours = stellar.colourIndex;
-  colourIndex = { ...stellar.additionalColourIndex, ...chartColours };
-  deep = deepRows.map(([id, name, type, ra, dec, mag, alias]) => ({
-    id,
-    name,
-    type,
-    vector: vector(ra, dec),
-    mag,
-    alias,
-    kind: "deep",
-  }));
-  media = mediaManifest;
-  catalogue = new Map(
-    [...bodies, ...stars, ...deep].map((object) => [object.id, object]),
-  );
+  ({
+    stars,
+    figureStars,
+    constellations,
+    chartColours,
+    colourIndex,
+    deep,
+    media,
+    catalogue,
+  } = resources);
   listMediaCredits(media);
   wireControls();
   loadURL();

@@ -147,3 +147,33 @@ def test_rebuilding_one_edition_preserves_other_reviewed_years(
             years=(2027,), site_ids=("se_qld",), output_dir=output, destination=stage, retain=stage,
         )
     assert validate_release_tree(stage) == []
+
+
+def test_local_today_route_discovers_future_edition(tmp_path: Path) -> None:
+    from paa.render.html import render_landing_html
+
+    output = _release_fixture(tmp_path)
+    future = output / "se_qld/2032"
+    shutil.copytree(output / "se_qld/2026", future)
+    _write(future / "data/sun_twilight.csv", "date\n2032-02-29\n")
+    homepage = render_landing_html(output).read_text()
+    assert 'href="se_qld/"' in homepage
+    assert 'href="se_qld/2032/almanac.html"' in homepage
+    today = (output / "se_qld/index.html").read_text()
+    assert '<option value="2032">2032</option>' in today
+    assert 'id="toolSky"' not in today
+    entries = json.loads((output / "edition-catalog.json").read_text())
+    assert entries[1]["nights"] == ["2032-02"]
+    assert entries[1]["today"] == entries[0]["today"] == "se_qld/index.html"
+
+
+
+def test_release_manifest_does_not_hash_finder_metadata(tmp_path: Path) -> None:
+    for name in ("index.html", ".nojekyll", "sitemap.xml", "robots.txt", ".DS_Store"):
+        _write(tmp_path / name)
+    release_module._write_release_manifest(
+        tmp_path, years=(2026,), site_ids=("se_qld",), base_url=release_module.PUBLIC_BASE_URL,
+    )
+    _write(tmp_path / ".DS_Store", "Finder updated metadata during assembly")
+    assert ".DS_Store" not in json.loads((tmp_path / "release.json").read_text())["files_sha256"]
+    assert validate_release_tree(tmp_path) == []

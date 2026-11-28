@@ -37,16 +37,16 @@
     </script>
     <link rel="stylesheet" href="{{ asset_prefix }}styles.css?v=location-heroes-1">
     <link rel="stylesheet" href="{{ asset_prefix }}editorial.css?v=location-heroes-1">
-    <script defer src="{{ asset_prefix }}theme.js?v=stage-4a"></script>
+    <script defer src="{{ asset_prefix }}theme.js?v=regional-today"></script>
     <script defer src="{{ asset_prefix }}charts.js?v=ui-refine-1"></script>
-    <script defer src="{{ asset_prefix }}conditions.js?v=stage-5c"></script>
+    <script defer src="{{ asset_prefix }}conditions.js?v=regional-today"></script>
     <script type="module" src="{{ asset_prefix }}edition-nav.js"></script>
     {% block page_head %}{% endblock %}
   </head>
-  <body>
+  <body{% if page_class|default %} class="{{ page_class }}"{% endif %}>
     <a class="skip-link" href="#main-content">Skip to almanac</a>
     {% include "_site_header.html" %}
-    <main id="main-content" tabindex="-1">
+    <main id="main-content" tabindex="-1"{% if main_class|default %} class="{{ main_class }}"{% endif %}>
       {% block content %}{% endblock %}
     </main>
     {% include "_site_footer.html" %}

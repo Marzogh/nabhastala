@@ -4,6 +4,18 @@
     <form method="dialog"><button type="submit" autofocus>Close</button></form>
   </div>
   <div class="sources-content">
+    {% if root_prefix|default %}
+    <h3>Tonight and weather</h3>
+    <p>Observing nights run from local noon to the following local noon.
+      Twilight and lunar crossings come from the almanac. Moon-free darkness requires
+      the Moon to be below the almanac horizon during astronomical darkness.
+      The lunar diagram shows the published daily illumination sample.</p>
+    <p>Galactic Centre windows follow the edition’s observing criteria. The planetary
+      best times use the almanac’s altitude and solar-altitude criteria. A best time
+      does not establish naked-eye visibility.</p>
+    <p>Weather uses <a href="https://open-meteo.com/">Open-Meteo</a> forecasts for the
+      configured site. The forecast timestamp is independent of the selected chart time.</p>
+    {% endif %}
     <h3>Positions and events</h3>
     <p>Positions use <a href="https://rhodesmill.org/skyfield/">Skyfield</a>,
       the <a href="https://ssd.jpl.nasa.gov/planets/eph_export.html">JPL DE440s ephemeris</a>
@@ -36,7 +48,7 @@
     <ul>
       <li><a href="{{ asset_prefix }}fonts/OFL-Atkinson-Hyperlegible.txt">Atkinson Hyperlegible</a></li>
       <li><a href="{{ asset_prefix }}fonts/OFL-Noto-Sans-Devanagari.txt">Noto Sans Devanagari</a></li>
-      <li><a href="../../../assets/sky/D3-Celestial-LICENSE.txt">D3-Celestial BSD 3-Clause licence</a></li>
+      <li><a href="{{ root_prefix|default('../../../') }}assets/sky/D3-Celestial-LICENSE.txt">D3-Celestial BSD 3-Clause licence</a></li>
     </ul>
   </div>
 </dialog>

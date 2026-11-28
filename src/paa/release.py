@@ -11,7 +11,6 @@ from pathlib import Path, PurePosixPath
 from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit, urlunsplit
 
-from paa.edition_catalog import write_catalog
 from paa.paths import public_site_slug, site_year_dir
 
 PUBLIC_BASE_URL = "https://chipsncode.com/nabhastala"
@@ -57,6 +56,8 @@ def _map_public_target(
     site_ids: tuple[str, ...],
 ) -> PurePosixPath:
     parts = target.parts
+    if len(parts) == 2 and parts[0] in site_ids and parts[1] == "index.html":
+        return PurePosixPath("sites", public_site_slug(parts[0]), "index.html")
     if len(parts) >= 3 and parts[0] in site_ids and parts[1].isdigit():
         suffix = list(parts[2:])
         if suffix == ["almanac.html"]:
@@ -201,7 +202,7 @@ def _write_release_manifest(
     hashes = {
         path.relative_to(root).as_posix(): _sha256(path)
         for path in sorted(root.rglob("*"))
-        if path.is_file() and path.name != "release.json"
+        if path.is_file() and path.name not in {"release.json", ".DS_Store"}
     }
     (root / "release.json").write_text(
         json.dumps(
@@ -308,7 +309,7 @@ def assemble_release(
     retain: Path | None = None,
 ) -> Path:
     """Assemble validated local artifacts without recalculating astronomy."""
-    from paa.render.html import SITE_CATALOG, planetary_available, render_release_landing_html
+    from paa.render.html import SITE_CATALOG, planetary_available, render_regional_entries
 
     if not years or not site_ids:
         raise ValueError("At least one year and site are required")
@@ -417,23 +418,18 @@ def assemble_release(
             (staging / "downloads").mkdir(exist_ok=True)
             shutil.copy2(output_dir / "pdf" / pdf_name, staging / "downloads" / pdf_name)
 
-    editions = write_catalog(staging, SITE_CATALOG, public=True)
-    available = {(entry["site"], entry["year"]) for entry in editions}
-    catalog_years = tuple(sorted({year for _, year in available}))
+    editions, entry_pages = render_regional_entries(staging, public=True, config_dir=config_dir)
+    catalog_years = tuple(sorted({entry["year"] for entry in editions}))
     catalog_sites = tuple(dict.fromkeys(entry["site"] for entry in editions))
-    landing = render_release_landing_html(
-        staging / "index.html", years=catalog_years, site_ids=catalog_sites, available=available
-    )
-    landing.write_text(
-        _prepare_html(
-            landing.read_text(encoding="utf-8"),
-            source_file=PurePosixPath("index.html"),
-            destination_file=PurePosixPath("index.html"),
-            site_ids=site_ids,
-            base_url=base_url,
-        ),
-        encoding="utf-8",
-    )
+    for page in entry_pages:
+        route = PurePosixPath(page.relative_to(staging).as_posix())
+        page.write_text(
+            _prepare_html(
+                page.read_text(encoding="utf-8"),
+                source_file=route, destination_file=route, site_ids=site_ids, base_url=base_url,
+            ),
+            encoding="utf-8",
+        )
 
     _write_sitemap(staging, base_url)
     _write_release_manifest(

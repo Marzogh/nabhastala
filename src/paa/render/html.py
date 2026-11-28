@@ -4,15 +4,18 @@ import calendar
 import csv
 import gzip
 import json
+import posixpath
 import re
 import shutil
 from dataclasses import dataclass
 from importlib import resources
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from jinja2 import Environment, PackageLoader, StrictUndefined, select_autoescape
 
 from paa.compute.ephemeris import write_compact_sky_events
+from paa.config import load_sites
 from paa.edition_catalog import write_catalog
 from paa.paths import public_site_slug, resolve_site_year_dir, site_year_dir
 from paa.render.almanac_views import (
@@ -26,6 +29,7 @@ from paa.render.sky_charts import (
     generate_monthly_sky_charts,
     generate_placeholder_sky_charts,
 )
+from paa.render.today_data import write_night_summaries
 from paa.render.view_models import (
     format_display_value,
     format_duration_minutes,
@@ -274,11 +278,13 @@ def _environment() -> Environment:
 def _copy_static_assets(year_dir: Path, *, shared_sky_root: Path | None = None) -> None:
     static = resources.files("paa.render").joinpath("static")
     with resources.as_file(static) as static_path:
+        common_only = (
+            "planetary", "gc-*.js", "gc-planner.css",
+            "entry.css", "homepage.js", "today*.js", "today.css", "tools",
+        ) if shared_sky_root else ()
         shutil.copytree(
             static_path, year_dir / "assets", dirs_exist_ok=True,
-            ignore=shutil.ignore_patterns(
-                "sky", "sky.js", *(("planetary",) if shared_sky_root else ()), *(("gc-*.js", "gc-planner.css") if shared_sky_root else ()),
-            ),
+            ignore=shutil.ignore_patterns("sky", "sky.js", *common_only),
         )
         if shared_sky_root is not None:
             shutil.copytree(static_path / "sky", shared_sky_root, dirs_exist_ok=True)
@@ -306,119 +312,102 @@ def _identity_context() -> dict[str, str]:
     }
 
 
-def _edition_catalog(output_dir: Path) -> list[dict[str, object]]:
-    editions: list[dict[str, object]] = []
-    for site in SITE_CATALOG:
-        site_root = output_dir / str(site["id"])
-        years = (
-            sorted(
-                (
-                    int(path.name)
-                    for path in site_root.iterdir()
-                    if path.is_dir() and path.name.isdigit() and (path / "almanac.html").exists()
-                ),
-                reverse=True,
-            )
-            if site_root.exists()
-            else []
-        )
-        editions.append(
-            {
-                **site,
-                "years": [
-                    {
-                        "year": year,
-                        "href": f"{site['id']}/{year}/almanac.html",
-                    }
-                    for year in years
-                ],
+def _entry_sites(config_dir: Path) -> tuple[dict, ...]:
+    path = config_dir / "sites.yaml"
+    configured = {site.id: site for site in load_sites(path)} if path.is_file() else {}
+    result = []
+    for item in SITE_CATALOG:
+        site = configured.get(item["id"])
+        if site is not None:
+            item = {
+                **item, "timezone": site.timezone,
+                "latitude": site.latitude_deg, "longitude": site.longitude_deg,
             }
-        )
-    return editions
+        short_name, _, country = item["name"].rpartition(", ")
+        result.append({**item, "short_name": short_name, "country": country})
+    return tuple(result)
+
+
+def render_regional_entries(
+    root: Path, *, public: bool = False, config_dir: Path = Path("config"),
+) -> tuple[list[dict], list[Path]]:
+    """Create the location chooser and stable regional pages from available editions."""
+    sites = _entry_sites(config_dir)
+    zones = {x["id"]: ZoneInfo(x["timezone"]) for x in sites}
+    # The edition data is already validated. Read it once and create small monthly
+    # summary shards even for editions retained from a previous release.
+    for site in sites:
+        region = root / "sites" / site["slug"] if public else root / site["id"]
+        annual_name = "index.html" if public else "almanac.html"
+        for annual in region.glob(f"[0-9][0-9][0-9][0-9]/{annual_name}"):
+            write_night_summaries(annual.parent, zones[site["id"]])
+    editions = write_catalog(root, sites, public=public)
+    paths = []
+    locations = []
+    environment = _environment()
+    common = {**_identity_context(), "page_class": "nabhastala-entry", "main_class": "shell"}
+    for site in sites:
+        rows = sorted((x for x in editions if x["site"] == site["id"]),
+                      key=lambda x: x["year"], reverse=True)
+        region = {**site, "years": [{"year": row["year"], "href": row["annual"].removesuffix("index.html") if public else row["annual"]} for row in rows]}
+        locations.append(region)
+        if not rows:
+            continue
+        route = Path(rows[0]["today"])
+        region["today"] = route.parent.as_posix() + "/"
+        prefix = posixpath.relpath(".", route.parent.as_posix()) + "/"
+
+        def href(path, prefix=prefix):
+            return prefix + path if path else None
+
+        selected = rows[0]
+        sky = next((row["sky"]["url"] for row in rows if "sky" in row), None)
+        today = root / route
+        today.write_text(environment.get_template("regional_today.html").render(
+            **{**common, "page_class": "nabhastala-entry nabhastala-today"},
+            document_title=f"{site['short_name']} Today | Nabhastala",
+            page_description=f"Today’s observing conditions and night sky for {site['short_name']}.",
+            asset_prefix=prefix + "assets/", identity_href=prefix + "index.html", root_prefix=prefix,
+            site_name=None, year=None, planner_sources=True,
+            region=site, edition=site, editions=rows,
+            sky_href=href(sky) + "?now=1" if sky else None,
+            annual_href=href(selected["annual"]), data_href=href(selected.get("data")),
+            gc_href=href(selected.get("galacticCentre")),
+            planetary_href=href(selected.get("planetary")), months=selected["months"],
+            month_names=tuple(calendar.month_abbr),
+            nav_items=(
+                {"href": "#today", "label": "Today", "current": True},
+                *(({"href": href(sky) + "?now=1", "label": "Sky", "current": False, "view": "regional-sky"},)
+                  if sky else ()),
+                {"href": "#tools", "label": "Planners", "current": False},
+                {"href": "#edition", "label": "Almanac", "current": False},
+                {"href": "https://chipsncode.com/", "label": "Chips’nCode", "current": False},
+            ),
+        ), encoding="utf-8")
+        paths.append(today)
+    landing = root / "index.html"
+    landing.write_text(environment.get_template("landing.html").render(
+        **common, document_title="Nabhastala astronomy almanacs",
+        page_description=(
+            "Astronomy almanacs for South East Queensland, Southern Tasmania and the Malabar Coast."
+        ),
+        asset_prefix="assets/", identity_href="index.html", site_name=None, year=None,
+        nav_items=(
+            {"href": "#horizons", "label": "Locations", "current": False},
+            {"href": "#tools", "label": "Observing tools", "current": False},
+            {"href": "https://chipsncode.com/", "label": "Chips’nCode", "current": False},
+        ),
+        editions=locations,
+    ), encoding="utf-8")
+    return editions, [landing, *paths]
 
 
 def render_landing_html(output_dir: Path) -> Path:
-    """Render the development landing page from locally available editions."""
+    """Render the development landing page and its available regional entries."""
     output_dir.mkdir(parents=True, exist_ok=True)
     _copy_static_assets(output_dir)
-    page = (
-        _environment()
-        .get_template("landing.html")
-        .render(
-            **_identity_context(),
-            document_title="Nabhastala astronomy almanacs",
-            page_description=(
-                "Astronomy almanacs for South East Queensland, Southern Tasmania and the Malabar Coast."
-            ),
-            asset_prefix="assets/",
-            identity_href="index.html",
-            nav_items=(
-                {"href": "#horizons", "label": "Locations", "current": True},
-                {"href": "https://chipsncode.com/", "label": "Chips’nCode", "current": False},
-            ),
-            editions=_edition_catalog(output_dir),
-            site_name=None,
-            year=None,
-        )
-    )
-    write_catalog(output_dir, SITE_CATALOG)
-    output = output_dir / "index.html"
-    output.write_text(page, encoding="utf-8")
-    return output
-
-
-def render_release_landing_html(
-    destination: Path,
-    *,
-    years: tuple[int, ...],
-    site_ids: tuple[str, ...],
-    available: set[tuple[str, int]] | None = None,
-) -> Path:
-    """Render a release homepage that only links to included editions."""
-    selected = set(site_ids)
-    editions = [
-        {
-            **site,
-            "years": [
-                {
-                    "year": year,
-                    "href": f"sites/{site['slug']}/{year}/",
-                }
-                for year in sorted(years, reverse=True)
-                if available is None or (site["id"], year) in available
-            ]
-            if site["id"] in selected
-            else [],
-        }
-        for site in SITE_CATALOG
-    ]
-    page = (
-        _environment()
-        .get_template("landing.html")
-        .render(
-            **_identity_context(),
-            document_title="Nabhastala astronomy almanacs",
-            page_description=(
-                "Astronomy almanacs for South East Queensland, Southern Tasmania and the Malabar Coast."
-            ),
-            asset_prefix="assets/",
-            identity_href="index.html",
-            nav_items=(
-                {"href": "#horizons", "label": "Locations", "current": True},
-                {
-                    "href": "https://chipsncode.com/",
-                    "label": "Chips’nCode",
-                    "current": False,
-                },
-            ),
-            editions=editions,
-            site_name=None,
-            year=None,
-        )
-    )
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    destination.write_text(page, encoding="utf-8")
-    return destination
+    _, pages = render_regional_entries(output_dir)
+    return pages[0]
 
 
 def _render_data_library(
@@ -486,6 +475,7 @@ def _render_data_library(
             groups=groups,
             asset_prefix="../assets/",
             identity_href="../../../index.html",
+            today_href="../../index.html",
             annual_href="../almanac.html",
             nav_items=(
                 {"href": "../almanac.html", "label": "Annual", "current": False},
@@ -535,6 +525,7 @@ def _render_sky_tool(
             ),
             asset_prefix="../../../assets/",
             identity_href="../../../index.html",
+            today_href="../../index.html",
             annual_href="../almanac.html",
             nav_items=(
                 {"href": "../almanac.html", "label": "Annual", "current": False},
@@ -606,6 +597,7 @@ def _render_planetary(year_dir: Path, site: dict[str, object], year: int) -> Non
         planner_sources=True,
         asset_prefix="../../../assets/",
         identity_href="../../../index.html",
+        today_href="../../index.html",
         nav_items=(
             {"href": "../almanac.html", "label": "Annual", "current": False},
             {"href": "../months/01.html", "label": "Months", "current": False},
@@ -636,6 +628,7 @@ def _render_galactic_centre(
         planner_sources=True,
         asset_prefix="../../../assets/",
         identity_href="../../../index.html",
+        today_href="../../index.html",
         nav_items=(
             {"href": "../almanac.html", "label": "Annual", "current": False},
             {"href": "../months/01.html", "label": "Months", "current": False},
@@ -805,6 +798,7 @@ def render_annual_html(
             annual_href="../almanac.html",
             asset_prefix="../assets/",
             identity_href="../../../index.html",
+            today_href="../../index.html",
             nav_items=(
                 {"href": "../almanac.html", "label": "Annual", "current": False},
                 {"href": f"{month:02d}.html", "label": "Months", "current": True},
@@ -864,6 +858,7 @@ def render_annual_html(
         annual_href="almanac.html",
         asset_prefix="assets/",
         identity_href="../../index.html",
+        today_href="../index.html",
         nav_items=(
             {"href": "almanac.html", "label": "Annual", "current": True},
             {"href": "months/01.html", "label": "Months", "current": False},

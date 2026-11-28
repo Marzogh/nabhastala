@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+{% block page_head %}
+<link rel="stylesheet" href="{{ asset_prefix }}entry.css">
+<link rel="stylesheet" href="{{ asset_prefix }}today.css">
+<link rel="stylesheet" href="{{ asset_prefix }}sky/sky-shared.css">
+<script type="module" src="{{ asset_prefix }}today.js"></script>
+{% endblock %}
+{% block content %}
+
+<section class="region-head" id="today" data-region="{{ region.id }}" data-zone="{{ region.timezone }}" data-root="{{ root_prefix }}">
+<div>
+<p class="eyebrow">{{ region.country }} · {{ "%.1f"|format(region.latitude|abs) }}° {{ "S" if region.latitude < 0 else "N" }}, {{ "%.1f"|format(region.longitude|abs) }}° {{ "W" if region.longitude < 0 else "E" }}</p>
+<h1>{{ region.short_name }}</h1>
+<p class="region-meta">
+<span id="todayDate"></span>
+<span id="regionOffset"></span>
+</p>
+<a href="{{ root_prefix }}index.html">Change observing location</a>
+</div>
+<a aria-label="Open {{ region.short_name }} almanac" class="art" id="regionArt" href="{{ annual_href }}">
+{% include "_entry_region_art.html" %}
+</a>
+</section>
+<section class="band now" aria-labelledby="currentTitle">
+<div class="current-heading">
+<div>
+<h2 id="currentTitle">The sky now</h2>
+<div class="clockline">
+<span class="clock" id="clock">–</span>
+<span class="zone" id="zone"></span>
+</div>
+<p class="now-state" id="nowState">Current sky unavailable</p>
+<p class="muted small" id="nowDetail"></p>
+</div>
+</div>
+<div id="regionalSky">
+{% include "_today_sky.html" %}
+</div>
+</section>
+<section class="band" id="tonight">
+<div class="night-head">
+<div>
+<p class="eyebrow" id="nightLabel">Tonight</p>
+<h2 id="nightDate">Observing night</h2>
+<p>Times are local. The observing night continues into the following morning.</p>
+</div>
+<div class="date-nav">
+<button id="prev" aria-label="Previous observing night">‹</button>
+<input id="nightInput" type="date" aria-label="Observing night">
+<button id="next" aria-label="Next observing night">›</button>
+<button id="resetNight">Tonight</button>
+</div>
+</div>
+<div class="night-summary">
+<strong id="darkDuration">–</strong>
+<span id="darkDetail">of astronomical darkness with the Moon below the horizon</span>
+</div>
+<div class="timeline" role="img" id="nightTimeline" aria-label="Night observing timeline">
+<div class="time-grid">
+<div>
+</div>
+<div class="axis" id="nightAxis"></div>
+<div class="track-label">Twilight</div>
+<div class="track" id="twilightTrack">
+</div>
+<div class="track-label">Moon-free darkness</div>
+<div class="track moon" id="moonTrack">
+</div>
+<div class="track-label">Galactic Centre</div>
+<div class="track gc" id="gcTrack">
+</div>
+</div>
+<div class="legend">
+<span>
+<i class="key" style="background:#847b6d">
+</i>Before civil dusk / after civil dawn</span>
+<span>
+<i class="key" style="background:#4b566c">
+</i>Nautical twilight</span>
+<span>
+<i class="key" style="background:#263b56">
+</i>Astronomical twilight</span>
+<span>
+<i class="key" style="background:#0b1422">
+</i>Astronomical darkness</span>
+<span>
+<i class="key" style="background:#8caa80">
+</i>Moon-free darkness</span>
+</div>
+</div>
+<dl class="night-facts">
+<div>
+<dt>Astronomical dusk</dt>
+<dd id="dusk">
+</dd>
+</div>
+<div>
+<dt>Astronomical dawn</dt>
+<dd id="dawn">
+</dd>
+</div>
+<div>
+<dt id="lunarCrossingLabel">Moonrise</dt>
+<dd id="moonrise">
+</dd>
+</div>
+<div>
+<dt>Moon-free darkness ends</dt>
+<dd id="moonfree">
+</dd>
+</div>
+</dl>
+<div class="night-bottom">
+<a id="nightSky" hidden>Explore tonight’s sky →</a>
+<a id="monthNight" hidden>November observing guide →</a>
+</div>
+</section>
+<section class="band targets" aria-label="Moon and Galactic Centre">
+<div class="target">
+<h3>The Moon</h3>
+<div class="lunar">
+<svg id="moonDisc" class="moon-disc" viewBox="0 0 100 100" role="img" aria-label="Schematic lunar phase">
+</svg>
+<div>
+<p class="muted small">Illumination</p>
+<strong id="moonPhase">
+</strong>
+<p class="muted small"><span id="moonSet">
+</span>
+</p>
+</div>
+</div>
+<p id="moonNote">
+</p>
+<a id="moonLink" hidden>Find the Moon in the sky chart →</a>
+</div>
+<div class="target">
+<h3>Galactic Centre</h3>
+<p id="gcTitle" class="eyebrow gc-icon" style="margin-top:12px"></p>
+<p id="gcSummary"></p>
+<p class="muted small" id="gcNote"></p>
+<a id="gcLink" {% if gc_href %}href="{{ gc_href }}"{% else %}hidden{% endif %}>Open Galactic Centre planner →</a>
+</div>
+</section>
+<section class="band" id="planets">
+<div class="section-head">
+<h2>Planets tonight</h2>
+<a id="planetPlanner" {% if planetary_href %}href="{{ planetary_href }}"{% else %}hidden{% endif %}>Open planetary observing planner →</a>
+</div>
+<p class="muted small" style="margin:0 0 12px">Best observing times and altitudes. Times after midnight refer to the next morning.</p>
+<table class="planet-table">
+<thead>
+<tr>
+<th>Planet</th>
+<th>Best time</th>
+<th>Altitude</th>
+<th>Magnitude</th>
+<th>Sky chart</th>
+</tr>
+</thead>
+<tbody id="planetRows">
+</tbody>
+</table>
+</section>
+<section class="band" id="tools">
+<div class="section-head">
+<h2>Explore further</h2>
+<p>Dedicated observing tools</p>
+</div>
+<div class="tool-grid">
+{% if sky_href %}
+<article class="tool">
+<img class="tool-art" src="{{ asset_prefix }}art/tools/sky-chart.png" alt="" width="84" height="84" decoding="async">
+<div>
+<h3>
+<a id="toolSky" {% if sky_href %}href="{{ sky_href }}"{% else %}hidden{% endif %}>Interactive sky chart</a>
+</h3>
+<p>Explore any available date and time, from planets to deep-sky objects.</p>
+</div>
+</article>
+{% endif %}
+{% if gc_href %}
+<article class="tool">
+<img class="tool-art" src="{{ asset_prefix }}art/tools/galactic-centre.png" alt="" width="84" height="84" decoding="async">
+<div>
+<h3>
+<a id="toolGC" {% if gc_href %}href="{{ gc_href }}"{% else %}hidden{% endif %}>Galactic Centre planner</a>
+</h3>
+<p>Find dark observing windows and plan Milky Way composition.</p>
+</div>
+</article>
+{% endif %}
+{% if planetary_href %}
+<article class="tool">
+<img class="tool-art" src="{{ asset_prefix }}art/tools/planetary-observing.png" alt="" width="84" height="84" decoding="async">
+<div>
+<h3>
+<a id="toolPlanets" {% if planetary_href %}href="{{ planetary_href }}"{% else %}hidden{% endif %}>Planetary observing</a>
+</h3>
+<p>Annual visibility, planetary detail, and the moons of Jupiter and Saturn.</p>
+</div>
+</article>
+{% endif %}
+{% if data_href %}
+<article class="tool">
+<img class="tool-art" src="{{ asset_prefix }}art/tools/data-library.png" alt="" width="84" height="84" decoding="async">
+<div>
+<h3>
+<a id="toolData" {% if data_href %}href="{{ data_href }}"{% else %}hidden{% endif %}>Data library</a>
+</h3>
+<p>Published astronomical calculations and downloadable source files.</p>
+</div>
+</article>
+{% endif %}
+</div>
+</section>
+<section class="band" id="edition">
+<div class="section-head">
+<h2>Field almanac</h2>
+<label class="edition">Edition year<select id="year">
+{% for item in editions %}<option value="{{ item.year }}">{{ item.year }}</option>{% endfor %}
+</select>
+</label>
+<noscript>{% for item in editions %}<a href="{{ root_prefix }}{{ item.annual }}">{{ item.year }}</a> {% endfor %}</noscript>
+</div>
+<p class="muted">Monthly observing guides and annual astronomical highlights.</p>
+<nav class="month-list" id="months" aria-label="Monthly guides">
+{% for month, url in months.items() %}<a href="{{ root_prefix }}{{ url }}">{{ month_names[month|int] }}</a>{% endfor %}
+</nav>
+<div class="edition-links">
+<a id="annual" href="{{ annual_href }}">Annual almanac →</a>
+<a id="dataLibrary" {% if data_href %}href="{{ data_href }}"{% else %}hidden{% endif %}>Edition data →</a>
+</div>
+</section>
+{% endblock %}
+{% block after_footer %}
+{% include "_solar_filter.html" %}
+{% include "_sky_sources.html" %}
+{% endblock %}

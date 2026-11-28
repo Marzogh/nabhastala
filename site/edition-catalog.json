@@ -3,6 +3,7 @@
     "site": "se_qld",
     "name": "South East Queensland, Australia",
     "year": 2026,
+    "today": "sites/se-qld/index.html",
     "annual": "sites/se-qld/2026/index.html",
     "months": {
       "01": "sites/se-qld/2026/months/01.html",
@@ -19,6 +20,21 @@
       "12": "sites/se-qld/2026/months/12.html"
     },
     "data": "sites/se-qld/2026/data/index.html",
+    "nights": [
+      "2026-01",
+      "2026-02",
+      "2026-03",
+      "2026-04",
+      "2026-05",
+      "2026-06",
+      "2026-07",
+      "2026-08",
+      "2026-09",
+      "2026-10",
+      "2026-11",
+      "2026-12"
+    ],
+    "galacticCentre": "sites/se-qld/2026/galactic-centre/index.html",
     "planetary": "sites/se-qld/2026/planetary-observing/index.html",
     "sky": {
       "url": "sites/se-qld/2026/sky/index.html",
@@ -31,6 +47,7 @@
     "site": "se_qld",
     "name": "South East Queensland, Australia",
     "year": 2027,
+    "today": "sites/se-qld/index.html",
     "annual": "sites/se-qld/2027/index.html",
     "months": {
       "01": "sites/se-qld/2027/months/01.html",
@@ -47,6 +64,21 @@
       "12": "sites/se-qld/2027/months/12.html"
     },
     "data": "sites/se-qld/2027/data/index.html",
+    "nights": [
+      "2027-01",
+      "2027-02",
+      "2027-03",
+      "2027-04",
+      "2027-05",
+      "2027-06",
+      "2027-07",
+      "2027-08",
+      "2027-09",
+      "2027-10",
+      "2027-11",
+      "2027-12"
+    ],
+    "galacticCentre": "sites/se-qld/2027/galactic-centre/index.html",
     "planetary": "sites/se-qld/2027/planetary-observing/index.html",
     "sky": {
       "url": "sites/se-qld/2027/sky/index.html",
@@ -59,6 +91,7 @@
     "site": "southern_tasmania",
     "name": "Southern Tasmania, Australia",
     "year": 2026,
+    "today": "sites/southern-tasmania/index.html",
     "annual": "sites/southern-tasmania/2026/index.html",
     "months": {
       "01": "sites/southern-tasmania/2026/months/01.html",
@@ -75,6 +108,21 @@
       "12": "sites/southern-tasmania/2026/months/12.html"
     },
     "data": "sites/southern-tasmania/2026/data/index.html",
+    "nights": [
+      "2026-01",
+      "2026-02",
+      "2026-03",
+      "2026-04",
+      "2026-05",
+      "2026-06",
+      "2026-07",
+      "2026-08",
+      "2026-09",
+      "2026-10",
+      "2026-11",
+      "2026-12"
+    ],
+    "galacticCentre": "sites/southern-tasmania/2026/galactic-centre/index.html",
     "planetary": "sites/southern-tasmania/2026/planetary-observing/index.html",
     "sky": {
       "url": "sites/southern-tasmania/2026/sky/index.html",
@@ -87,6 +135,7 @@
     "site": "southern_tasmania",
     "name": "Southern Tasmania, Australia",
     "year": 2027,
+    "today": "sites/southern-tasmania/index.html",
     "annual": "sites/southern-tasmania/2027/index.html",
     "months": {
       "01": "sites/southern-tasmania/2027/months/01.html",
@@ -103,6 +152,21 @@
       "12": "sites/southern-tasmania/2027/months/12.html"
     },
     "data": "sites/southern-tasmania/2027/data/index.html",
+    "nights": [
+      "2027-01",
+      "2027-02",
+      "2027-03",
+      "2027-04",
+      "2027-05",
+      "2027-06",
+      "2027-07",
+      "2027-08",
+      "2027-09",
+      "2027-10",
+      "2027-11",
+      "2027-12"
+    ],
+    "galacticCentre": "sites/southern-tasmania/2027/galactic-centre/index.html",
     "planetary": "sites/southern-tasmania/2027/planetary-observing/index.html",
     "sky": {
       "url": "sites/southern-tasmania/2027/sky/index.html",
@@ -115,6 +179,7 @@
     "site": "malabar_coast",
     "name": "Malabar Coast, India",
     "year": 2026,
+    "today": "sites/malabar-coast/index.html",
     "annual": "sites/malabar-coast/2026/index.html",
     "months": {
       "01": "sites/malabar-coast/2026/months/01.html",
@@ -131,6 +196,21 @@
       "12": "sites/malabar-coast/2026/months/12.html"
     },
     "data": "sites/malabar-coast/2026/data/index.html",
+    "nights": [
+      "2026-01",
+      "2026-02",
+      "2026-03",
+      "2026-04",
+      "2026-05",
+      "2026-06",
+      "2026-07",
+      "2026-08",
+      "2026-09",
+      "2026-10",
+      "2026-11",
+      "2026-12"
+    ],
+    "galacticCentre": "sites/malabar-coast/2026/galactic-centre/index.html",
     "planetary": "sites/malabar-coast/2026/planetary-observing/index.html",
     "sky": {
       "url": "sites/malabar-coast/2026/sky/index.html",
@@ -143,6 +223,7 @@
     "site": "malabar_coast",
     "name": "Malabar Coast, India",
     "year": 2027,
+    "today": "sites/malabar-coast/index.html",
     "annual": "sites/malabar-coast/2027/index.html",
     "months": {
       "01": "sites/malabar-coast/2027/months/01.html",
@@ -159,6 +240,21 @@
       "12": "sites/malabar-coast/2027/months/12.html"
     },
     "data": "sites/malabar-coast/2027/data/index.html",
+    "nights": [
+      "2027-01",
+      "2027-02",
+      "2027-03",
+      "2027-04",
+      "2027-05",
+      "2027-06",
+      "2027-07",
+      "2027-08",
+      "2027-09",
+      "2027-10",
+      "2027-11",
+      "2027-12"
+    ],
+    "galacticCentre": "sites/malabar-coast/2027/galactic-centre/index.html",
     "planetary": "sites/malabar-coast/2027/planetary-observing/index.html",
     "sky": {
       "url": "sites/malabar-coast/2027/sky/index.html",

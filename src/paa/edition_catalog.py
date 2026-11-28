@@ -55,6 +55,7 @@ def write_catalog(root: Path, sites: tuple[dict, ...], *, public: bool = False) 
                 "site": site_id,
                 "name": site["name"],
                 "year": year,
+                "today": f"{parent.relative_to(root).as_posix()}/index.html",
                 "annual": annual.relative_to(root).as_posix(),
                 "months": {
                     path.stem: path.relative_to(root).as_posix()
@@ -64,6 +65,12 @@ def write_catalog(root: Path, sites: tuple[dict, ...], *, public: bool = False) 
             data = directory / "data/index.html"
             if data.is_file():
                 edition["data"] = data.relative_to(root).as_posix()
+            summaries = directory / "data/today"
+            if any(summaries.glob("????-??.json")):
+                edition["nights"] = sorted(p.stem for p in summaries.glob("????-??.json"))
+            gc = directory / "galactic-centre/index.html"
+            if gc.is_file():
+                edition["galacticCentre"] = gc.relative_to(root).as_posix()
             planetary = directory / "planetary-observing/index.html"
             if planetary.is_file():
                 edition["planetary"] = planetary.relative_to(root).as_posix()
