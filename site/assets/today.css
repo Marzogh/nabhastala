@@ -665,30 +665,6 @@
     font-size: 22px;
   }
 }
-.nabhastala-today #tools .tool {
-  grid-template-columns: 84px minmax(0,1fr);
-  gap: 17px;
-  align-items: center;
-  min-height: 110px;
-  padding: 14px 0;
-}
-.nabhastala-today #tools .tool-art {
-  display: block;
-  width: 84px;
-  height: 84px;
-  object-fit: contain;
-}
-@media (max-width:650px) {
-  .nabhastala-today #tools .tool {
-    grid-template-columns: 70px minmax(0,1fr);
-    gap: 13px;
-    min-height: 90px;
-  }
-  .nabhastala-today #tools .tool-art {
-    width: 70px;
-    height: 70px;
-  }
-}
 #regionalSky {
   display: block;
   color: var(--ink);
