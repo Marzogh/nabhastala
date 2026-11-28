@@ -56,6 +56,8 @@ def test_release_assembles_stable_routes_without_private_build_files(
 ) -> None:
     output = _release_fixture(tmp_path)
     monkeypatch.setattr(release_module, "validation_failures", lambda *_: [])
+    _write(output / "assets/.DS_Store")
+    _write(output / "se_qld/2026/charts/.DS_Store")
 
     destination = assemble_release(
         years=(2026,),
@@ -82,9 +84,11 @@ def test_release_assembles_stable_routes_without_private_build_files(
     )
     assert not list(destination.rglob("cache"))
     assert not list(destination.rglob("logs"))
+    assert not list(destination.rglob(".DS_Store"))
     published_data = destination / "sites" / "se-qld" / "2026" / "data"
     assert not (published_data / "daily_ephemeris.csv").exists()
     assert (published_data / "daily_ephemeris.csv.gz").exists()
+    _write(published_data / ".DS_Store", "Finder metadata after assembly")
     assert validate_release_tree(destination) == []
 
     window = destination / "sites/se-qld/2026/data/sun_twilight.csv"

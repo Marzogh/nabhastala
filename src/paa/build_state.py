@@ -311,7 +311,7 @@ class BuildState:
                 "render": {
                     str(path.relative_to(RENDER)): self.hash(path)
                     for path in source_files
-                    if path.is_file()
+                    if path.is_file() and path.name != ".DS_Store"
                 },
             }
         )
@@ -335,7 +335,7 @@ class BuildState:
                 *self.edition.glob("charts/**/*"),
                 *self.edition.glob("assets/**/*"),
             ]
-            files = [path for path in files if not path.is_dir()]
+            files = [path for path in files if path.name != ".DS_Store" and not path.is_dir()]
         return {str(path.relative_to(self.output)): self.hash(path) for path in sorted(files)}
 
     def render_record(self, kind: str) -> dict:

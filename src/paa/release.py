@@ -149,7 +149,7 @@ def _copy_directory(
     exclude: frozenset[Path] = frozenset(),
 ) -> None:
     for path in sorted(source.rglob("*")):
-        if not path.is_file():
+        if path.name == ".DS_Store" or not path.is_file():
             continue
         relative = path.relative_to(source)
         if relative in exclude:
@@ -287,6 +287,7 @@ def validate_release_tree(destination: Path) -> list[str]:
                     path.relative_to(root).as_posix(): _sha256(path)
                     for path in root.rglob("*")
                     if path.is_file() and not path.is_symlink() and path != manifest
+                    and (path.name != ".DS_Store" or path.relative_to(root).as_posix() in files)
                 }
                 for name in sorted(actual.keys() | files.keys()):
                     if actual.get(name) != files.get(name):
@@ -359,7 +360,9 @@ def assemble_release(
             raise ValueError("Archived release validation failed:\n" + "\n".join(errors))
         for directory in ("sites", "assets", "downloads"):
             if (retain / directory).is_dir():
-                shutil.copytree(retain / directory, staging / directory)
+                shutil.copytree(
+                    retain / directory, staging / directory, ignore=shutil.ignore_patterns(".DS_Store")
+                )
 
     (staging / ".nojekyll").write_text("", encoding="utf-8")
 

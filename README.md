@@ -3,44 +3,44 @@
 **त्रिषु दिगन्तेष्वेकं नभः (Triṣu diganteṣv ekaṃ nabhaḥ)**
 **One sky at three horizons.**
 
-Local, reproducible annual astronomy and astrophotography almanac generator.
+Nabhastala builds annual observing almanacs for South East Queensland, Southern
+Tasmania and the Malabar Coast. It produces annual and monthly guides, a live
+and fixed-time sky chart, a Galactic Centre observing planner, downloadable
+datasets and A4 field PDFs. The Python distribution and terminal command
+are both named `nabhastala`.
 
-Nabhastala is being developed as a static field almanac published independently
-and linked from Chips’nCode. The Python distribution and terminal command are
-both named `nabhastala`. See the
-[annual workflow](docs/ANNUAL_WORKFLOW.md) for build and review commands.
+- [Published almanac](https://chipsncode.com/nabhastala/)
+- [Galactic Centre datasets and validation](docs/galactic-centre-data.md)
+- [Planetary and satellite datasets](docs/planetary-planner-data.md)
 
-## What it does
+## Build and review locally on a Mac
 
-Generates a full-year observing and imaging dataset for a configured site,
-persists the established datasets to PostgreSQL, and renders annual, monthly,
-interactive sky-chart and PDF outputs. The local annual build includes rise,
-upper-transit and set events for the Sun, Moon, seven planets and 177
-Hipparcos stars of magnitude 3 or brighter.
-
-## Milestone status
-
-- 0: project skeleton
-- 1: Sun/Moon/dark windows
-- 2: Milky Way planner
-- 3: planetary visibility
-- 4: Jupiter/Saturn moon offsets + charts
-- 5: minor planets + comet catalog/opportunities
-- 6: lunar occultation import/scoring
-- 7: meteor shower local-usefulness scoring
-- 8: annual index + monthly pages + validation report
-- 9: PDF render
-- 10-15: DB hardening, reproducibility manifest, portability scaffolding, API-readiness, CI workflow
-
-## Install and open the almanac
-
-Follow the [macOS installation and January rebuild guide](docs/ANNUAL_WORKFLOW.md).
-Once installed, run:
+Follow the [installation guide](docs/ANNUAL_WORKFLOW.md#install-on-a-mac) once.
+To use this checkout’s configuration, source caches and generated files, run
+from its root with the project environment active.
 
 ```bash
-nabhastala edition --year 2027
-nabhastala view --year 2027
+nabhastala edition --year 2026 --data-dir "$PWD" --force
+nabhastala edition --year 2027 --data-dir "$PWD" --force
+nabhastala view --year 2027 --data-dir "$PWD"
 ```
+
+Run one edition at a time in a shared workspace. Start 2027 after 2026 reports
+that it is ready for review. The 2027 build retains the checked 2026 edition.
+Leave out `--force` for routine builds that reuse current datasets and
+recalculate sections with changed inputs. Omit `--data-dir` to use the default
+macOS workspace at `~/Library/Application Support/Nabhastala`.
+
+The edition command runs locally for all three locations with no PostgreSQL
+requirement. It prints the build log path under `output/logs/` and assembles
+the review site at `output/review/`. New cache entries may require downloads
+from the source services. The completed build is ready to inspect locally.
+
+If assembly fails after the datasets and rendered pages pass validation, retry
+assembly using the [lower-level release command](docs/ANNUAL_WORKFLOW.md#assemble-the-reviewed-website).
+Use `--dest output/review` to stage locally. Include all years you intend to
+review, or use `--retain output/review` to carry forward another year from an
+existing validated review tree.
 
 ## Developer setup
 
@@ -58,7 +58,8 @@ python -m pytest
 
 ## Database
 
-Set a PostgreSQL URL (required for build):
+To write the legacy database tables, configure PostgreSQL before using the
+lower-level `build` command. Use `build --skip-db` for file-only builds.
 
 ```bash
 export PAA_DATABASE_URL='postgresql://postgres:postgres@localhost:55432/astro'
@@ -72,20 +73,20 @@ You can run PostgreSQL quickly with Docker:
 docker compose up -d postgres
 ```
 
-## Main workflow
+## Build a single location from the repository
 
 ```bash
 nabhastala init-config --output config
 nabhastala fetch --year 2027 --site se_qld --config-dir config
 nabhastala import-occult --year 2027 --site se_qld --file /path/to/occult_export.csv
-nabhastala build --year 2027 --site se_qld --config-dir config
+nabhastala build --year 2027 --site se_qld --skip-db --config-dir config
 nabhastala render --year 2027 --site se_qld --format html
 nabhastala render --year 2027 --site se_qld --format pdf
 nabhastala release --years 2027 --sites se_qld --dest output/site
 nabhastala view --year 2027 --root output/site
 ```
 
-Outputs:
+### Local output
 
 - `output/<site>/<year>/data/*.csv`
 - `output/<site>/<year>/data/daily_ephemeris.csv.gz`
@@ -97,12 +98,13 @@ Outputs:
 - `output/<site>/<year>/logs/run_manifest.json`
 
 The fetch command downloads DE440s and the Hipparcos catalogue once into
-`output/_sources/occultations/`. Later annual builds use those cached files and query JPL Horizons when a required response is missing from its cache. The full `daily_ephemeris.csv` remains in
+`output/_sources/occultations/`. Later annual builds reuse those files and
+query JPL Horizons when a required response is missing from its cache. The full `daily_ephemeris.csv` remains in
 the local edition. Public releases contain only its deterministic gzip copy.
 
 The PDF is a dedicated A4 field edition. It contains annual priorities, a
-technical Galactic Centre time chart and concise monthly planning sheets; full
-daily and satellite tables remain in the HTML and CSV edition.
+technical Galactic Centre time chart and concise monthly planning sheets. The
+HTML and CSV editions include the full daily and satellite tables.
 
 See [Galactic Centre data and validation](docs/galactic-centre-data.md) for the
 observing policy, annual datasets and local staging workflow.
@@ -110,10 +112,10 @@ observing policy, annual datasets and local staging workflow.
 ## Reviewed GitHub Pages release
 
 Publishing never recalculates astronomy data. After reviewing and validating
-the local HTML, CSV and PDF editions, assemble the exact static release tree:
+the local HTML, CSV and PDF editions, assemble and check the static release.
 
 ```bash
-nabhastala release --years 2026 --sites all --dest site
+nabhastala release --years 2026,2027 --sites all --dest site
 nabhastala release-check --dest site
 ```
 

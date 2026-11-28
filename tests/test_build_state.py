@@ -135,3 +135,25 @@ def test_iers_content_change_only_invalidates_astropy_sections_and_their_dependa
         changed.fingerprint("galactic_centre", manifest)
         == manifest["galactic_centre"]["fingerprint"]
     )
+
+
+def test_finder_metadata_does_not_invalidate_rendered_editions(tmp_path):
+    config, output = inputs(tmp_path)
+    state, _ = record_fake_edition(config, output)
+    for name in ("almanac.html", "data/index.html"):
+        (state.edition / name).write_text("rendered")
+    pdf = output / "pdf/nabhastala-2026-se-qld-field-edition.pdf"
+    pdf.parent.mkdir()
+    pdf.write_bytes(b"%PDF")
+    for kind in ("html", "pdf"):
+        write_record(state.edition / f"logs/render_manifest.{kind}.json", state.render_record(kind))
+
+    metadata = state.edition / "charts/.DS_Store"
+    metadata.write_bytes(b"Finder metadata")
+    refreshed = BuildState(2026, "se_qld", config, output)
+    assert refreshed.render_failures() == []
+
+    (state.edition / "almanac.html").write_text("modified")
+    assert BuildState(2026, "se_qld", config, output).render_failures() == [
+        "HTML missing or outdated; render html again"
+    ]
