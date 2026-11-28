@@ -24,7 +24,13 @@ def test_field_pdf_uses_dedicated_curated_print_composition(
     monkeypatch,
 ) -> None:
     output = tmp_path / "output"
-    _write_fixture(output / "se_qld" / "2027" / "data")
+    data_dir = output / "se_qld" / "2027" / "data"
+    _write_fixture(data_dir)
+    (data_dir / "milky_way_windows.csv").write_text(
+        "date,start_local,end_local,duration_minutes,max_altitude_deg\n"
+        "2027-03-20,2027-03-20T21:00:00+10:00,2027-03-21T04:30:00+10:00,450,66\n",
+        encoding="utf-8",
+    )
     monkeypatch.chdir(tmp_path)
 
     def fake_render(html_path: Path, pdf_path: Path) -> Path:
@@ -33,6 +39,7 @@ def test_field_pdf_uses_dedicated_curated_print_composition(
         assert "2027 observing almanac" in html
         assert "Annual summary" in html
         assert "Galactic Centre observing time" in html
+        assert 'width="1.7"' in html and 'fill="#273b2b"' in html
         assert html.count('class="page month-page"') == 12
         assert "Using this field edition" in html
         assert "Jupiter moon offsets" not in html

@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import hashlib
 import logging
+import re
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -10,6 +12,7 @@ import requests
 import yaml
 
 from paa.sources.horizons import (
+    HorizonsAmbiguousTarget,
     HorizonsQuery,
     HorizonsSite,
     fetch_observer_ephemeris,
@@ -68,17 +71,27 @@ def _best_for_target(
 ) -> dict | None:
     start = datetime(year, 1, 1, tzinfo=UTC)
     stop = datetime(year + 1, 1, 1, tzinfo=UTC)
-    raw = fetch_observer_ephemeris(
-        HorizonsQuery(
-            command=command,
-            start_utc=start,
-            stop_utc=stop,
-            step_minutes=step_hours * 60,
-            site=site,
-            quantities="4,9,20,23",
-        ),
-        cache_path=cache_path,
+    query = HorizonsQuery(
+        command=command,
+        start_utc=start,
+        stop_utc=stop,
+        step_minutes=step_hours * 60,
+        site=site,
+        quantities="4,9,20,23",
     )
+    try:
+        raw = fetch_observer_ephemeris(query, cache_path=cache_path)
+    except HorizonsAmbiguousTarget:
+        # A bare numbered designation can match the parent and its fragments.
+        if command != f"DES={target};CAP" or not re.fullmatch(r"[0-9]+[PD]", target.upper()):
+            raise
+        parent_query = replace(query, command=f"DES={target};NOFRAG;CAP")
+        parent_cache = None
+        if cache_path is not None:
+            key = hashlib.sha256(parent_query.command.encode()).hexdigest()[:16]
+            parent_cache = cache_path.with_name(f"{key}.txt")
+        print(f"[comets] {target}: resolving Horizons matches to the parent comet", flush=True)
+        raw = fetch_observer_ephemeris(parent_query, cache_path=parent_cache)
     rows = parse_horizons_observer_quantities(raw)
     geometrically_useful = [
         row

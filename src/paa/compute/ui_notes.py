@@ -1,7 +1,9 @@
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
+
+from paa.compute.milky_way import observing_rating
 
 
 def _fmt_date(value: str | None) -> str:
@@ -163,40 +165,29 @@ def generate_ui_notes(
     twilight_by_date = {str(r.get("date", "")): r for r in twilight_rows}
     for r in dark_rows:
         dur = _safe_float(r.get("duration_minutes")) or 0
-        ill = _safe_float(r.get("moon_illumination_fraction")) or 1
+        ill = _safe_float(r.get("moon_illumination_fraction"))
         d = str(r.get("date", ""))
         tw = twilight_by_date.get(d, {})
-
-        # Strict moon_dark_window gate for imaging usability:
-        # - moon illumination must be faint enough
-        # - and a meaningful fraction of astronomical darkness must be moon-free
         dusk = _parse_iso(str(tw.get("dusk_astronomical_local", "")))
-        dawn_raw = _parse_iso(str(tw.get("dawn_astronomical_local", "")))
+        dawn_text = tw.get("following_dawn_astronomical_local")
+        if dawn_text is None:
+            tomorrow = (date.fromisoformat(d) + timedelta(days=1)).isoformat()
+            dawn_text = twilight_by_date.get(tomorrow, {}).get("dawn_astronomical_local")
+        dawn = _parse_iso(str(dawn_text or ""))
         dark_minutes = 0.0
-        if dusk and dawn_raw:
-            dawn = dawn_raw
-            if dawn <= dusk:
-                dawn = dawn + timedelta(days=1)
-            dark_minutes = max(0.0, (dawn - dusk).total_seconds() / 60.0)
-        free_share = (dur / dark_minutes) if dark_minutes > 0 else 0.0
-        if not (ill <= 0.35 and free_share >= 0.5):
+        if dusk and dawn:
+            dark_minutes = (dawn.astimezone(UTC) - dusk.astimezone(UTC)).total_seconds() / 60
+        if dark_minutes > 0 and dur / dark_minutes < 0.5:
             continue
 
-        raw = dur / 60.0 + max(0, (0.5 - ill) * 4.0)
-        if ill >= 0.7:
-            raw = min(raw, 4.9)
+        raw = dur / 60.0
         score = "excellent" if raw >= 8 else "good" if raw >= 5 else "fair"
-        if ill <= 0.35:
-            moon_note = f"Low moon interference ({round(ill * 100)}%)."
-        elif ill <= 0.7:
-            moon_note = f"Moderate moon interference ({round(ill * 100)}%)."
-        else:
-            moon_note = f"High moon interference ({round(ill * 100)}%)."
+        moon_note = f"Moon {round(ill * 100)}% illuminated near midpoint." if ill is not None else ""
         candidates.append(
             {
                 "date_local": d,
                 "title": "Dark-sky window",
-                "body": f"{round(dur)} low-Moon dark minutes. {moon_note}",
+                "body": f"{round(dur)} low-Moon dark minutes. {moon_note}".rstrip(),
                 "score": score,
                 "raw": raw,
             }
@@ -206,7 +197,7 @@ def generate_ui_notes(
         dur = _safe_float(r.get("duration_minutes")) or 0
         alt = _safe_float(r.get("max_altitude_deg")) or 0
         raw = dur / 90.0 + alt / 30.0
-        score = "excellent" if raw >= 4 else "good" if raw >= 2.8 else "fair"
+        score = observing_rating(dur, alt)
         candidates.append(
             {
                 "date_local": r.get("date", ""),
@@ -430,3 +421,70 @@ def generate_ui_notes(
         rec_body += " Check occultations list for timed events."
     add("recommended_tonight", "recommendations", "Recommended tonight", rec_body, "info")
     return notes
+
+
+def edition_notes(
+    *, load_csv, year: int, site_name: str, timezone: str
+) -> list[dict]:
+    twilight_rows = load_csv("sun_twilight")
+    moon_phase_rows = load_csv("moon_phase")
+    moonrise_rows = load_csv("moonrise_moonset")
+    dark_rows = load_csv("moon_dark_windows")
+    mw_rows = load_csv("milky_way_windows")
+    mw_monthly_rows = load_csv("milky_way_monthly_summary")
+    planet_daily = load_csv("planet_visibility_daily")
+    planet_monthly = load_csv("planet_visibility_monthly_summary")
+    minor_rows = load_csv("minor_planets")
+    comet_rows = load_csv("comets")
+    occult_rows = load_csv("lunar_occultations")
+    meteor_rows = load_csv("meteor_showers")
+    conjunction_rows = load_csv("conjunctions")
+    jupiter_moons = load_csv("jupiter_moons")
+    saturn_moons = load_csv("saturn_moons")
+
+    validation_items = [
+        ("sun_twilight", bool(twilight_rows)),
+        ("moon_phase", bool(moon_phase_rows)),
+        ("moonrise_moonset", bool(moonrise_rows)),
+        ("moon_dark_windows", bool(dark_rows)),
+        ("milky_way_windows", bool(mw_rows)),
+        ("planet_visibility_daily", bool(planet_daily)),
+        ("jupiter_moons", bool(jupiter_moons)),
+        ("saturn_moons", bool(saturn_moons)),
+        ("lunar_occultations", bool(occult_rows)),
+    ]
+
+    return generate_ui_notes(
+        year=year,
+        site_name=site_name,
+        timezone=timezone,
+        dark_rows=dark_rows,
+        moon_phase_rows=moon_phase_rows,
+        moonrise_rows=moonrise_rows,
+        twilight_rows=twilight_rows,
+        milky_monthly_rows=mw_monthly_rows,
+        milky_rows=mw_rows,
+        planet_daily_rows=planet_daily,
+        planet_monthly_rows=planet_monthly,
+        minor_rows=minor_rows,
+        comet_rows=comet_rows,
+        occult_rows=occult_rows,
+        meteor_rows=meteor_rows,
+        conjunction_rows=conjunction_rows,
+        validation_items=validation_items,
+    )
+
+
+NOTE_GROUPS = {
+    "context": ('hero',),
+    "tonight": ('tonight', 'moon'),
+    "milky_way": ('milky_way',),
+    "events": ('events',),
+    "validation": ('validation',),
+    "recommendations": ('recommendations',),
+}
+
+
+def group_edition_notes(notes: list[dict]) -> dict[str, list[dict]]:
+    return {group: [row for row in notes if row["section"] in sections]
+            for group, sections in NOTE_GROUPS.items()}

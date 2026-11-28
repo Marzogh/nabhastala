@@ -2,32 +2,52 @@ from __future__ import annotations
 
 import argparse
 import csv
+import fcntl
 import hashlib
 import json
 import subprocess
+from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
 
 import yaml
 
+from paa.build_state import (
+    IERS_SECTIONS,
+    SECTION_DEPS,
+    SECTION_ORDER,
+    BuildState,
+    record_render,
+    write_record,
+)
 from paa.compute.conjunctions import compute_conjunctions
 from paa.compute.ephemeris import (
-    ENGINE_VERSION,
     compute_daily_ephemeris,
     fetch_sources,
-    source_fingerprint,
     validate_ephemeris_rows,
     write_deterministic_gzip,
 )
+from paa.compute.galactic_centre import Circumstances, SampleGrid, coverage, generate, read_events
 from paa.compute.meteors import compute_meteor_showers
-from paa.compute.milky_way import compute_milky_way_outputs
+from paa.compute.milky_way import (
+    SUMMARY_FIELDS,
+    WINDOW_FIELDS,
+    compute_milky_way_outputs,
+    save_milky_way_chart,
+)
 from paa.compute.minor_planets import compute_minor_planets_and_comets
 from paa.compute.moons import compute_moon_offsets
 from paa.compute.occultations import compute_lunar_occultations
 from paa.compute.phenomena import compute_astronomical_phenomena
 from paa.compute.planets import compute_planet_visibility
-from paa.compute.sun_moon import build_dark_windows, generate_sun_moon_tables
-from paa.compute.ui_notes import generate_ui_notes
+from paa.compute.sun_moon import (
+    DARK_FIELDS,
+    MOON_DARK_FIELDS,
+    ObservingPolicy,
+    build_dark_windows,
+    generate_sun_moon_tables,
+)
+from paa.compute.ui_notes import NOTE_GROUPS, edition_notes, group_edition_notes
 from paa.config import get_site, load_sites
 from paa.io.postgres import ensure_schema, replace_rows, resolve_database_url, upsert_run
 from paa.io.provenance import write_run_manifest
@@ -85,68 +105,9 @@ DEFAULT_ALMANAC = {
         "sun_altitude_deg": -18,
         "min_dark_window_minutes": 60,
     },
-    "moon": {"max_illumination_for_dark_imaging": 0.25, "require_moon_below_horizon": True},
-    "milky_way": {"useful_altitude_deg": 20, "excellent_altitude_deg": 25, "scan_step_minutes": 10},
+    "moon": {"max_illumination_for_dark_imaging": 0.25, "observing_policy": "moon_below_or_faint"},
+    "milky_way": {"useful_altitude_deg": 20, "excellent_altitude_deg": 25},
     "planets": {"min_altitude_deg": 25, "excellent_altitude_deg": 45},
-}
-
-SECTION_ORDER = [
-    "ephemeris",
-    "sun_moon",
-    "milky_way",
-    "planets",
-    "moons",
-    "minor_planets",
-    "comets",
-    "occultations",
-    "phenomena",
-    "meteors",
-    "conjunctions",
-    "ui_notes_context",
-    "ui_notes_tonight",
-    "ui_notes_milky_way",
-    "ui_notes_events",
-    "ui_notes_validation",
-    "ui_notes_recommendations",
-    "ui_notes_bundle",
-]
-
-SECTION_DEPS = {
-    "ephemeris": set(),
-    "sun_moon": {"ephemeris"},
-    "milky_way": {"sun_moon"},
-    "planets": {"ephemeris"},
-    "moons": {"planets"},
-    "minor_planets": set(),
-    "comets": set(),
-    "occultations": set(),
-    "phenomena": set(),
-    "meteors": set(),
-    "conjunctions": set(),
-    "ui_notes_context": {"sun_moon"},
-    "ui_notes_tonight": {"sun_moon"},
-    "ui_notes_milky_way": {"milky_way"},
-    "ui_notes_events": {
-        "sun_moon",
-        "milky_way",
-        "planets",
-        "minor_planets",
-        "comets",
-        "occultations",
-        "phenomena",
-        "meteors",
-        "conjunctions",
-    },
-    "ui_notes_validation": {"sun_moon", "milky_way", "planets", "moons", "occultations"},
-    "ui_notes_recommendations": {"sun_moon", "occultations"},
-    "ui_notes_bundle": {
-        "ui_notes_context",
-        "ui_notes_tonight",
-        "ui_notes_milky_way",
-        "ui_notes_events",
-        "ui_notes_validation",
-        "ui_notes_recommendations",
-    },
 }
 
 SECTION_ALIASES = {
@@ -200,20 +161,37 @@ def cmd_fetch(args: argparse.Namespace) -> int:
 
 
 def cmd_build(args: argparse.Namespace) -> int:
+    directory = site_year_dir(Path("output"), args.site, args.year) / "logs"
+    directory.mkdir(parents=True, exist_ok=True)
+    with (directory / "build.lock").open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            print(f"[build] Waiting for the current build of {args.site} {args.year}", flush=True)
+            fcntl.flock(lock, fcntl.LOCK_EX)
+        return _build_edition(args)
+
+
+def _build_edition(args: argparse.Namespace) -> int:
     config_dir = Path(args.config_dir)
     sites = load_sites(config_dir / "sites.yaml")
     site = get_site(sites, args.site)
     almanac = yaml.safe_load((config_dir / "almanac.yaml").read_text(encoding="utf-8")) or {}
 
-    darkness = almanac.get("darkness", {})
-    min_dark_minutes = int(darkness.get("min_dark_window_minutes", 60))
-    max_illum = float(almanac.get("moon", {}).get("max_illumination_for_dark_imaging", 0.25))
+    policy = ObservingPolicy.from_config(almanac)
+    state = BuildState(args.year, args.site, config_dir, Path("output"))
 
     year_out = site_year_dir(Path("output"), args.site, args.year)
     out = year_out / "data"
     out.mkdir(parents=True, exist_ok=True)
     explicit_requested = _parse_explicit_sections(args.sections)
     requested = _resolve_requested_sections(args.sections)
+    if requested & IERS_SECTIONS:
+        from astropy.utils import iers
+
+        # Keep section-only builds on the same offline table as annual builds.
+        iers.conf.auto_download = False
+        iers.conf.auto_max_age = None
     manifest_path = year_out / "logs" / "section_manifest.json"
     section_manifest = _read_json(manifest_path) if manifest_path.exists() else {}
     ctx: dict[str, list[dict]] = {}
@@ -226,16 +204,29 @@ def cmd_build(args: argparse.Namespace) -> int:
         ctx[name] = rows
         return rows
 
+    grid = None
+    events = None
+    note_groups = None
+
+    def load_circumstances():
+        nonlocal grid, events
+        if grid is None:
+            events = read_events(out / "galactic_centre_events.csv")
+            start, stop = coverage(args.year, state.zone)
+            grid = SampleGrid.read(out / "galactic_centre_samples.csv.gz", start, stop, events)
+        return grid, events
+
     for section in SECTION_ORDER:
         if section not in requested:
             continue
-        fp = _section_fingerprint(section, args.year, args.site, config_dir, out)
+        fp = state.fingerprint(section, section_manifest)
         prev = section_manifest.get(section, {})
         force_this = args.force and section in explicit_requested
         if (
             (not force_this)
             and prev.get("fingerprint") == fp
-            and _section_outputs_exist(section, out)
+            and bool(prev.get("outputs"))
+            and prev.get("outputs") == state.outputs(section)
         ):
             print(f"[build] {section}: unchanged; skip", flush=True)
             continue
@@ -279,42 +270,37 @@ def cmd_build(args: argparse.Namespace) -> int:
                 flush=True,
             )
             ctx["daily_ephemeris"] = event_rows
+        elif section == "galactic_centre":
+            generate(args.year, site, state.kernel_path, out, policy.moon_horizon)
         elif section == "sun_moon":
-            print("[build] sun/moon tables...", flush=True)
-            twilight_rows, moon_phase_rows, moonrise_rows = generate_sun_moon_tables(
-                args.year, site, load_csv("daily_ephemeris")
-            )
-            dark_rows = build_dark_windows(
-                twilight_rows,
-                moon_phase_rows,
-                moonrise_rows,
-                min_dark_minutes=min_dark_minutes,
-                max_illum=max_illum,
-            )
+            print("[build] Sun, Moon and darkness intervals...", flush=True)
+            grid, events = load_circumstances()
+            with Circumstances(site, state.kernel_path) as engine:
+                twilight_rows, moon_phase_rows, moonrise_rows = generate_sun_moon_tables(
+                    args.year, site, events, engine
+                )
+                solar_rows, dark_rows = build_dark_windows(args.year, grid, engine, events, policy)
             _write_csv(out / "sun_twilight.csv", twilight_rows)
             _write_csv(out / "moon_phase.csv", moon_phase_rows)
             _write_csv(out / "moonrise_moonset.csv", moonrise_rows)
-            _write_csv(out / "moon_dark_windows.csv", dark_rows)
+            _write_csv(out / "solar_dark_windows.csv", solar_rows, DARK_FIELDS)
+            _write_csv(out / "moon_dark_windows.csv", dark_rows, MOON_DARK_FIELDS)
             (
-                ctx["sun_twilight"],
-                ctx["moon_phase"],
-                ctx["moonrise_moonset"],
+                ctx["sun_twilight"], ctx["moon_phase"], ctx["moonrise_moonset"],
                 ctx["moon_dark_windows"],
             ) = twilight_rows, moon_phase_rows, moonrise_rows, dark_rows
         elif section == "milky_way":
-            print("[build] milky way windows...", flush=True)
-            milky_cfg = almanac.get("milky_way", {})
-            mw_rows, mw_monthly_rows, _mw_points = compute_milky_way_outputs(
-                dark_windows_csv=out / "moon_dark_windows.csv",
-                latitude_deg=site.latitude_deg,
-                longitude_deg=site.longitude_deg,
-                elevation_m=site.elevation_m,
-                useful_alt_deg=float(milky_cfg.get("useful_altitude_deg", 20)),
-                excellent_alt_deg=float(milky_cfg.get("excellent_altitude_deg", 25)),
-                step_minutes=int(milky_cfg.get("scan_step_minutes", 10)),
-            )
-            _write_csv(out / "milky_way_windows.csv", mw_rows)
-            _write_csv(out / "milky_way_monthly_summary.csv", mw_monthly_rows)
+            print("[build] Galactic Centre observing windows...", flush=True)
+            grid, events = load_circumstances()
+            dark_rows = load_csv("moon_dark_windows")
+            with Circumstances(site, state.kernel_path) as engine:
+                mw_rows, mw_monthly_rows = compute_milky_way_outputs(
+                    dark_rows, grid, engine, events, policy
+                )
+            _write_csv(out / "milky_way_windows.csv", mw_rows, WINDOW_FIELDS)
+            _write_csv(out / "milky_way_monthly_summary.csv", mw_monthly_rows, SUMMARY_FIELDS)
+            write_record(out / "galactic_centre_policy.json", asdict(policy))
+            save_milky_way_chart(dark_rows, grid, policy, year_out / "charts/milky_way_windows.png")
             ctx["milky_way_windows"], ctx["milky_way_monthly_summary"] = mw_rows, mw_monthly_rows
         elif section == "planets":
             print("[build] planet visibility...", flush=True)
@@ -428,53 +414,22 @@ def cmd_build(args: argparse.Namespace) -> int:
             )
             _write_csv(out / "conjunctions.csv", conjunction_rows)
             ctx["conjunctions"] = conjunction_rows
+        elif section == "ui_notes_bundle":
+            print("[build] UI notes bundle...", flush=True)
+            notes = [row for group in NOTE_GROUPS for row in _read_csv(out / f"ui_notes.{group}.csv")]
+            _write_csv(out / "ui_notes.csv", notes)
+            (out / "ui_notes.json").write_text(json.dumps(notes, indent=2), encoding="utf-8")
+            ctx["ui_notes"] = notes
         elif section.startswith("ui_notes_"):
-            all_notes = _build_all_ui_notes(
-                ctx=ctx,
-                load_csv=load_csv,
-                year=args.year,
-                site_name=site.name,
-                timezone=site.timezone,
-            )
-            if section == "ui_notes_context":
-                print("[build] ui notes context...", flush=True)
-                notes = [n for n in all_notes if n.get("section") == "hero"]
-                _write_csv(out / "ui_notes.context.csv", notes)
-                ctx["ui_notes_context"] = notes
-            elif section == "ui_notes_tonight":
-                print("[build] ui notes tonight...", flush=True)
-                notes = [n for n in all_notes if n.get("section") in {"tonight", "moon"}]
-                _write_csv(out / "ui_notes.tonight.csv", notes)
-                ctx["ui_notes_tonight"] = notes
-            elif section == "ui_notes_milky_way":
-                print("[build] ui notes milky way...", flush=True)
-                notes = [n for n in all_notes if n.get("section") == "milky_way"]
-                _write_csv(out / "ui_notes.milky_way.csv", notes)
-                ctx["ui_notes_milky_way"] = notes
-            elif section == "ui_notes_events":
-                print("[build] ui notes events...", flush=True)
-                notes = [n for n in all_notes if n.get("section") == "events"]
-                _write_csv(out / "ui_notes.events.csv", notes)
-                ctx["ui_notes_events"] = notes
-            elif section == "ui_notes_validation":
-                print("[build] ui notes validation...", flush=True)
-                notes = [n for n in all_notes if n.get("section") == "validation"]
-                _write_csv(out / "ui_notes.validation.csv", notes)
-                ctx["ui_notes_validation"] = notes
-            elif section == "ui_notes_recommendations":
-                print("[build] ui notes recommendations...", flush=True)
-                notes = [n for n in all_notes if n.get("section") == "recommendations"]
-                _write_csv(out / "ui_notes.recommendations.csv", notes)
-                ctx["ui_notes_recommendations"] = notes
-            elif section == "ui_notes_bundle":
-                print("[build] ui notes bundle...", flush=True)
-                notes = _collect_ui_notes_bundle(out)
-                _write_csv(out / "ui_notes.csv", notes)
-                (out / "ui_notes.json").write_text(json.dumps(notes, indent=2), encoding="utf-8")
-                ctx["ui_notes"] = notes
-
-        section_manifest[section] = {"fingerprint": fp}
-        _write_json(manifest_path, section_manifest)
+            group = section.removeprefix("ui_notes_")
+            print(f"[build] UI notes for {group}...", flush=True)
+            if note_groups is None:
+                note_groups = group_edition_notes(edition_notes(
+                    load_csv=load_csv, year=args.year, site_name=site.name, timezone=site.timezone
+                ))
+            _write_csv(out / f"ui_notes.{group}.csv", note_groups[group])
+        section_manifest[section] = {"fingerprint": fp, "outputs": state.outputs(section, refresh=True)}
+        write_record(manifest_path, section_manifest)
 
     twilight_rows = load_csv("sun_twilight")
     moon_phase_rows = load_csv("moon_phase")
@@ -539,12 +494,15 @@ def cmd_import_occult(args: argparse.Namespace) -> int:
 
 
 def cmd_render(args: argparse.Namespace) -> int:
-    html_path = render_annual_html(args.year, args.site, Path("output"))
+    config_dir = Path(args.config_dir)
     if args.format == "html":
+        html_path = render_annual_html(args.year, args.site, Path("output"))
+        record_render(args.year, args.site, Path("output"), config_dir, "html")
         print(f"Rendered HTML: {html_path}")
         return 0
     if args.format == "pdf":
         pdf_path = render_field_pdf(args.year, args.site, Path("output"))
+        record_render(args.year, args.site, Path("output"), config_dir, "pdf")
         print(f"Rendered PDF: {pdf_path}")
         return 0
     raise SystemExit("format must be one of: html, pdf")
@@ -553,9 +511,13 @@ def cmd_render(args: argparse.Namespace) -> int:
 def cmd_validate(args: argparse.Namespace) -> int:
     log_path = site_year_dir(Path("output"), args.site, args.year) / "logs" / "run.log"
     configure_logging(log_path)
-    report = generate_validation_report(args.year, args.site, Path("output"))
+    config_dir = Path(args.config_dir)
+    failures = validation_failures(args.year, args.site, Path("output"), config_dir)
+    report = generate_validation_report(args.year, args.site, Path("output"), failures)
     print(f"Validation complete: {report}")
-    return 0
+    if failures:
+        print("\n".join(failures), flush=True)
+    return int(bool(failures))
 
 
 def cmd_annual_release(args: argparse.Namespace) -> int:
@@ -585,17 +547,23 @@ def cmd_annual_release(args: argparse.Namespace) -> int:
                 force=args.force,
             )
         )
-        failures = validation_failures(args.year, site_id, Path("output"))
-        report = generate_validation_report(args.year, site_id, Path("output"))
+        print(f"[annual-release] validate astronomy and provenance for {site_id}", flush=True)
+        failures = validation_failures(args.year, site_id, Path("output"), config_dir)
+        report = generate_validation_report(args.year, site_id, Path("output"), failures)
         if failures:
             raise SystemExit(
                 f"Validation failed for {site_id}: {', '.join(failures)}. See {report}"
             )
         html_path = render_annual_html(args.year, site_id, Path("output"))
+        record_render(args.year, site_id, Path("output"), config_dir, "html")
+        print(f"[annual-release] render field PDF for {site_id} ({args.year})", flush=True)
+        pdf_path = render_field_pdf(args.year, site_id, Path("output"))
+        record_render(args.year, site_id, Path("output"), config_dir, "pdf")
         completed.append(
             {
                 "site_id": site_id,
                 "html": str(html_path),
+                "pdf": str(pdf_path),
                 "validation_report": str(report),
             }
         )
@@ -660,6 +628,7 @@ def cmd_release(args: argparse.Namespace) -> int:
         output_dir=Path("output"),
         destination=Path(args.dest),
         base_url=args.base_url,
+        config_dir=Path(args.config_dir),
     )
     file_count = sum(1 for path in destination.rglob("*") if path.is_file())
     print(f"Reviewed release assembled: {destination} ({file_count} files)")
@@ -758,9 +727,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--year", type=int, required=True)
     p.add_argument("--site", required=True)
     p.add_argument("--format", default="html")
+    p.add_argument("--config-dir", default="config")
     p.set_defaults(func=cmd_render)
 
     p = sub.add_parser("validate")
+    p.add_argument("--config-dir", default="config")
     p.add_argument("--year", type=int, required=True)
     p.add_argument("--site", required=True)
     p.set_defaults(func=cmd_validate)
@@ -813,12 +784,12 @@ def main(argv: list[str] | None = None) -> int:
     return args.func(args)
 
 
-def _write_csv(path: Path, rows: list[dict]) -> None:
+def _write_csv(path: Path, rows: list[dict], fields: tuple[str, ...] = ()) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    if not rows:
+    if not rows and not fields:
         path.write_text("", encoding="utf-8")
         return
-    fieldnames = list(rows[0].keys())
+    fieldnames = fields or list(rows[0].keys())
     with path.open("w", encoding="utf-8", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=fieldnames, lineterminator="\n")
         writer.writeheader()
@@ -837,81 +808,6 @@ def _read_json(path: Path) -> dict:
 def _write_json(path: Path, data: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=2, sort_keys=True), encoding="utf-8")
-
-
-def _build_all_ui_notes(
-    *, ctx: dict[str, list[dict]], load_csv, year: int, site_name: str, timezone: str
-) -> list[dict]:
-    cached = ctx.get("_ui_notes_all")
-    if cached is not None:
-        return cached
-
-    twilight_rows = load_csv("sun_twilight")
-    moon_phase_rows = load_csv("moon_phase")
-    moonrise_rows = load_csv("moonrise_moonset")
-    dark_rows = load_csv("moon_dark_windows")
-    mw_rows = load_csv("milky_way_windows")
-    mw_monthly_rows = load_csv("milky_way_monthly_summary")
-    planet_daily = load_csv("planet_visibility_daily")
-    planet_monthly = load_csv("planet_visibility_monthly_summary")
-    minor_rows = load_csv("minor_planets")
-    comet_rows = load_csv("comets")
-    occult_rows = load_csv("lunar_occultations")
-    meteor_rows = load_csv("meteor_showers")
-    conjunction_rows = load_csv("conjunctions")
-    jupiter_moons = load_csv("jupiter_moons")
-    saturn_moons = load_csv("saturn_moons")
-
-    validation_items = [
-        ("sun_twilight", bool(twilight_rows)),
-        ("moon_phase", bool(moon_phase_rows)),
-        ("moonrise_moonset", bool(moonrise_rows)),
-        ("moon_dark_windows", bool(dark_rows)),
-        ("milky_way_windows", bool(mw_rows)),
-        ("planet_visibility_daily", bool(planet_daily)),
-        ("jupiter_moons", bool(jupiter_moons)),
-        ("saturn_moons", bool(saturn_moons)),
-        ("lunar_occultations", bool(occult_rows)),
-    ]
-
-    notes = generate_ui_notes(
-        year=year,
-        site_name=site_name,
-        timezone=timezone,
-        dark_rows=dark_rows,
-        moon_phase_rows=moon_phase_rows,
-        moonrise_rows=moonrise_rows,
-        twilight_rows=twilight_rows,
-        milky_monthly_rows=mw_monthly_rows,
-        milky_rows=mw_rows,
-        planet_daily_rows=planet_daily,
-        planet_monthly_rows=planet_monthly,
-        minor_rows=minor_rows,
-        comet_rows=comet_rows,
-        occult_rows=occult_rows,
-        meteor_rows=meteor_rows,
-        conjunction_rows=conjunction_rows,
-        validation_items=validation_items,
-    )
-    ctx["_ui_notes_all"] = notes
-    return notes
-
-
-def _collect_ui_notes_bundle(out: Path) -> list[dict]:
-    files = [
-        "ui_notes.context.csv",
-        "ui_notes.tonight.csv",
-        "ui_notes.milky_way.csv",
-        "ui_notes.events.csv",
-        "ui_notes.validation.csv",
-        "ui_notes.recommendations.csv",
-    ]
-    rows: list[dict] = []
-    for name in files:
-        p = out / name
-        if p.exists():
-            rows.extend(_read_csv(p))
-    return rows
 
 
 def _resolve_requested_sections(raw: str) -> set[str]:
@@ -955,129 +851,3 @@ def _parse_explicit_sections(raw: str) -> set[str]:
     if unknown:
         raise SystemExit(f"Unknown sections: {','.join(sorted(unknown))}")
     return expanded_aliases
-
-
-def _section_outputs_exist(section: str, out: Path) -> bool:
-    req = {
-        "ephemeris": ["daily_ephemeris.csv", "daily_ephemeris.csv.gz"],
-        "sun_moon": [
-            "sun_twilight.csv",
-            "moon_phase.csv",
-            "moonrise_moonset.csv",
-            "moon_dark_windows.csv",
-        ],
-        "milky_way": ["milky_way_windows.csv", "milky_way_monthly_summary.csv"],
-        "planets": ["planet_visibility_daily.csv", "planet_visibility_monthly_summary.csv"],
-        "moons": ["jupiter_moons.csv", "saturn_moons.csv"],
-        "minor_planets": ["minor_planets.csv"],
-        "comets": ["comets.csv"],
-        "occultations": ["lunar_occultations.csv"],
-        "phenomena": ["astronomical_phenomena.csv"],
-        "meteors": ["meteor_showers.csv"],
-        "conjunctions": ["conjunctions.csv"],
-        "ui_notes_context": ["ui_notes.context.csv"],
-        "ui_notes_tonight": ["ui_notes.tonight.csv"],
-        "ui_notes_milky_way": ["ui_notes.milky_way.csv"],
-        "ui_notes_events": ["ui_notes.events.csv"],
-        "ui_notes_validation": ["ui_notes.validation.csv"],
-        "ui_notes_recommendations": ["ui_notes.recommendations.csv"],
-        "ui_notes_bundle": ["ui_notes.csv", "ui_notes.json"],
-    }[section]
-    return all((out / f).exists() for f in req)
-
-
-def _section_fingerprint(section: str, year: int, site: str, config_dir: Path, out: Path) -> str:
-    h = hashlib.sha256()
-    h.update(f"section={section}|year={year}|site={site}".encode())
-    for p in [config_dir / "sites.yaml", config_dir / "almanac.yaml"]:
-        if p.exists():
-            h.update(p.read_bytes())
-    if section == "ephemeris":
-        h.update(f"engine={ENGINE_VERSION}".encode())
-        almanac = yaml.safe_load((config_dir / "almanac.yaml").read_text(encoding="utf-8")) or {}
-        ephemeris_name = str(
-            almanac.get("ephemeris", {}).get("ephemeris", "de440s.bsp")
-        )
-        try:
-            source_hash = source_fingerprint(
-                Path("output") / "_sources", ephemeris_name
-            )
-        except RuntimeError as error:
-            raise RuntimeError(
-                f"{error}\nRun: astro-almanac fetch --year {year} --site {site} "
-                f"--config-dir {config_dir}"
-            ) from error
-        h.update(source_hash.encode())
-    upstream = {
-        "sun_moon": ["daily_ephemeris.csv"],
-        "planets": ["daily_ephemeris.csv"],
-        "milky_way": ["moon_dark_windows.csv"],
-        "moons": ["planet_visibility_daily.csv"],
-        "ui_notes_context": [
-            "sun_twilight.csv",
-            "moon_phase.csv",
-            "moonrise_moonset.csv",
-            "moon_dark_windows.csv",
-        ],
-        "ui_notes_tonight": [
-            "sun_twilight.csv",
-            "moon_phase.csv",
-            "moonrise_moonset.csv",
-            "moon_dark_windows.csv",
-        ],
-        "ui_notes_milky_way": [
-            "milky_way_windows.csv",
-            "milky_way_monthly_summary.csv",
-        ],
-        "ui_notes_events": [
-            "sun_twilight.csv",
-            "moon_phase.csv",
-            "moonrise_moonset.csv",
-            "moon_dark_windows.csv",
-            "milky_way_windows.csv",
-            "milky_way_monthly_summary.csv",
-            "planet_visibility_daily.csv",
-            "planet_visibility_monthly_summary.csv",
-            "minor_planets.csv",
-            "comets.csv",
-            "lunar_occultations.csv",
-            "meteor_showers.csv",
-            "conjunctions.csv",
-        ],
-        "ui_notes_validation": [
-            "sun_twilight.csv",
-            "moon_phase.csv",
-            "moonrise_moonset.csv",
-            "moon_dark_windows.csv",
-            "milky_way_windows.csv",
-            "planet_visibility_daily.csv",
-            "jupiter_moons.csv",
-            "saturn_moons.csv",
-            "lunar_occultations.csv",
-        ],
-        "ui_notes_recommendations": [
-            "sun_twilight.csv",
-            "moon_phase.csv",
-            "moonrise_moonset.csv",
-            "moon_dark_windows.csv",
-            "lunar_occultations.csv",
-        ],
-        "ui_notes_bundle": [
-            "ui_notes.context.csv",
-            "ui_notes.tonight.csv",
-            "ui_notes.milky_way.csv",
-            "ui_notes.events.csv",
-            "ui_notes.validation.csv",
-            "ui_notes.recommendations.csv",
-        ],
-    }.get(section, [])
-    for f in upstream:
-        p = out / f
-        if p.exists():
-            st = p.stat()
-            h.update(f"{f}:{st.st_mtime_ns}:{st.st_size}".encode())
-    return h.hexdigest()
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

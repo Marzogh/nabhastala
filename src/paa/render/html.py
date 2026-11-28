@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import calendar
 import csv
+import gzip
 import json
 import re
 import shutil
@@ -37,6 +38,9 @@ SECTIONS = [
     ("sun_twilight.csv", "Sun and twilight"),
     ("moon_phase.csv", "Moon phase and illumination"),
     ("moonrise_moonset.csv", "Moonrise and moonset"),
+    ("solar_dark_windows.csv", "Darkness intervals"),
+    ("galactic_centre_events.csv", "Galactic Centre events and crossings"),
+    ("galactic_centre_samples.csv.gz", "Galactic Centre minute samples"),
     ("moon_dark_windows.csv", "Low-Moon dark periods"),
     ("milky_way_windows.csv", "Milky Way core visibility"),
     ("milky_way_monthly_summary.csv", "Milky Way monthly summary"),
@@ -100,10 +104,13 @@ DATASET_DESCRIPTIONS = {
     "daily_ephemeris.csv.gz": (
         "Sun, Moon, planet and bright-star rise, upper-transit and set events."
     ),
-    "sun_twilight.csv": "Astronomical dusk and dawn for every local date.",
+    "sun_twilight.csv": "Civil, nautical and astronomical twilight, including the following dawn.",
+    "solar_dark_windows.csv": "Darkness intervals at the edition’s configured solar altitude.",
+    "galactic_centre_events.csv": "Refined crossings, transits and extrema for this location.",
+    "galactic_centre_samples.csv.gz": "One-minute Sun, Moon and Galactic Centre circumstances.",
     "moon_phase.csv": "Daily lunar phase index and illuminated fraction.",
     "moonrise_moonset.csv": "Local Moon rise and set times.",
-    "moon_dark_windows.csv": "Astronomical darkness with acceptably low Moon interference.",
+    "moon_dark_windows.csv": "Darkness intervals that satisfy the edition’s lunar observing policy.",
     "milky_way_windows.csv": "Computed Milky Way core observing windows.",
     "milky_way_monthly_summary.csv": "Monthly Milky Way opportunity totals and maxima.",
     "planet_visibility_daily.csv": "Daily planet visibility calculations.",
@@ -124,6 +131,9 @@ DATASET_GROUPS = {
     "moon_phase.csv": "Night planning",
     "moonrise_moonset.csv": "Night planning",
     "moon_dark_windows.csv": "Night planning",
+    "solar_dark_windows.csv": "Night planning",
+    "galactic_centre_events.csv": "Deep sky",
+    "galactic_centre_samples.csv.gz": "Deep sky",
     "milky_way_windows.csv": "Deep sky",
     "milky_way_monthly_summary.csv": "Deep sky",
     "planet_visibility_daily.csv": "Planets and satellites",
@@ -189,7 +199,8 @@ def _read_csv(path: Path) -> tuple[list[str], list[list[str]]]:
 def _csv_metadata(path: Path) -> tuple[list[str], int]:
     if not path.exists():
         return [], 0
-    with path.open("r", encoding="utf-8", newline="") as handle:
+    opener = gzip.open if path.suffix == ".gz" else open
+    with opener(path, "rt", encoding="utf-8", newline="") as handle:
         reader = csv.reader(handle)
         headers = next(reader, [])
         return headers, sum(1 for _row in reader)
@@ -258,10 +269,16 @@ def _environment() -> Environment:
     return environment
 
 
-def _copy_static_assets(year_dir: Path) -> None:
+def _copy_static_assets(year_dir: Path, *, shared_sky_root: Path | None = None) -> None:
     static = resources.files("paa.render").joinpath("static")
     with resources.as_file(static) as static_path:
-        shutil.copytree(static_path, year_dir / "assets", dirs_exist_ok=True)
+        shutil.copytree(
+            static_path, year_dir / "assets", dirs_exist_ok=True,
+            ignore=shutil.ignore_patterns("sky", "sky.js"),
+        )
+        if shared_sky_root is not None:
+            shutil.copytree(static_path / "sky", shared_sky_root, dirs_exist_ok=True)
+            (year_dir / "assets" / "sky.js").unlink(missing_ok=True)
 
 
 def _copy_data_files(source_data_dir: Path, target_data_dir: Path) -> None:
@@ -514,6 +531,8 @@ def _render_sky_tool(
             site_name=site_name,
             hero_slug=public_site_slug(site_id),
             site_timezone=site_record["timezone"],
+            chart_sites=SITE_CATALOG,
+            sky_sources=True,
             year=year,
             horizon_links=_horizon_links(
                 year=year,
@@ -528,7 +547,7 @@ def _render_sky_tool(
                 }
                 for month in range(1, 13)
             ),
-            asset_prefix="../assets/",
+            asset_prefix="../../../assets/",
             identity_href="../../../index.html",
             annual_href="../almanac.html",
             nav_items=(
@@ -570,7 +589,7 @@ def render_annual_html(year: int, site_id: str, output_dir: Path) -> Path:
     data_dir = source_year_dir / "data"
     months_dir = year_dir / "months"
     months_dir.mkdir(parents=True, exist_ok=True)
-    _copy_static_assets(year_dir)
+    _copy_static_assets(year_dir, shared_sky_root=output_dir / "assets" / "sky")
     _copy_data_files(data_dir, year_dir / "data")
     site_record = next(site for site in SITE_CATALOG if site["id"] == site_id)
     sky_destination = year_dir / "charts" / "sky"
@@ -594,6 +613,7 @@ def render_annual_html(year: int, site_id: str, output_dir: Path) -> Path:
             elevation_m=float(site_record["elevation"]),
             timezone_name=str(site_record["timezone"]),
             destination=year_dir / "assets" / "data" / "sky-data.json",
+            orientation_destination=output_dir / "assets" / "sky" / f"orientation-{year}.json",
             source_root=source_root,
         )
     else:

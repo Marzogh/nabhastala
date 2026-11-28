@@ -7,9 +7,8 @@ Local, reproducible annual astronomy and astrophotography almanac generator.
 
 Nabhastala is being developed as a static field almanac published independently
 and linked from Chips’nCode. The Python distribution retains the technical name
-`personal-astro-almanac`. See
-[`docs/IMPLEMENTATION_STATUS.md`](docs/IMPLEMENTATION_STATUS.md) for the current
-restart-safe implementation stage.
+`personal-astro-almanac`. See the
+[annual workflow](docs/ANNUAL_WORKFLOW.md) for build and review commands.
 
 ## What it does
 
@@ -94,6 +93,9 @@ the local edition. Public releases contain only its deterministic gzip copy.
 The PDF is a dedicated A4 field edition. It contains annual priorities, a
 technical Galactic Centre time chart and concise monthly planning sheets; full
 daily and satellite tables remain in the HTML and CSV edition.
+
+See [Galactic Centre data and validation](docs/galactic-centre-data.md) for the
+observing policy, annual datasets and local staging workflow.
 
 ## Reviewed GitHub Pages release
 

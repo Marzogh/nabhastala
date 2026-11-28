@@ -1,213 +1,165 @@
 from __future__ import annotations
 
-import csv
-from dataclasses import dataclass
-from datetime import datetime, timedelta
+from bisect import bisect_left, bisect_right
+from datetime import datetime
 from pathlib import Path
 
+import numpy as np
 
-@dataclass(frozen=True)
-class MilkyWayPoint:
-    timestamp_local: datetime
-    altitude_deg: float
-    observing_date: str = ""
-    window_end_local: datetime | None = None
+from paa.compute.dark_windows import Interval, intersect
+from paa.compute.galactic_centre import (
+    GC,
+    GC_ALTITUDES,
+    GC_AZ,
+    ILLUM,
+    MOON,
+    SEPARATION,
+    Circumstances,
+    SampleGrid,
+    utc_at,
+)
+from paa.compute.sun_moon import DARK_FIELDS, ObservingPolicy, interval_row, threshold_intervals
 
-
-def _imports():
-    try:
-        from astropy import units as u  # type: ignore
-        from astropy.coordinates import AltAz, EarthLocation, SkyCoord  # type: ignore
-        from astropy.time import Time  # type: ignore
-    except ImportError as exc:
-        raise RuntimeError(
-            "Milky Way calculation requires astropy. Install project dependencies first."
-        ) from exc
-    return u, AltAz, EarthLocation, SkyCoord, Time
-
-
-def _parse_windows(dark_windows_csv: Path) -> list[tuple[str, datetime, datetime]]:
-    out: list[tuple[str, datetime, datetime]] = []
-    with dark_windows_csv.open("r", encoding="utf-8", newline="") as f:
-        reader = csv.DictReader(f)
-        for row in reader:
-            out.append(
-                (
-                    row["date"],
-                    datetime.fromisoformat(row["start_local"]),
-                    datetime.fromisoformat(row["end_local"]),
-                )
-            )
-    return out
-
-
-def _scan_gc_altitudes(
-    windows: list[tuple[str, datetime, datetime]],
-    latitude_deg: float,
-    longitude_deg: float,
-    elevation_m: float,
-    step_minutes: int,
-) -> list[MilkyWayPoint]:
-    u, AltAz, EarthLocation, SkyCoord, Time = _imports()
-    loc = EarthLocation(
-        lat=latitude_deg * u.deg, lon=longitude_deg * u.deg, height=elevation_m * u.m
-    )
-    gc = SkyCoord(ra=266.4051 * u.deg, dec=-28.936175 * u.deg, frame="icrs")
-
-    points: list[MilkyWayPoint] = []
-    step = timedelta(minutes=step_minutes)
-    for observing_date, start, end in windows:
-        t = start
-        while t < end:
-            altaz = gc.transform_to(AltAz(obstime=Time(t), location=loc))
-            points.append(
-                MilkyWayPoint(
-                    timestamp_local=t,
-                    altitude_deg=float(altaz.alt.deg),
-                    observing_date=observing_date,
-                    window_end_local=end,
-                )
-            )
-            t += step
-    return points
+WINDOW_FIELDS = (
+    *DARK_FIELDS,
+    "max_altitude_deg",
+    "quality",
+    "rating",
+    "lunar_policy",
+    "maximum_utc",
+    "maximum_local",
+    "start_azimuth_deg",
+    "end_azimuth_deg",
+    "moon_altitude_at_peak_deg",
+    "moon_illumination_at_peak",
+    "moon_gc_separation_at_peak_deg",
+)
+SUMMARY_FIELDS = (
+    "month",
+    "window_count",
+    "excellent_count",
+    "best_altitude_deg",
+    "excellent_altitude_count",
+)
 
 
-def _group_visibility_windows(
-    points: list[MilkyWayPoint], useful_alt_deg: float, excellent_alt_deg: float, step_minutes: int
-) -> list[dict]:
-    if not points:
-        return []
+def observing_rating(duration_minutes: float, max_altitude_deg: float | None) -> str:
+    altitude = max_altitude_deg if max_altitude_deg is not None else -90
+    if duration_minutes >= 420 and altitude >= 60:
+        return "excellent"
+    if duration_minutes >= 240 and altitude >= 45:
+        return "good"
+    if duration_minutes >= 120 and altitude >= 30:
+        return "fair"
+    return "limited"
 
-    windows: list[dict] = []
-    current: dict | None = None
-    gap_limit = timedelta(minutes=step_minutes * 1.5)
 
-    for p in points:
-        if p.altitude_deg < useful_alt_deg:
-            if current is not None:
-                windows.append(current)
-                current = None
-            continue
-
-        quality = "excellent" if p.altitude_deg >= excellent_alt_deg else "useful"
-        if current is None:
-            current = {
-                "start_local": p.timestamp_local,
-                "last_sample_local": p.timestamp_local,
-                "window_end_local": p.window_end_local,
-                "observing_date": p.observing_date,
-                "max_altitude_deg": p.altitude_deg,
-                "quality": quality,
-            }
-            continue
-
-        if (
-            p.observing_date != current["observing_date"]
-            or p.timestamp_local - current["last_sample_local"] > gap_limit
-        ):
-            windows.append(current)
-            current = {
-                "start_local": p.timestamp_local,
-                "last_sample_local": p.timestamp_local,
-                "window_end_local": p.window_end_local,
-                "observing_date": p.observing_date,
-                "max_altitude_deg": p.altitude_deg,
-                "quality": quality,
-            }
-            continue
-
-        current["last_sample_local"] = p.timestamp_local
-        current["max_altitude_deg"] = max(current["max_altitude_deg"], p.altitude_deg)
-        if quality == "excellent":
-            current["quality"] = "excellent"
-
-    if current is not None:
-        windows.append(current)
-
-    rows: list[dict] = []
-    for w in windows:
-        end_local = w["last_sample_local"] + timedelta(minutes=step_minutes)
-        if w["window_end_local"] is not None:
-            end_local = min(end_local, w["window_end_local"])
-        dur = (end_local - w["start_local"]).total_seconds() / 60.0
-        rows.append(
-            {
-                "date": w["observing_date"] or w["start_local"].date().isoformat(),
-                "start_local": w["start_local"].isoformat(),
-                "end_local": end_local.isoformat(),
-                "duration_minutes": round(dur, 1),
-                "max_altitude_deg": round(float(w["max_altitude_deg"]), 2),
-                "quality": w["quality"],
-            }
+def monthly_summary(rows: list[dict]) -> list[dict]:
+    monthly = {}
+    for row in rows:
+        month = row["date"][:7]
+        summary = monthly.setdefault(month, dict.fromkeys(SUMMARY_FIELDS, 0))
+        summary["month"] = month
+        if not summary["window_count"]:
+            summary["best_altitude_deg"] = float(row["max_altitude_deg"])
+        summary["window_count"] += 1
+        summary["excellent_count"] += row["rating"] == "excellent"
+        summary["excellent_altitude_count"] += row["quality"] == "excellent"
+        summary["best_altitude_deg"] = max(
+            summary["best_altitude_deg"], float(row["max_altitude_deg"])
         )
-    return rows
+    return [monthly[month] for month in sorted(monthly)]
 
 
 def compute_milky_way_outputs(
-    dark_windows_csv: Path,
-    latitude_deg: float,
-    longitude_deg: float,
-    elevation_m: float,
-    useful_alt_deg: float,
-    excellent_alt_deg: float,
-    step_minutes: int,
-) -> tuple[list[dict], list[dict], list[MilkyWayPoint]]:
-    windows = _parse_windows(dark_windows_csv)
-    points = _scan_gc_altitudes(windows, latitude_deg, longitude_deg, elevation_m, step_minutes)
-    visibility = _group_visibility_windows(points, useful_alt_deg, excellent_alt_deg, step_minutes)
-
-    monthly: dict[str, dict] = {}
-    for row in visibility:
-        month = row["date"][0:7]
-        info = monthly.setdefault(
-            month,
-            {"month": month, "window_count": 0, "excellent_count": 0, "best_altitude_deg": -90.0},
+    dark_rows: list[dict],
+    grid: SampleGrid,
+    engine: Circumstances,
+    events: list[dict],
+    policy: ObservingPolicy,
+) -> tuple[list[dict], list[dict]]:
+    high = threshold_intervals(
+        grid,
+        engine,
+        events,
+        GC,
+        policy.useful_altitude,
+        above=True,
+        published=policy.useful_altitude in GC_ALTITUDES,
+    )
+    maxima = [moment for moment, _value, kind in grid.extrema[GC] if kind == "maximum"]
+    high_ends = [span.end for span in high]
+    spans = []
+    candidates = []
+    for row in dark_rows:
+        dark = Interval(
+            datetime.fromisoformat(row["start_utc"]), datetime.fromisoformat(row["end_utc"])
         )
-        info["window_count"] += 1
-        if row["quality"] == "excellent":
-            info["excellent_count"] += 1
-        info["best_altitude_deg"] = max(
-            float(info["best_altitude_deg"]), float(row["max_altitude_deg"])
-        )
-
-    monthly_rows = []
-    for month in sorted(monthly):
-        m = monthly[month]
-        monthly_rows.append(
+        for index in range(bisect_right(high_ends, dark.start), len(high)):
+            if high[index].start >= dark.end:
+                break
+            span = intersect(dark, high[index])
+            start, stop = span.start.timestamp(), span.end.timestamp()
+            first, last = bisect_left(maxima, start), bisect_right(maxima, stop)
+            spans.append((row["date"], span, len(candidates), 2 + last - first))
+            candidates.extend([start, stop, *maxima[first:last]])
+    if not candidates:
+        return [], []
+    gc = engine.evaluate(candidates, (GC, GC_AZ))
+    peaks = []
+    for _, _, first, size in spans:
+        peaks.append(first + int(np.argmax(gc[GC][first : first + size])))
+    moon = engine.evaluate([candidates[peak] for peak in peaks], (MOON, ILLUM, SEPARATION))
+    rows = []
+    for idx, ((day, span, first, _), peak) in enumerate(zip(spans, peaks, strict=True)):
+        altitude = round(float(gc[GC][peak]), 9)
+        maximum = utc_at(candidates[peak])
+        row = interval_row(day, span, engine.zone)
+        rows.append(
             {
-                "month": m["month"],
-                "window_count": m["window_count"],
-                "excellent_count": m["excellent_count"],
-                "best_altitude_deg": round(float(m["best_altitude_deg"]), 2),
+                **row,
+                "max_altitude_deg": altitude,
+                "quality": "excellent" if altitude >= policy.excellent_altitude else "useful",
+                "rating": observing_rating(row["duration_minutes"], altitude),
+                "lunar_policy": policy.lunar_policy,
+                "maximum_utc": maximum.isoformat(),
+                "maximum_local": maximum.astimezone(engine.zone).isoformat(),
+                "start_azimuth_deg": round(float(gc[GC_AZ][first]), 9),
+                "end_azimuth_deg": round(float(gc[GC_AZ][first + 1]), 9),
+                "moon_altitude_at_peak_deg": round(float(moon[MOON][idx]), 9),
+                "moon_illumination_at_peak": round(float(moon[ILLUM][idx]), 9),
+                "moon_gc_separation_at_peak_deg": round(float(moon[SEPARATION][idx]), 9),
             }
         )
+    return rows, monthly_summary(rows)
 
-    return visibility, monthly_rows, points
 
+def save_milky_way_chart(
+    dark_rows: list[dict],
+    grid: SampleGrid,
+    policy: ObservingPolicy,
+    path: Path,
+) -> None:
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+    from matplotlib.figure import Figure
 
-def save_milky_way_chart(points: list[MilkyWayPoint], path: Path) -> None:
-    try:
-        import matplotlib.pyplot as plt  # type: ignore
-    except ImportError as exc:
-        raise RuntimeError("Static chart export requires matplotlib.") from exc
     path.parent.mkdir(parents=True, exist_ok=True)
-    if not points:
-        plt.figure(figsize=(10, 4))
-        plt.title("Milky Way Core Altitude During Dark Windows")
-        plt.text(0.5, 0.5, "No points", ha="center", va="center")
-        plt.savefig(path, bbox_inches="tight")
-        plt.close()
-        return
-
-    x = [p.timestamp_local for p in points]
-    y = [p.altitude_deg for p in points]
-    plt.figure(figsize=(12, 4))
-    plt.plot(x, y, linewidth=0.6)
-    plt.axhline(20, linestyle="--", linewidth=0.8)
-    plt.axhline(25, linestyle=":", linewidth=0.8)
-    plt.title("Milky Way Core Altitude During Dark Windows")
-    plt.ylabel("Altitude (deg)")
-    plt.xlabel("Local time")
-    plt.tight_layout()
-    plt.savefig(path, bbox_inches="tight")
-    plt.close()
+    dates, altitudes = [], []
+    for row in dark_rows:
+        bounds = [datetime.fromisoformat(row[key]).timestamp() for key in ("start_utc", "end_utc")]
+        first, last = np.searchsorted(grid.seconds, bounds)
+        dates.extend(utc_at(second) for second in grid.seconds[first:last:10])
+        altitudes.extend(grid.values[GC][first:last:10])
+        dates.append(utc_at(bounds[1]))
+        altitudes.append(np.nan)
+    figure = Figure(figsize=(12, 4))
+    FigureCanvasAgg(figure)
+    axes = figure.subplots()
+    axes.plot(dates, altitudes, linewidth=0.6)
+    axes.axhline(policy.useful_altitude, linestyle="--", linewidth=0.8)
+    axes.axhline(policy.excellent_altitude, linestyle=":", linewidth=0.8)
+    axes.set(
+        title="Milky Way Core Altitude During Dark Windows", ylabel="Altitude (deg)", xlabel="Date"
+    )
+    figure.tight_layout()
+    figure.savefig(path, bbox_inches="tight")

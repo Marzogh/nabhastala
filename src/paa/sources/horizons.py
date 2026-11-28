@@ -11,6 +11,10 @@ import requests
 API_URL = "https://ssd.jpl.nasa.gov/api/horizons.api"
 
 
+class HorizonsAmbiguousTarget(ValueError):
+    """Horizons returned several matching small bodies instead of an ephemeris."""
+
+
 @dataclass(frozen=True)
 class HorizonsSite:
     latitude_deg: float
@@ -45,33 +49,35 @@ def parse_horizons_csv(raw: str) -> list[list[str]]:
 
 def fetch_observer_ephemeris(query: HorizonsQuery, cache_path: Path | None = None) -> str:
     if cache_path is not None and cache_path.exists():
-        return cache_path.read_text(encoding="utf-8")
-    params = {
-        "format": "text",
-        "COMMAND": f"'{query.command}'",
-        "OBJ_DATA": "'NO'",
-        "MAKE_EPHEM": "'YES'",
-        "EPHEM_TYPE": "'OBSERVER'",
-        "CENTER": "'coord@399'",
-        "COORD_TYPE": "'GEODETIC'",
-        "SITE_COORD": f"'{query.site.longitude_deg},{query.site.latitude_deg},{query.site.elevation_m / 1000.0}'",
-        "START_TIME": f"'{query.start_utc.strftime('%Y-%m-%d %H:%M')}'",
-        "STOP_TIME": f"'{query.stop_utc.strftime('%Y-%m-%d %H:%M')}'",
-        "STEP_SIZE": f"'{query.step_minutes} m'",
-        "QUANTITIES": f"'{query.quantities}'",
-        "ANG_FORMAT": "'DEG'",
-        "CSV_FORMAT": "'YES'",
-    }
-    response = requests.get(API_URL, params=params, timeout=30)
-    response.raise_for_status()
-    raw = response.text
-    if cache_path is not None:
-        cache_path.parent.mkdir(parents=True, exist_ok=True)
-        cache_path.write_text(raw, encoding="utf-8")
+        raw = cache_path.read_text(encoding="utf-8")
+    else:
+        params = {
+            "format": "text",
+            "COMMAND": f"'{query.command}'",
+            "OBJ_DATA": "'NO'",
+            "MAKE_EPHEM": "'YES'",
+            "EPHEM_TYPE": "'OBSERVER'",
+            "CENTER": "'coord@399'",
+            "COORD_TYPE": "'GEODETIC'",
+            "SITE_COORD": f"'{query.site.longitude_deg},{query.site.latitude_deg},{query.site.elevation_m / 1000.0}'",
+            "START_TIME": f"'{query.start_utc.strftime('%Y-%m-%d %H:%M')}'",
+            "STOP_TIME": f"'{query.stop_utc.strftime('%Y-%m-%d %H:%M')}'",
+            "STEP_SIZE": f"'{query.step_minutes} m'",
+            "QUANTITIES": f"'{query.quantities}'",
+            "ANG_FORMAT": "'DEG'",
+            "CSV_FORMAT": "'YES'",
+        }
+        response = requests.get(API_URL, params=params, timeout=30)
+        response.raise_for_status()
+        raw = response.text
+        if cache_path is not None:
+            cache_path.parent.mkdir(parents=True, exist_ok=True)
+            cache_path.write_text(raw, encoding="utf-8")
     if "$$SOE" not in raw or "$$EOE" not in raw:
+        if "Matching small-bodies:" in raw and "matches. To SELECT" in raw:
+            raise HorizonsAmbiguousTarget(f"Horizons found multiple small bodies for {query.command}")
         raise ValueError("Horizons response did not contain a complete ephemeris block")
     return raw
-
 
 def parse_horizons_observer_ra_dec(raw: str) -> list[dict]:
     lines = raw.splitlines()

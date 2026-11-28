@@ -1,0 +1,62 @@
+target,best_datetime_utc,best_datetime_local,best_altitude_deg,best_apmag,solar_elong_deg,score,rating,amateur_chaseable,source,calc_status,magnitude_note
+14P,2027-12-31T12:00:00,2027-12-31T23:00:00+11:00,52.9,20.65,143.847,4,good,False,computed_catalog,visible,JPL Horizons total magnitude; comet brightness remains uncertain.
+15P,2027-06-05T12:00:00,2027-06-05T22:00:00+10:00,70.23,20.45,150.971,4,good,False,computed_catalog,visible,JPL Horizons total magnitude; comet brightness remains uncertain.
+16P,2027-08-11T12:00:00,2027-08-11T22:00:00+10:00,68.17,19.524,145.488,4,good,False,computed_catalog,visible,JPL Horizons total magnitude; comet brightness remains uncertain.
+17P,2027-08-03T12:00:00,2027-08-03T22:00:00+10:00,88.41,16.278,142.434,4,good,True,computed_catalog,visible,JPL Horizons total magnitude; comet brightness remains uncertain.
+19P,2027-07-30T12:00:00,2027-07-30T22:00:00+10:00,88.67,21.407,142.877,4,good,False,computed_catalog,visible,JPL Horizons total magnitude; comet brightness remains uncertain.
+29P,2027-05-01T12:00:00,2027-05-01T22:00:00+10:00,61.1,17.37,149.857,4,good,True,computed_catalog,visible,JPL Horizons total magnitude; comet brightness remains uncertain.
+2P,2027-09-04T12:00:00,2027-09-04T22:00:00+10:00,70.48,19.313,144.153,4,good,False,computed_catalog,visible,JPL Horizons total magnitude; comet brightness remains uncertain.
+33P,2027-06-13T12:00:00,2027-06-13T22:00:00+10:00,60.72,21.999,148.723,4,good,False,computed_catalog,visible,JPL Horizons total magnitude; comet brightness remains uncertain.
+36P,2027-08-21T12:00:00,2027-08-21T22:00:00+10:00,57.4,20.313,144.402,4,good,False,computed_catalog,visible,JPL Horizons total magnitude; comet brightness remains uncertain.
+3D,2027-07-28T12:00:00,2027-07-28T22:00:00+10:00,61.53,18.264,145.62,4,good,False,computed_catalog,visible,JPL Horizons total magnitude; comet brightness remains uncertain.
+43P,2027-06-04T12:00:00,2027-06-04T22:00:00+10:00,66.1,20.537,151.209,4,good,False,computed_catalog,visible,JPL Horizons total magnitude; comet brightness remains uncertain.
+44P,2027-05-04T12:00:00,2027-05-04T22:00:00+10:00,60.18,20.451,151.21,4,good,False,computed_catalog,visible,JPL Horizons total magnitude; comet brightness remains uncertain.
+49P,2027-07-04T12:00:00,2027-07-04T22:00:00+10:00,52.31,21.782,141.3,4,good,False,computed_catalog,visible,JPL Horizons total magnitude; comet brightness remains uncertain.
+4P,2027-07-07T12:00:00,2027-07-07T22:00:00+10:00,60.57,20.186,146.303,4,good,False,computed_catalog,visible,JPL Horizons total magnitude; comet brightness remains uncertain.
+5D,2027-09-09T12:00:00,2027-09-09T22:00:00+10:00,80.79,17.242,138.438,4,good,True,computed_catalog,visible,JPL Horizons total magnitude; comet brightness remains uncertain.
+11P,2027-01-02T12:00:00,2027-01-02T23:00:00+11:00,41.31,17.948,133.884,3,good,True,computed_catalog,visible,JPL Horizons total magnitude; comet brightness remains uncertain.
+41P,2027-01-01T12:00:00,2027-01-01T23:00:00+11:00,37.59,21.984,124.861,3,good,False,computed_catalog,visible,JPL Horizons total magnitude; comet brightness remains uncertain.
+45P,2027-05-21T00:00:00,2027-05-21T10:00:00+10:00,36.34,19.936,90.218,3,good,False,computed_catalog,visible,JPL Horizons total magnitude; comet brightness remains uncertain.
+53P,2027-04-06T12:00:00,2027-04-06T22:00:00+10:00,37.74,19.776,145.828,3,good,False,computed_catalog,visible,JPL Horizons total magnitude; comet brightness remains uncertain.
+56P,2027-10-24T12:00:00,2027-10-24T23:00:00+11:00,41.04,16.282,150.834,3,good,True,computed_catalog,visible,JPL Horizons total magnitude; comet brightness remains uncertain.
+57P-A,2027-06-06T12:00:00,2027-06-06T22:00:00+10:00,36.48,21.991,108.765,3,good,False,computed_catalog,visible,JPL Horizons total magnitude; comet brightness remains uncertain.
+22P,2027-12-21T00:00:00,2027-12-21T11:00:00+11:00,46.38,17.65,60.477,2,fair,True,computed_catalog,visible,JPL Horizons total magnitude; comet brightness remains uncertain.
+31P,2027-01-01T12:00:00,2027-01-01T23:00:00+11:00,31.09,19.911,130.414,2,fair,False,computed_catalog,visible,JPL Horizons total magnitude; comet brightness remains uncertain.
+57P,2027-01-08T00:00:00,2027-01-08T11:00:00+11:00,27.4,20.936,90.519,2,fair,False,computed_catalog,visible,JPL Horizons total magnitude; comet brightness remains uncertain.
+C/2023 A3,2027-07-25T12:00:00,2027-07-25T22:00:00+10:00,28.78,19.641,127.125,2,fair,False,computed_catalog,visible,JPL Horizons total magnitude; comet brightness remains uncertain.
+10P,2027-01-01T12:00:00,2027-01-01T23:00:00+11:00,31.41,16.889,87.671,1,fair,True,computed_catalog,visible,JPL Horizons total magnitude; comet brightness remains uncertain.
+7P,2027-11-12T12:00:00,2027-11-12T23:00:00+11:00,32.85,17.827,65.753,1,fair,True,computed_catalog,visible,JPL Horizons total magnitude; comet brightness remains uncertain.
+47P,2027-01-08T12:00:00,2027-01-08T23:00:00+11:00,8.01,18.013,141.472,0,poor,False,computed_catalog,visible,JPL Horizons total magnitude; comet brightness remains uncertain.
+48P,2027-01-07T12:00:00,2027-01-07T23:00:00+11:00,17.13,21.996,177.491,0,poor,False,computed_catalog,visible,JPL Horizons total magnitude; comet brightness remains uncertain.
+9P,2028-01-01T00:00:00,2028-01-01T11:00:00+11:00,66.81,17.263,32.35,0,poor,False,computed_catalog,visible,JPL Horizons total magnitude; comet brightness remains uncertain.
+6P,2027-10-18T00:00:00,2027-10-18T11:00:00+11:00,30.73,21.287,20.051,-2,poor,False,computed_catalog,visible,JPL Horizons total magnitude; comet brightness remains uncertain.
+34D,2027-03-16T00:00:00,2027-03-16T11:00:00+11:00,23.51,21.826,20.36,-4,poor,False,computed_catalog,visible,JPL Horizons total magnitude; comet brightness remains uncertain.
+12P,,,,,,0,not_useful,False,computed_catalog,not_visible,Predicted magnitude; uncertain.
+13P,,,,,,0,not_useful,False,computed_catalog,not_visible,Predicted magnitude; uncertain.
+18D,,,,,,0,not_useful,False,computed_catalog,not_visible,Predicted magnitude; uncertain.
+1P,,,,,,0,not_useful,False,computed_catalog,not_visible,Predicted magnitude; uncertain.
+20D,,,,,,0,not_useful,False,computed_catalog,not_visible,Predicted magnitude; uncertain.
+21P,,,,,,0,not_useful,False,computed_catalog,not_visible,Predicted magnitude; uncertain.
+23P,,,,,,0,not_useful,False,computed_catalog,not_visible,Predicted magnitude; uncertain.
+24P,,,,,,0,not_useful,False,computed_catalog,not_visible,Predicted magnitude; uncertain.
+25D,,,,,,0,not_useful,False,computed_catalog,not_visible,Predicted magnitude; uncertain.
+26P,,,,,,0,not_useful,False,computed_catalog,not_visible,Predicted magnitude; uncertain.
+27P,,,,,,0,not_useful,False,computed_catalog,not_visible,Predicted magnitude; uncertain.
+28P,,,,,,0,not_useful,False,computed_catalog,not_visible,Predicted magnitude; uncertain.
+30P,,,,,,0,not_useful,False,computed_catalog,not_visible,Predicted magnitude; uncertain.
+32P,,,,,,0,not_useful,False,computed_catalog,not_visible,Predicted magnitude; uncertain.
+35P,,,,,,0,not_useful,False,computed_catalog,not_visible,Predicted magnitude; uncertain.
+37P,,,,,,0,not_useful,False,computed_catalog,not_visible,Predicted magnitude; uncertain.
+38P,,,,,,0,not_useful,False,computed_catalog,not_visible,Predicted magnitude; uncertain.
+39P,,,,,,0,not_useful,False,computed_catalog,not_visible,Predicted magnitude; uncertain.
+40P,,,,,,0,not_useful,False,computed_catalog,not_visible,Predicted magnitude; uncertain.
+42P,,,,,,0,not_useful,False,computed_catalog,not_visible,Predicted magnitude; uncertain.
+46P,,,,,,0,not_useful,False,computed_catalog,not_visible,Predicted magnitude; uncertain.
+50P,,,,,,0,not_useful,False,computed_catalog,not_visible,Predicted magnitude; uncertain.
+51P,,,,,,0,not_useful,False,computed_catalog,not_visible,Predicted magnitude; uncertain.
+51P-A,,,,,,0,not_useful,False,computed_catalog,not_visible,Predicted magnitude; uncertain.
+51P-D,,,,,,0,not_useful,False,computed_catalog,not_visible,Predicted magnitude; uncertain.
+52P,,,,,,0,not_useful,False,computed_catalog,not_visible,Predicted magnitude; uncertain.
+54P,,,,,,0,not_useful,False,computed_catalog,not_visible,Predicted magnitude; uncertain.
+55P,,,,,,0,not_useful,False,computed_catalog,not_visible,Predicted magnitude; uncertain.
+8P,,,,,,0,not_useful,False,computed_catalog,not_visible,Predicted magnitude; uncertain.

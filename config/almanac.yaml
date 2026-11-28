@@ -14,12 +14,11 @@ darkness:
 
 moon:
   max_illumination_for_dark_imaging: 0.25
-  require_moon_below_horizon: true
+  observing_policy: moon_below_or_faint
 
 milky_way:
   useful_altitude_deg: 20
   excellent_altitude_deg: 25
-  scan_step_minutes: 10
 
 planets:
   min_altitude_deg: 25

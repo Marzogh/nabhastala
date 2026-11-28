@@ -1,0 +1,6 @@
+id,name,peak_date_local,radiant_alt_peak_deg,radiant_alt_predawn_deg,moon_illumination_fraction,zhr,score,rating,notes
+quadrantids,Quadrantids,2027-01-03,-27.41,18.84,0.272,120.0,3,fair,Short peak window; weather sensitive.
+eta_aquariids,Eta Aquariids,2027-05-06,-59.16,27.71,0.0,50.0,4,good,Often favorable from southern latitudes pre-dawn.
+perseids,Perseids,2027-08-12,-6.82,36.52,0.763,100.0,2,fair,High northern radiant; can be modest in SE QLD.
+orionids,Orionids,2027-10-21,-8.59,76.88,0.748,20.0,2,fair,Halley stream; best after midnight.
+geminids,Geminids,2027-12-14,26.16,60.13,1.0,120.0,4,good,"Strong annual shower, geometry varies by hemisphere."

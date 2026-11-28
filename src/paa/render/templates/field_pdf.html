@@ -93,10 +93,10 @@
           {% set x = 70 + (window.day / milky_instrument.year_days * 655) %}
           {% set y = 28 + (window.start_pct / 100 * 280) %}
           {% set h = window.height_pct / 100 * 280 %}
-          <rect x="{{ x }}" y="{{ y }}" width="1.7" height="{{ h }}" fill="{% if window.quality == 'excellent' %}#273b2b{% else %}#52674b{% endif %}"/>
+          <rect x="{{ x }}" y="{{ y }}" width="1.7" height="{{ h }}" fill="{% if window.rating == 'excellent' %}#273b2b{% else %}#52674b{% endif %}"/>
         {% endfor %}
       </svg>
-      <figcaption>Only intervals that pass astronomical darkness, Moon and core-altitude constraints are shown.</figcaption>
+      <figcaption>Each interval meets the edition’s Sun, Moon and core-altitude limits.</figcaption>
     </figure>
 
     <h2>Best session by month</h2>
@@ -195,7 +195,7 @@
       </div>
       <div>
         <h2>Low-Moon darkness</h2>
-        <p>Intervals occur within astronomical darkness and apply the edition's Moon constraint. They are not interchangeable with Galactic Centre visibility, which additionally requires the core to clear the altitude threshold.</p>
+        <p>Dark periods require the Sun at or below {{ "%g"|format(milky_instrument.darkness_altitude) }}°. The Moon must be below the horizon{% if milky_instrument.allow_faint_moon %} or at most {{ "%g"|format(milky_instrument.moon_cutoff_percent) }}% illuminated{% endif %}. Galactic Centre sessions also require the core to reach {{ "%g"|format(milky_instrument.minimum_altitude) }}°.</p>
       </div>
       <div>
         <h2>CSV tables</h2>

@@ -50,8 +50,9 @@ def test_renderer_reads_legacy_data_but_only_writes_canonical_tree(tmp_path: Pat
     html = rendered.read_text(encoding="utf-8")
     assert "Best observing opportunities" in html
     assert "Galactic Centre visibility" in html
-    assert "times when the Galactic Centre is visible in a dark sky" in html
-    assert "at least 20° above the horizon" in html
+    assert "Sun at or below -18°" in html
+    assert "Galactic Centre at least 20° high" in html
+    assert "at most 25% illuminated" in html
     assert "Planet visibility by month" in html
     assert "Jupiter and Saturn moons" in html
     assert 'data-site-timezone="Australia/Brisbane"' in (
@@ -80,3 +81,25 @@ def test_validation_reads_legacy_data_and_writes_canonical_report(tmp_path: Path
     assert report == output / "se_qld" / "2027" / "logs" / "validation_report.md"
     assert report.exists()
     assert not (output / "2027" / "logs" / "validation_report.md").exists()
+
+
+def test_annual_chart_and_monthly_guide_pick_the_same_galactic_centre_session(tmp_path):
+    from paa.render.almanac_views import (
+        _best_milky_windows,
+        build_month_guide,
+        build_observing_instruments,
+    )
+
+    (tmp_path / "milky_way_windows.csv").write_text(
+        "date,start_local,end_local,duration_minutes,max_altitude_deg,quality\n"
+        "2026-07-10,2026-07-10T18:30:00+10:00,2026-07-11T02:30:00+10:00,480,80,excellent\n"
+        "2026-07-11,2026-07-11T18:30:00+10:00,2026-07-11T19:30:00+10:00,60,89,excellent\n",
+        encoding="utf-8",
+    )
+    best = _best_milky_windows(2026, tmp_path)[7]
+    instruments = build_observing_instruments(2026, tmp_path)
+    guide = build_month_guide(2026, 7, "se_qld", tmp_path)
+    assert best["date"] == "2026-07-10"
+    assert instruments["milky_way"]["summaries"][0]["date"] == best["date"]
+    assert guide.milky_way_sessions[0].date == best["date"]
+    assert guide.milky_way_sessions[0].rating == "excellent"

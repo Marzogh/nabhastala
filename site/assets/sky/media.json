@@ -1,0 +1,126 @@
+{
+  "Mercury": {
+    "src": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia16/pia16853/PIA16853.jpg?fit=clip&w=640&h=480",
+    "source": "https://science.nasa.gov/photojournal/colors-of-the-innermost-planet-view-1/",
+    "credit": "NASA/Johns Hopkins University Applied Physics Laboratory/Carnegie Institution of Washington",
+    "caption": "MESSENGER enhanced-colour global view; colours highlight surface composition.",
+    "kind": "Archival spacecraft imagery",
+    "rights": "See NASA source and media usage guidelines",
+    "local": "bodies/mercury.webp",
+    "sha256": "a73b0beaa5b1f4af446fa677d024c7805c1097842db883a9ddfa5817a6036f1b",
+    "archiveOriginal": {
+      "member": "planets/mercury.jpg",
+      "sha256": "c2b7827fe106d3ae9ca4dfabf1576d46e22ad69adf6e7e19879de26bd967fc8f"
+    }
+  },
+  "Venus": {
+    "src": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia00/pia00271/PIA00271.jpg?fit=clip&w=640&h=480",
+    "source": "https://science.nasa.gov/photojournal/venus-from-mariner-10/",
+    "credit": "NASA/JPL",
+    "caption": "Mariner 10 cloud-deck photograph, cropped from the left view.",
+    "kind": "Archival spacecraft imagery",
+    "rights": "See NASA source and media usage guidelines",
+    "local": "bodies/venus.webp",
+    "sha256": "425e348dcac40b36b78c903550d006331209f5567c389b10ec3b99804d509ec9",
+    "archiveOriginal": {
+      "member": "planets/venus-mariner10.jpg",
+      "sha256": "3b29de4b660724603730cef698287b123c1707cb18037aef039e8f938326b26b"
+    }
+  },
+  "Mars": {
+    "src": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia00/pia00407/PIA00407.jpg?fit=clip&w=640&h=480",
+    "source": "https://science.nasa.gov/photojournal/global-color-views-of-mars/",
+    "credit": "NASA/JPL/USGS",
+    "caption": "Viking global mosaic, projected onto the planetary globe.",
+    "kind": "Archival spacecraft imagery",
+    "rights": "See NASA source and media usage guidelines",
+    "local": "bodies/mars.webp",
+    "sha256": "dbaafb84010e5c7f7892a8b1bd219b9fd741a071c4958addf549adc2d67dd8b8",
+    "archiveOriginal": {
+      "member": "planets/mars.jpg",
+      "sha256": "9784e76f59f666c5f30d74886b063274418953adce6de492d48b3b81b3329cbc"
+    }
+  },
+  "Jupiter": {
+    "src": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia02/pia02873/PIA02873.jpg?fit=clip&w=640&h=480",
+    "source": "https://science.nasa.gov/photojournal/pj-high-resolution-globe-of-jupiter/",
+    "credit": "NASA/JPL/University of Arizona",
+    "caption": "Cassini-derived globe, composed from four images.",
+    "kind": "Archival spacecraft imagery",
+    "rights": "See NASA source and media usage guidelines",
+    "local": "bodies/jupiter.webp",
+    "sha256": "ccd0549830fd6a68215966d80227c5ab91242daad31f89655a6dbef5c763cda0",
+    "archiveOriginal": {
+      "member": "planets/jupiter.jpg",
+      "sha256": "457d6ff19b97b8f00a1cec85fb1a9de6db379a2f0320f7471b6b44500f0a9d26"
+    }
+  },
+  "Saturn": {
+    "src": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia11/pia11141/PIA11141.jpg?fit=clip&w=640&h=480",
+    "source": "https://science.nasa.gov/photojournal/saturn-four-years-on/",
+    "credit": "NASA/JPL/Space Science Institute",
+    "caption": "Cassini natural-colour mosaic. Ring tilt is from the archival observation.",
+    "kind": "Archival spacecraft imagery",
+    "rights": "See NASA source and media usage guidelines",
+    "local": "bodies/saturn.webp",
+    "sha256": "8aed888b1fb80380f425316f1e00bcae82ebbf0995bd48affb306aa911fa50da",
+    "archiveOriginal": {
+      "member": "planets/saturn.jpg",
+      "sha256": "641e8664c8b71b180b934e4fc708b91493aaa6cf288b5c809f9c2994abfcfae6"
+    }
+  },
+  "Uranus": {
+    "src": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia18/pia18182/PIA18182.jpg?fit=clip&w=640&h=480",
+    "source": "https://science.nasa.gov/photojournal/uranus-as-seen-by-nasas-voyager-2/",
+    "credit": "NASA/JPL-Caltech",
+    "caption": "Voyager 2 observation, 1986.",
+    "kind": "Archival spacecraft imagery",
+    "rights": "See NASA source and media usage guidelines",
+    "local": "bodies/uranus.webp",
+    "sha256": "54b32683d3b68b0bcedf948d1cf14f100491ad416701cefdec30a9211e970455",
+    "archiveOriginal": {
+      "member": "planets/uranus.jpg",
+      "sha256": "3b1510a687636ac10d10cefe39182fbea7fac9b8968a0f436f6e61c579135e8b"
+    }
+  },
+  "Neptune": {
+    "src": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia01/pia01492/PIA01492.jpg?fit=clip&w=640&h=480",
+    "source": "https://science.nasa.gov/photojournal/neptune-full-disk-view/",
+    "credit": "NASA/JPL",
+    "caption": "Voyager 2 archival view from 1989; the Great Dark Spot is visible.",
+    "kind": "Archival spacecraft imagery",
+    "rights": "See NASA source and media usage guidelines",
+    "local": "bodies/neptune.webp",
+    "sha256": "724ff844f17b13c30d2216fba3661166a1fc18d237effdb1228f17229a4bb569",
+    "archiveOriginal": {
+      "member": "planets/neptune.jpg",
+      "sha256": "da15ab8963dcdf49410536da10b8182e105d3344ff28656584ba58d9935048d2"
+    }
+  },
+  "Moon": {
+    "src": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/earths-moon/outreach-materials/NASA-LRO-Moon-mosaic.png?fit=clip&w=640&h=480",
+    "source": "https://science.nasa.gov/resource/moon-mosaic/",
+    "credit": "NASA Scientific Visualization Studio",
+    "caption": "LRO full-Moon mosaic; not the lunar phase at the selected time.",
+    "kind": "Archival spacecraft imagery",
+    "rights": "See NASA source and media usage guidelines",
+    "local": "bodies/moon.webp",
+    "sha256": "0770abdde408b4cf30e421713a1a205e8c0446ffe7ed24f7ac4be69bbfab9d13",
+    "archiveOriginal": {
+      "member": "planets/moon.jpg",
+      "sha256": "5dd00ffc2bd4cfe84cc10ff507842fd1b496fdf8904bef3c6fa823a625b69c93"
+    }
+  },
+  "Sun": {
+    "source": "https://science.nasa.gov/photojournal/magnificent-outburst/",
+    "credit": "NASA/SDO (AIA 304 Å)",
+    "local": "bodies/sun-2012-08-31.webp",
+    "live": "https://sdo.gsfc.nasa.gov/assets/img/latest/latest_512_0304.jpg",
+    "observedAt": "2012-08-31T19:48:07Z",
+    "sha256": "44925c6301a24a3e7a888f9dce36266e5f718b18b39f38e4f129e12f87066c97",
+    "archiveOriginal": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia18/pia18167/PIA18167.jpg?fit=clip&w=1024&h=1024",
+      "sha256": "9b6a886b323cf21b155c98c2a9cef6c86246fdefc0f81981c950c04fab184da9"
+    }
+  }
+}

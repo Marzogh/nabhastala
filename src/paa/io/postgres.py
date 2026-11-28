@@ -44,8 +44,8 @@ def ensure_schema(database_url: str) -> None:
                     CREATE TABLE IF NOT EXISTS paa.sun_twilight (
                       run_id BIGINT NOT NULL REFERENCES paa.runs(run_id) ON DELETE CASCADE,
                       date DATE NOT NULL,
-                      dusk_astronomical_local TIMESTAMPTZ NOT NULL,
-                      dawn_astronomical_local TIMESTAMPTZ NOT NULL
+                      dusk_astronomical_local TIMESTAMPTZ NULL,
+                      dawn_astronomical_local TIMESTAMPTZ NULL
                     )
                 """,
                 "moon_phase": """
@@ -229,6 +229,11 @@ def ensure_schema(database_url: str) -> None:
             }
             for sql in table_sql.values():
                 cur.execute(sql)
+            cur.execute(
+                "ALTER TABLE paa.sun_twilight "
+                "ALTER COLUMN dusk_astronomical_local DROP NOT NULL, "
+                "ALTER COLUMN dawn_astronomical_local DROP NOT NULL"
+            )
 
             cur.execute("ALTER TABLE paa.comet_opportunities ALTER COLUMN best_datetime_utc DROP NOT NULL")
             cur.execute("ALTER TABLE paa.comet_opportunities ALTER COLUMN best_datetime_local DROP NOT NULL")

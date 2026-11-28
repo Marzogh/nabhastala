@@ -40,6 +40,9 @@ astro-almanac release --years 2028 --sites all --dest site
 astro-almanac release-check --dest site
 ```
 
+The `--years` argument defines the complete generated site. Include every
+edition that should remain available when assembling the public tree.
+
 Inspect `site/`, then commit it. A push to `main` deploys those committed bytes
 through GitHub Pages. The workflow validates links and assets, but deliberately
 does not run `build`, `annual-release`, PostgreSQL or any external astronomy
@@ -54,7 +57,8 @@ astro-almanac build --year 2028 --site se_qld --skip-db --sections planets,moons
 astro-almanac render --year 2028 --site se_qld --format html
 ```
 
-Milky Way and planet calculations use Astropy locally. The Jupiter and Saturn
+Galactic Centre calculations use Skyfield and cached JPL DE440s data. Planet
+visibility uses Astropy with the local IERS Earth-orientation table. The Jupiter and Saturn
 satellite series use JPL Horizons as an upstream ephemeris source. The annual
 download is cached under the uncommitted edition cache, so an unchanged rebuild
 does not request the same source response again. All filtering, observing-night

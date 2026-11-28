@@ -86,6 +86,12 @@ def test_release_assembles_stable_routes_without_private_build_files(
     assert (published_data / "daily_ephemeris.csv.gz").exists()
     assert validate_release_tree(destination) == []
 
+    window = destination / "sites/se-qld/2026/data/sun_twilight.csv"
+    window.write_text("updated but unverified\n", encoding="utf-8")
+    assert "release file missing, unlisted or changed: sites/se-qld/2026/data/sun_twilight.csv" in (
+        validate_release_tree(destination)
+    )
+
 
 def test_release_validator_reports_missing_internal_targets(tmp_path: Path) -> None:
     root = tmp_path / "site"

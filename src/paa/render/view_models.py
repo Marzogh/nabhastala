@@ -24,10 +24,11 @@ RATING_TONES = {
     "good": "good",
     "fair": "fair",
     "poor": "poor",
+    "limited": "poor",
     "query_failed": "unavailable",
     "unavailable": "unavailable",
 }
-RATING_PRIORITY = {"excellent": 4, "good": 3, "fair": 2, "poor": 1}
+RATING_PRIORITY = {"excellent": 4, "good": 3, "fair": 2, "poor": 1, "limited": 1}
 
 
 @dataclass(frozen=True)

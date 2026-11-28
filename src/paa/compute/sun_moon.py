@@ -1,195 +1,252 @@
 from __future__ import annotations
 
-from datetime import date, datetime, timedelta
+from dataclasses import dataclass
+from datetime import UTC, date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from paa.compute.dark_windows import Interval
+import numpy as np
+from skyfield import almanac
+
+from paa.compute.dark_windows import Interval, overlap_intervals, state_intervals, union_intervals
+from paa.compute.galactic_centre import (
+    ILLUM,
+    MOON,
+    SOLAR_TWILIGHT,
+    SUN,
+    Circumstances,
+    SampleGrid,
+    local_noon,
+    observing_date,
+    utc_at,
+)
 from paa.models import Site
 
+BELOW_HORIZON = "moon_below_horizon"
+BELOW_OR_FAINT = "moon_below_or_faint"
+DARK_FIELDS = ("date", "start_local", "end_local", "duration_minutes", "start_utc", "end_utc")
+MOON_DARK_FIELDS = (*DARK_FIELDS, "moon_illumination_fraction", "lunar_policy")
 
-def _astral_imports():
-    try:
-        from astral import Observer  # type: ignore
-        from astral.moon import moonrise, moonset, phase  # type: ignore
-        from astral.sun import sun  # type: ignore
-    except ImportError as exc:
-        raise RuntimeError(
-            "Milestone 1 build requires 'astral'. Install dependencies first (e.g. pip install -e .)."
-        ) from exc
-    return Observer, sun, phase, moonrise, moonset
+
+@dataclass(frozen=True)
+class ObservingPolicy:
+    sun_altitude: float
+    moon_horizon: float
+    minimum_dark_minutes: float
+    lunar_policy: str
+    maximum_illumination: float
+    useful_altitude: float
+    excellent_altitude: float
+
+    @classmethod
+    def from_config(cls, config: dict):
+        darkness = config.get("darkness", {})
+        moon = config.get("moon", {})
+        milky = config.get("milky_way", {})
+        name = darkness.get("twilight", "astronomical")
+        if name not in SOLAR_TWILIGHT and name != "custom":
+            raise ValueError(f"Unknown twilight convention {name!r}")
+        expected = SOLAR_TWILIGHT.get(name)
+        solar = float(darkness.get("sun_altitude_deg", expected))
+        if expected is not None and solar != expected:
+            raise ValueError(f"{name} twilight uses {expected:g}°; select custom for {solar:g}°")
+        lunar = moon.get("observing_policy")
+        if lunar is None:
+            lunar = BELOW_HORIZON if moon.get("require_moon_below_horizon") else BELOW_OR_FAINT
+        policy = cls(
+            solar,
+            float(config.get("ephemeris", {}).get("moon_horizon_deg", -0.8392)),
+            float(darkness.get("min_dark_window_minutes", 60)),
+            lunar,
+            float(moon.get("max_illumination_for_dark_imaging", 0.25)),
+            float(milky.get("useful_altitude_deg", 20)),
+            float(milky.get("excellent_altitude_deg", 25)),
+        )
+        if (
+            lunar not in {BELOW_HORIZON, BELOW_OR_FAINT}
+            or not 0 <= policy.maximum_illumination <= 1
+            or not -90 < solar < 0
+            or not -90 < policy.moon_horizon < 90
+            or not 0 <= policy.minimum_dark_minutes <= 1440
+            or not -90 < policy.useful_altitude <= policy.excellent_altitude <= 90
+        ):
+            raise ValueError(f"Invalid observing policy: {policy}")
+        return policy
 
 
 def generate_sun_moon_tables(
     year: int,
     site: Site,
-    ephemeris_rows: list[dict] | None = None,
+    ephemeris_rows: list[dict],
+    engine: Circumstances | None = None,
 ) -> tuple[list[dict], list[dict], list[dict]]:
-    Observer, sun, moon_phase, moonrise, moonset = _astral_imports()
-    tz = ZoneInfo(site.timezone)
-    observer = Observer(
-        latitude=site.latitude_deg, longitude=site.longitude_deg, elevation=site.elevation_m
+    """Preserve civil-date tables; add the actual next dawn for each evening."""
+    zone = ZoneInfo(site.timezone)
+    names = {f"{twilight}_{event}" for twilight in SOLAR_TWILIGHT for event in ("dawn", "dusk")}
+    by_date: dict[str, dict] = {}
+    for row in ephemeris_rows:
+        name = row.get("event", row.get("event_type"))
+        if row.get("object_id") == "moon" and name in {"rise", "set"}:
+            name = f"moon{name}"
+        elif row.get("object_id", "sun") != "sun":
+            continue
+        if name not in names | {"moonrise", "moonset"}:
+            continue
+        instant = row.get("timestamp_local", row.get("event_time_local"))
+        day = datetime.fromisoformat(instant).date().isoformat()
+        by_date.setdefault(day, {}).setdefault(name, instant)
+
+    first = date(year, 1, 1)
+    days = [first + timedelta(days=i) for i in range((date(year + 1, 1, 1) - first).days)]
+    twilight_rows, phase_rows, moon_rows = [], [], []
+    if engine is not None:
+        seconds = np.array([local_noon(day, zone).timestamp() for day in days])
+        phases = almanac.moon_phase(engine.kernel, engine.time(seconds)).degrees * (28 / 360)
+        illumination = engine.evaluate(seconds, (ILLUM,))[ILLUM]
+        phase_rows = [
+            {
+                "date": day.isoformat(),
+                "moon_phase_index": round(float(phase), 8),
+                "moon_illumination_fraction": round(float(fraction), 9),
+            }
+            for day, phase, fraction in zip(days, phases, illumination, strict=True)
+        ]
+    for day in days:
+        key = day.isoformat()
+        events = by_date.get(key, {})
+        tomorrow = by_date.get((day + timedelta(days=1)).isoformat(), {})
+        twilight = {"date": key}
+        for name in ("astronomical", "civil", "nautical"):
+            twilight[f"dusk_{name}_local"] = events.get(f"{name}_dusk", "")
+            twilight[f"dawn_{name}_local"] = events.get(f"{name}_dawn", "")
+            twilight[f"following_dawn_{name}_local"] = tomorrow.get(f"{name}_dawn", "")
+        twilight_rows.append(twilight)
+        moon_rows.append(
+            {
+                "date": key,
+                "moonrise_local": events.get("moonrise", ""),
+                "moonset_local": events.get("moonset", ""),
+            }
+        )
+    return twilight_rows, phase_rows, moon_rows
+
+
+def threshold_intervals(
+    grid: SampleGrid,
+    engine: Circumstances,
+    events: list[dict],
+    field: str,
+    threshold: float,
+    *,
+    above: bool,
+    published: bool = False,
+) -> list[Interval]:
+    if published:
+        crossings = [
+            (datetime.fromisoformat(row["timestamp_utc"]).timestamp(), row["direction"] == "rising")
+            for row in events
+            if row["field"] == field and row["threshold"] and float(row["threshold"]) == threshold
+        ]
+    else:
+        crossings = grid.crossings(engine, field, threshold)
+    start, stop = utc_at(grid.seconds[0]), utc_at(grid.seconds[-1])
+    is_above = grid.values[field][0] > threshold
+    return state_intervals(
+        start,
+        stop,
+        bool(is_above) == above,
+        [(utc_at(instant), rising == above) for instant, rising in crossings],
     )
 
-    twilight_rows: list[dict] = []
-    moon_phase_rows: list[dict] = []
-    moonrise_rows: list[dict] = []
 
-    day = date(year, 1, 1)
-    end = date(year + 1, 1, 1)
-    one_day = timedelta(days=1)
-
-    events_by_date: dict[str, dict[str, str]] = {}
-    if ephemeris_rows is not None:
-        for row in ephemeris_rows:
-            event_type = str(row.get("event_type", ""))
-            if event_type not in {
-                "astronomical_dawn",
-                "astronomical_dusk",
-                "rise",
-                "set",
-            }:
-                continue
-            object_id = str(row.get("object_id", ""))
-            if object_id not in {"sun", "moon"}:
-                continue
-            key = event_type if object_id == "sun" else f"moon_{event_type}"
-            events_by_date.setdefault(str(row["local_date"]), {}).setdefault(
-                key, str(row["event_time_local"])
-            )
-
-    while day < end:
-        day_events = events_by_date.get(day.isoformat(), {})
-        if ephemeris_rows is None:
-            s = sun(observer, date=day, tzinfo=tz)
-            dusk = s["dusk"].isoformat()
-            dawn = s["dawn"].isoformat()
-            try:
-                moon_rise = moonrise(observer, date=day, tzinfo=tz)
-            except ValueError:
-                moon_rise = None
-            try:
-                moon_set = moonset(observer, date=day, tzinfo=tz)
-            except ValueError:
-                moon_set = None
-            moon_rise_value = moon_rise.isoformat() if moon_rise else ""
-            moon_set_value = moon_set.isoformat() if moon_set else ""
-        else:
-            dusk = day_events.get("astronomical_dusk", "")
-            dawn = day_events.get("astronomical_dawn", "")
-            moon_rise_value = day_events.get("moon_rise", "")
-            moon_set_value = day_events.get("moon_set", "")
-
-        twilight_rows.append(
-            {
-                "date": day.isoformat(),
-                "dusk_astronomical_local": dusk,
-                "dawn_astronomical_local": dawn,
-            }
-        )
-        moon_phase_rows.append(
-            {
-                "date": day.isoformat(),
-                "moon_phase_index": float(moon_phase(day)),
-                "moon_illumination_fraction": _phase_to_illumination_fraction(
-                    float(moon_phase(day))
-                ),
-            }
-        )
-        moonrise_rows.append(
-            {
-                "date": day.isoformat(),
-                "moonrise_local": moon_rise_value,
-                "moonset_local": moon_set_value,
-            }
-        )
-        day += one_day
-
-    return twilight_rows, moon_phase_rows, moonrise_rows
+def by_observing_night(
+    intervals: list[Interval], year: int, zone: ZoneInfo
+) -> list[tuple[str, Interval]]:
+    first = date(year, 1, 1)
+    last = date(year + 1, 1, 1)
+    result = []
+    for interval in intervals:
+        day = max(first, observing_date(interval.start.astimezone(zone)))
+        while day < last:
+            lower = local_noon(day, zone)
+            if lower >= interval.end:
+                break
+            upper = local_noon(day + timedelta(days=1), zone)
+            start, end = max(lower, interval.start), min(upper, interval.end)
+            if start < end:
+                result.append((day.isoformat(), Interval(start, end)))
+            day += timedelta(days=1)
+    return result
 
 
-def _phase_to_illumination_fraction(phase_index: float) -> float:
-    # Astral phase: 0=new, 7=first quarter, 14=full, 21=last quarter.
-    import math
-
-    angle = (phase_index / 29.53058867) * 2 * math.pi
-    return (1 - math.cos(angle)) / 2
+def interval_row(day: str, interval: Interval, zone: ZoneInfo) -> dict:
+    return {
+        "date": day,
+        "start_local": interval.start.astimezone(zone).isoformat(),
+        "end_local": interval.end.astimezone(zone).isoformat(),
+        "duration_minutes": round(interval.minutes, 7),
+        "start_utc": interval.start.isoformat(),
+        "end_utc": interval.end.isoformat(),
+    }
 
 
 def build_dark_windows(
-    twilight_rows: list[dict],
-    moon_phase_rows: list[dict],
-    moonrise_rows: list[dict],
-    min_dark_minutes: int,
-    max_illum: float,
-) -> list[dict]:
-    phase_by_date = {row["date"]: row for row in moon_phase_rows}
-    moon_events: list[tuple[datetime, str]] = []
-    for row in moonrise_rows:
-        if row.get("moonrise_local"):
-            moon_events.append((datetime.fromisoformat(row["moonrise_local"]), "rise"))
-        if row.get("moonset_local"):
-            moon_events.append((datetime.fromisoformat(row["moonset_local"]), "set"))
-    moon_events.sort(key=lambda event: event[0])
-
-    dark_rows: list[dict] = []
-    for tw in twilight_rows:
-        d = tw["date"]
-        base = Interval(
-            start=datetime.fromisoformat(tw["dusk_astronomical_local"]),
-            end=datetime.fromisoformat(tw["dawn_astronomical_local"]),
+    year: int,
+    grid: SampleGrid,
+    engine: Circumstances,
+    events: list[dict],
+    policy: ObservingPolicy,
+) -> tuple[list[dict], list[dict]]:
+    dark = threshold_intervals(
+        grid,
+        engine,
+        events,
+        SUN,
+        policy.sun_altitude,
+        above=False,
+        published=policy.sun_altitude in SOLAR_TWILIGHT.values(),
+    )
+    below = threshold_intervals(
+        grid, engine, events, MOON, policy.moon_horizon, above=False, published=True
+    )
+    lunar = below
+    if policy.lunar_policy == BELOW_OR_FAINT:
+        faint = threshold_intervals(
+            grid, engine, events, ILLUM, policy.maximum_illumination, above=False
         )
-        if base.end <= base.start:
-            # Astronomical dawn is next day in local wall time.
-            base = Interval(start=base.start, end=base.end + timedelta(days=1))
-
-        phase = phase_by_date[d]
-        illum = float(phase["moon_illumination_fraction"])
-        remaining = [base]
-        if illum > max_illum:
-            remaining = _moon_below_horizon_intervals(base, moon_events)
-        for w in remaining:
-            minutes = w.minutes
-            if minutes < min_dark_minutes:
-                continue
-            dark_rows.append(
-                {
-                    "date": d,
-                    "start_local": w.start.isoformat(),
-                    "end_local": w.end.isoformat(),
-                    "duration_minutes": round(minutes, 1),
-                    "moon_illumination_fraction": round(illum, 3),
-                }
-            )
-
-    return dark_rows
+        lunar = union_intervals([*below, *faint])
+    selected = [
+        (day, interval)
+        for day, interval in by_observing_night(overlap_intervals(dark, lunar), year, engine.zone)
+        if interval.minutes >= policy.minimum_dark_minutes
+    ]
+    midpoints = [(span.start.timestamp() + span.end.timestamp()) / 2 for _, span in selected]
+    illumination = engine.evaluate(midpoints, (ILLUM,))[ILLUM]
+    return (
+        [
+            interval_row(day, span, engine.zone)
+            for day, span in by_observing_night(dark, year, engine.zone)
+        ],
+        [
+            {
+                **interval_row(day, span, engine.zone),
+                "moon_illumination_fraction": round(float(fraction), 9),
+                "lunar_policy": policy.lunar_policy,
+            }
+            for (day, span), fraction in zip(selected, illumination, strict=True)
+        ],
+    )
 
 
 def _moon_below_horizon_intervals(
     base: Interval, events: list[tuple[datetime, str]]
 ) -> list[Interval]:
-    """Return portions of a night when the Moon is below the horizon.
-
-    Rise and set records are events, not a same-date pair. Looking at the event
-    sequence avoids treating a set after dusk as if it belonged to a later rise.
-    """
-    before = [event for event in events if event[0] <= base.start]
-    after = [event for event in events if event[0] > base.start]
-    if before:
-        moon_up = before[-1][1] == "rise"
-    elif after:
-        moon_up = after[0][1] == "set"
-    else:
+    """Find Moon-down portions of a bounded interval from its rise/set sequence."""
+    start, end = base.start.astimezone(UTC), base.end.astimezone(UTC)
+    sequence = sorted((instant.astimezone(UTC), kind) for instant, kind in events)
+    previous = [kind for instant, kind in sequence if instant < start]
+    if not sequence:
         return []
-
-    cursor = base.start
-    below: list[Interval] = []
-    for timestamp, kind in after:
-        if timestamp >= base.end:
-            break
-        if not moon_up and timestamp > cursor:
-            below.append(Interval(cursor, timestamp))
-        moon_up = kind == "rise"
-        cursor = timestamp
-    if not moon_up and cursor < base.end:
-        below.append(Interval(cursor, base.end))
-    return below
+    initially_down = previous[-1] == "set" if previous else sequence[0][1] == "rise"
+    return state_intervals(
+        start, end, initially_down, [(instant, kind == "set") for instant, kind in sequence]
+    )

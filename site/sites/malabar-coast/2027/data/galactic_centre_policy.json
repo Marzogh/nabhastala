@@ -1,0 +1,9 @@
+{
+  "excellent_altitude": 25.0,
+  "lunar_policy": "moon_below_or_faint",
+  "maximum_illumination": 0.25,
+  "minimum_dark_minutes": 60.0,
+  "moon_horizon": -0.8392,
+  "sun_altitude": -18.0,
+  "useful_altitude": 20.0
+}

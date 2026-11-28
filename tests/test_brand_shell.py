@@ -109,16 +109,16 @@ def test_sky_finder_is_linked_and_has_a_static_fallback(tmp_path: Path) -> None:
     assert ">Night sky chart<" in html
     assert 'data-sky-date' in html
     assert 'data-sky-time' in html
-    assert 'src="../assets/sky.js?v=object-events-1"' in html
-    assert 'data-source="../assets/data/sky-data.json"' in html
-    assert 'data-events="../assets/data/sky-events.json"' in html
-    assert "data-sky-search" in html
-    assert "data-sky-next-transit" in html
-    sky_script = (annual.parent / "assets" / "sky.js").read_text(encoding="utf-8")
-    assert "URLSearchParams" not in sky_script
-    assert "setInitialTime = (tool, data) =>" in sky_script
-    assert "setCurrentTime(tool, data);" in sky_script
-    assert "<noscript>" in html
+    assert 'src="../../../assets/sky/sky.js"' in html
+    assert 'id="search"' in html
+    assert 'id="transit"' in html
+    assert 'id="sources-disclaimers"' in html
+    assert 'Static monthly charts' in html
+    assert (tmp_path / "output" / "assets" / "sky" / "sky.js").exists()
+    assert not (annual.parent / "assets" / "sky").exists()
+    january = (annual.parent / "months" / "01.html").read_text(encoding="utf-8")
+    assert 'href="../sky/index.html">View live sky chart' in january
+    assert 'href="../sky/index.html?date=2027-01-15&amp;time=22:00"' in january
     assert (annual.parent / "assets" / "data" / "sky-data.json").exists()
     assert (annual.parent / "assets" / "data" / "sky-events.json").exists()
 

@@ -8,13 +8,13 @@ from zoneinfo import ZoneInfo
 
 import numpy as np
 import requests
-from skyfield.api import Loader, Star, load_constellation_names, wgs84
+from skyfield.api import Loader, Star, wgs84
 from skyfield.data import hipparcos
+from skyfield.magnitudelib import planetary_magnitude
 from skyfield.named_stars import named_star_dict
 
 CONSTELLATION_URL = (
-    "https://raw.githubusercontent.com/astronoray/constellation_figures/"
-    "main/constellationship.fab"
+    "https://raw.githubusercontent.com/astronoray/constellation_figures/main/constellationship.fab"
 )
 
 PLANETS = {
@@ -101,9 +101,7 @@ def _load_stars(source_root: Path):
     with hip_path.open("rb") as handle:
         stars = hipparcos.load_dataframe(handle)
     stars = stars[
-        (stars["magnitude"] <= 6.5)
-        & stars["ra_degrees"].notna()
-        & stars["dec_degrees"].notna()
+        (stars["magnitude"] <= 6.5) & stars["ra_degrees"].notna() & stars["dec_degrees"].notna()
     ].copy()
     stars[["parallax_mas", "ra_mas_per_year", "dec_mas_per_year"]] = stars[
         ["parallax_mas", "ra_mas_per_year", "dec_mas_per_year"]
@@ -125,8 +123,7 @@ def _compass_ring() -> str:
         x2 = 400 - 330 * np.sin(angle)
         y2 = 400 - 330 * np.cos(angle)
         marks.append(
-            f'<line class="bearing-tick" x1="{x1:.1f}" y1="{y1:.1f}" '
-            f'x2="{x2:.1f}" y2="{y2:.1f}"/>'
+            f'<line class="bearing-tick" x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}"/>'
         )
         if bearing % 30 == 0:
             label_x = 400 - 301 * np.sin(angle)
@@ -148,6 +145,42 @@ def _compass_ring() -> str:
     return "".join(marks)
 
 
+def _visible_arc(
+    first: tuple[float, float], second: tuple[float, float]
+) -> list[tuple[float, float]]:
+    """Sample a great-circle arc and cut it at the geometric horizon."""
+    altitude, azimuth = np.radians(np.asarray([first, second])).T
+    vectors = np.column_stack(
+        (
+            np.cos(altitude) * np.cos(azimuth),
+            np.cos(altitude) * np.sin(azimuth),
+            np.sin(altitude),
+        )
+    )
+    a, b = vectors
+    if max(a[2], b[2]) < 0:
+        return []
+    if a[2] < 0 or b[2] < 0:
+        crossing = abs(b[2]) * a + abs(a[2]) * b
+        crossing[2] = 0.0
+        crossing /= np.linalg.norm(crossing)
+        if a[2] < 0:
+            a = crossing
+        else:
+            b = crossing
+    angle = np.arccos(np.clip(np.dot(a, b), -1.0, 1.0))
+    if angle < 1e-9:
+        return []
+    fraction = np.linspace(0, 1, max(2, int(np.ceil(np.degrees(angle) / 1.2)) + 1))
+    samples = (
+        np.sin((1 - fraction) * angle)[:, None] * a + np.sin(fraction * angle)[:, None] * b
+    ) / np.sin(angle)
+    alts = np.degrees(np.arcsin(np.clip(samples[:, 2], -1.0, 1.0)))
+    azs = np.degrees(np.arctan2(samples[:, 1], samples[:, 0]))
+    x, y = project_altaz(alts, azs)
+    return list(zip(x, y, strict=True))
+
+
 def _render_svg(
     *,
     moment: datetime,
@@ -164,11 +197,9 @@ def _render_svg(
     visible = altitude.degrees >= 0
     visible_stars = stars.loc[visible].copy()
     x, y = project_altaz(altitude.degrees[visible], azimuth.degrees[visible])
-    positions = {
-        int(hip): (float(x_value), float(y_value))
-        for hip, x_value, y_value in zip(visible_stars.index, x, y, strict=True)
-    }
-
+    positions = dict(
+        zip(stars.index, zip(altitude.degrees, azimuth.degrees, strict=True), strict=True)
+    )
     segments: list[str] = []
     constellation_labels: list[str] = []
     for abbreviation, pairs in lines.items():
@@ -176,15 +207,12 @@ def _render_svg(
         for first, second in pairs:
             if first not in positions or second not in positions:
                 continue
-            x1, y1 = positions[first]
-            x2, y2 = positions[second]
-            if (x2 - x1) ** 2 + (y2 - y1) ** 2 > 280**2:
+            arc = _visible_arc(positions[first], positions[second])
+            if not arc:
                 continue
-            segments.append(
-                f'<line class="constellation" x1="{x1:.1f}" y1="{y1:.1f}" '
-                f'x2="{x2:.1f}" y2="{y2:.1f}"/>'
-            )
-            points.extend(((x1, y1), (x2, y2)))
+            coordinates = " ".join(f"{x_value:.1f},{y_value:.1f}" for x_value, y_value in arc)
+            segments.append(f'<polyline class="constellation" points="{coordinates}"/>')
+            points.extend((arc[0], arc[-1]))
         if len(points) >= 4:
             label_x = sum(point[0] for point in points) / len(points)
             label_y = sum(point[1] for point in points) / len(points)
@@ -194,17 +222,10 @@ def _render_svg(
             )
 
     star_marks: list[str] = []
-    constellation_hips = {
-        hip
-        for pairs in lines.values()
-        for pair in pairs
-        for hip in pair
-    }
-    for (hip, row), x_value, y_value in zip(
-        visible_stars.iterrows(), x, y, strict=True
-    ):
+    constellation_hips = {hip for pairs in lines.values() for pair in pairs for hip in pair}
+    for (hip, row), x_value, y_value in zip(visible_stars.iterrows(), x, y, strict=True):
         magnitude = float(row["magnitude"])
-        radius = max(0.7, 3.4 - 0.42 * magnitude)
+        radius = min(8.0, max(0.55, 4.7 * 10 ** (-0.17 * magnitude)))
         css_class = "star constellation-star" if int(hip) in constellation_hips else "star"
         star_marks.append(_circle(float(x_value), float(y_value), radius, css_class))
 
@@ -214,9 +235,7 @@ def _render_svg(
         object_altitude, object_azimuth, _ = position.altaz()
         if object_altitude.degrees < 0:
             continue
-        object_x, object_y = project_altaz(
-            object_altitude.degrees, object_azimuth.degrees
-        )
+        object_x, object_y = project_altaz(object_altitude.degrees, object_azimuth.degrees)
         object_marks.extend(
             (
                 _circle(
@@ -236,14 +255,14 @@ def _render_svg(
     local_label = moment.strftime("%d %B %Y, %I:%M %p").replace(" 0", " ")
     title = f"Sky above {site_name}, {local_label} local"
     compass_ring = _compass_ring()
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-labelledby="title description">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-labelledby="title description">
   <title id="title">{escape(title)}</title>
   <desc id="description">All-sky finder chart with north at top and east at left.</desc>
   <style>
     :root {{ color-scheme: light dark; }}
     .background {{ fill: #f4efe5; }} .horizon {{ fill: none; stroke: #706a5e; stroke-width: 2; }}
     .altitude {{ fill: none; stroke: #b9b1a2; stroke-width: 1; stroke-dasharray: 3 6; }}
-    .constellation {{ stroke: #8d9980; stroke-width: 1.4; opacity: .75; }}
+    .constellation {{ fill: none; stroke: #8d9980; stroke-width: 1.4; opacity: .75; }}
     .star {{ fill: #3e3a34; }} .constellation-star {{ fill: #536047; }}
     .solar-system {{ stroke: #f4efe5; stroke-width: 2; }}
     .body-moon {{ fill: #756f65; }} .body-mercury {{ fill: #69645d; }} .body-venus {{ fill: #a96c15; }}
@@ -279,9 +298,12 @@ def _render_svg(
   <rect class="background" width="800" height="800"/>
   <circle class="altitude" cx="400" cy="400" r="110"/><circle class="altitude" cx="400" cy="400" r="220"/>
   <circle class="horizon" cx="400" cy="400" r="330"/>
+  <path class="horizon" d="M396 400h8 M400 396v8"/>
+  <text class="bearing-label" x="407" y="506">60°</text>
+  <text class="bearing-label" x="407" y="616">30°</text>
   {compass_ring}
-  {''.join(segments)}{''.join(star_marks)}{''.join(constellation_labels)}{''.join(object_marks)}
-</svg>'''
+  {"".join(segments)}{"".join(star_marks)}{"".join(constellation_labels)}{"".join(object_marks)}
+</svg>"""
 
 
 def generate_monthly_sky_charts(
@@ -327,21 +349,19 @@ def generate_monthly_sky_charts(
     return tuple(outputs)
 
 
-def generate_placeholder_sky_charts(
-    *, year: int, destination: Path
-) -> tuple[Path, ...]:
+def generate_placeholder_sky_charts(*, year: int, destination: Path) -> tuple[Path, ...]:
     """Keep fixture and partial renders navigable when catalogues are absent."""
     destination.mkdir(parents=True, exist_ok=True)
     outputs: list[Path] = []
     for month in range(1, 13):
         output = destination / f"month-{month:02d}.svg"
         output.write_text(
-            f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-labelledby="title">
+            f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-labelledby="title">
   <title id="title">Sky chart unavailable for {year}-{month:02d}</title>
   <rect width="800" height="800" fill="#f4efe5"/>
   <circle cx="400" cy="400" r="330" fill="none" stroke="#706a5e" stroke-width="2"/>
   <text x="400" y="400" text-anchor="middle" fill="#4d4941" font-family="sans-serif">Sky chart unavailable</text>
-</svg>''',
+</svg>""",
             encoding="utf-8",
         )
         outputs.append(output)
@@ -357,81 +377,77 @@ def generate_interactive_sky_data(
     timezone_name: str,
     destination: Path,
     source_root: Path,
+    orientation_destination: Path,
     ephemeris_name: str = "de440s.bsp",
 ) -> Path:
-    """Build a compact annual catalogue for browser-side sky projection."""
-    stars = _load_stars(source_root)
-    constellation_lines = _constellation_lines(
-        _ensure_constellations(source_root / "sky")
-    )
-    constellation_names = dict(load_constellation_names())
+    """Generate topocentric directions and Earth orientation for a local edition."""
     loader = Loader(str(source_root / "occultations"))
     ephemeris = loader(ephemeris_name)
     timescale = loader.timescale()
     observer = ephemeris["earth"] + wgs84.latlon(
         latitude_deg, longitude_deg, elevation_m=elevation_m
     )
+    zone = ZoneInfo(timezone_name)
+    local_start = datetime(year, 1, 1, tzinfo=zone).astimezone(UTC)
+    local_stop = datetime(year + 1, 1, 1, tzinfo=zone).astimezone(UTC)
+    # Adjacent samples support interpolation and give the event search two extra days.
+    start = datetime(year, 1, 1, tzinfo=UTC) - timedelta(days=3)
+    stop = datetime(year + 1, 1, 1, tzinfo=UTC) + timedelta(days=3)
 
-    start = datetime(year, 1, 1, tzinfo=UTC)
-    stop = datetime(year + 1, 1, 1, tzinfo=UTC)
-    datetimes: list[datetime] = []
-    moment = start
-    while moment <= stop:
-        datetimes.append(moment)
-        moment += timedelta(hours=3)
-    times = timescale.from_datetimes(datetimes)
-
-    bodies: dict[str, list[list[float]]] = {}
-    for name, key in {
-        "Sun": "sun",
-        "Moon": "moon",
-        **PLANETS,
-    }.items():
-        right_ascension, declination, _ = (
-            observer.at(times).observe(ephemeris[key]).apparent().radec()
+    def sample_times(step_minutes: int):
+        count = int((stop - start).total_seconds() / 60 / step_minutes) + 1
+        return timescale.from_datetimes(
+            start + timedelta(minutes=step_minutes * index) for index in range(count)
         )
-        bodies[name] = [
-            [round(float(ra), 5), round(float(dec), 5)]
-            for ra, dec in zip(
-                right_ascension.hours * 15.0,
-                declination.degrees,
-                strict=True,
-            )
-        ]
 
-    star_rows = [
+    rotation_times = sample_times(360)
+    orientation = np.column_stack(
         [
-            int(hip),
-            round(float(row["ra_degrees"]), 5),
-            round(float(row["dec_degrees"]), 5),
-            round(float(row["magnitude"]), 2),
-            COMMON_STAR_NAMES.get(int(hip), ""),
+            rotation_times.gast * 15,
+            np.moveaxis(rotation_times.M, -1, 0).reshape(-1, 9),
         ]
-        for hip, row in stars.iterrows()
-    ]
-    constellations = [
-        [
-            abbreviation,
-            constellation_names.get(abbreviation, abbreviation),
-            [[first, second] for first, second in pairs],
-        ]
-        for abbreviation, pairs in constellation_lines.items()
-    ]
-    payload = {
-        "year": year,
-        "latitude": latitude_deg,
-        "longitude": longitude_deg,
-        "elevation_m": elevation_m,
-        "timezone": timezone_name,
-        "ephemeris_start_utc": start.isoformat(),
-        "ephemeris_step_hours": 3,
-        "stars": star_rows,
-        "constellations": constellations,
-        "bodies": bodies,
-    }
+    )
+    orientation_destination.parent.mkdir(parents=True, exist_ok=True)
+    _write_sky_json(
+        orientation_destination,
+        {
+            "start": start.isoformat(),
+            "stepMinutes": 360,
+            "samples": orientation.round(9).tolist(),
+        },
+    )
+
+    positions = {minutes: observer.at(sample_times(minutes)) for minutes in (30, 60)}
+    bodies = {}
+    for name, key in {"Sun": "sun", "Moon": "moon", **PLANETS}.items():
+        minutes = 30 if name == "Moon" else 60
+        astrometric = positions[minutes].observe(ephemeris[key])
+        ra, dec, _ = astrometric.apparent().radec()
+        coordinates = np.column_stack((ra.hours * 15, dec.degrees))
+        if name in PLANETS:
+            magnitudes = planetary_magnitude(astrometric)
+            coordinates = np.column_stack((coordinates, magnitudes))
+        bodies[name] = {
+            "stepMinutes": minutes,
+            "samples": coordinates.round(5).tolist(),
+        }
+
     destination.parent.mkdir(parents=True, exist_ok=True)
-    destination.write_text(
-        json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
-        encoding="utf-8",
+    _write_sky_json(
+        destination,
+        {
+            "year": year,
+            "latitude": latitude_deg,
+            "longitude": longitude_deg,
+            "timezone": timezone_name,
+            "start": start.isoformat(),
+            "localStart": local_start.isoformat(),
+            "localStop": local_stop.isoformat(),
+            "bodies": bodies,
+        },
     )
     return destination
+
+
+def _write_sky_json(path: Path, content: dict) -> None:
+    path.write_text(json.dumps(content, separators=(",", ":"), allow_nan=False), encoding="utf-8")

@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <meta name="author" content="Prajwal Bhattaram">
+    <meta name="generator" content="Nabhastala">
+    <link rel="icon" type="image/png" sizes="32x32" href="../../../../assets/brand/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="../../../../assets/brand/icon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/brand/apple-touch-icon.png">
+    <link rel="manifest" href="../../../../assets/brand/site.webmanifest">
+<meta name="description" content="Interactive sky chart for South East Queensland, Australia, 2027.">    <meta property="og:site_name" content="Nabhastala">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Night sky chart: South East Queensland, Australia, 2027">
+<meta property="og:description" content="Interactive sky chart for South East Queensland, Australia, 2027.">    <meta property="og:image" content="https://chipsncode.com/nabhastala/assets/social/nabhastala-social-preview.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1731">
+    <meta property="og:image:height" content="909">
+    <meta property="og:image:alt" content="Nabhastala Astronomy Almanacs for South East Queensland, Southern Tasmania and the Malabar Coast">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Night sky chart: South East Queensland, Australia, 2027">
+<meta name="twitter:description" content="Interactive sky chart for South East Queensland, Australia, 2027.">    <meta name="twitter:image" content="https://chipsncode.com/nabhastala/assets/social/nabhastala-social-preview.png">
+    <meta name="twitter:image:alt" content="Nabhastala Astronomy Almanacs for South East Queensland, Southern Tasmania and the Malabar Coast">
+    <title>Night sky chart: South East Queensland, Australia, 2027</title>
+    <script>
+      try {
+        const savedTheme = localStorage.getItem("nabhastala-theme");
+        if (savedTheme === "light" || savedTheme === "dark") {
+          document.documentElement.dataset.theme = savedTheme;
+        }
+        document.documentElement.classList.add("js");
+      } catch (_) {}
+    </script>
+    <link rel="stylesheet" href="../../../../assets/styles.css?v=location-heroes-1">
+    <link rel="stylesheet" href="../../../../assets/editorial.css?v=location-heroes-1">
+    <script defer src="../../../../assets/theme.js?v=stage-4a"></script>
+    <script defer src="../../../../assets/charts.js?v=ui-refine-1"></script>
+    <script defer src="../../../../assets/conditions.js?v=stage-5c"></script>
+  <link rel="stylesheet" href="../../../../assets/sky/sky.css">
+  <script type="module" src="../../../../assets/sky/sky.js"></script>
+    <link rel="canonical" href="https://chipsncode.com/nabhastala/sites/se-qld/2027/sky/">
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to almanac</a>
+<header class="site-header">
+  <div class="site-header__inner">
+    <div class="identity">
+      <span class="identity__primary">
+        <span class="identity__line"><a class="identity__home identity__devanagari" href="../../../../index.html" lang="sa-Deva" aria-label="Nabhastala home">नभस्तल</a><sup><a class="identity__note" href="#identity-title-note" aria-label="See the meaning of Nabhastala">*</a></sup></span>
+        <span class="identity__line"><span class="identity__sanskrit" lang="sa-Deva">त्रिषु दिगन्तेष्वेकं नभः</span><sup><a class="identity__note" href="#identity-motto-note" aria-label="See the translation of the Nabhastala motto">†</a></sup></span>
+      </span>
+      <span class="identity__translation" aria-label="English translation">
+        <span class="identity__line"><span class="identity__english">Nabhastala</span><sup><a class="identity__note" href="#identity-title-note" aria-label="See the meaning of Nabhastala">*</a></sup></span>
+        <span class="identity__line"><span class="identity__motto" lang="sa-Latn">Triṣu diganteṣv ekaṃ nabhaḥ</span><sup><a class="identity__note" href="#identity-motto-note" aria-label="See the translation of the Nabhastala motto">†</a></sup></span>
+      </span>
+    </div>
+    <nav class="site-nav" aria-label="Primary navigation">
+        <a href="../index.html">Annual</a>
+        <a href="../months/01.html">Months</a>
+        <a href="index.html" aria-current="page">Sky</a>
+        <a href="../data/index.html">Data</a>
+        <a href="https://chipsncode.com/">Chips’nCode</a>
+      <button class="theme-toggle js-only" type="button" data-theme-toggle aria-label="Change colour theme" title="Change colour theme">◐</button>
+    </nav>
+  </div>
+</header>    <main id="main-content" tabindex="-1">
+<div class="sky-instrument" id="sky-instrument" data-site="se_qld">
+<section class="hero">
+  <div>
+    <a class="back" id="backLink" href="../index.html">‹ Annual almanac</a>
+    <p class="kicker">Date and time finder</p>
+    <h1>Night sky chart</h1>
+    <div class="meta">
+      <div><label class="label" for="site">Observing horizon</label>
+        <select id="site">
+<option value="se_qld" data-timezone="Australia/Brisbane" data-slug="se-qld" selected>South East Queensland, Australia</option><option value="southern_tasmania" data-timezone="Australia/Hobart" data-slug="southern-tasmania">Southern Tasmania, Australia</option><option value="malabar_coast" data-timezone="Asia/Kolkata" data-slug="malabar-coast">Malabar Coast, India</option>        </select>
+      </div>
+      <div><span class="label">Site ID</span><span id="siteId">SE_QLD</span></div>
+      <div><span class="label">Year</span><span id="chartYear">2027</span></div>
+    </div>
+  </div>
+  <figure class="hero-figure">
+    <img id="heroImage" alt="" src="../../../../assets/art/heroes/se-qld-light.webp">
+  </figure>
+</section>
+<section id="instrument">
+<div class="controlbar">
+<label class="field">
+<span>Date</span>
+<input id="date" data-sky-date type="date">
+</label>
+<label class="field">
+<span id="timeLabel">Local time</span>
+<input id="time" data-sky-time type="time" step="60">
+</label>
+<label class="field" id="offsetField" hidden><span>UTC offset</span><select id="offset"></select></label>
+<div class="field searchfield">
+<span>
+<label for="search">Find object</label>
+</span>
+<div class="searchbox">
+<input id="search" type="search" placeholder="Star, planet, M42…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="results">
+<button type="button" id="find" title="Find object">Find</button>
+</div>
+<div class="results" id="results" role="listbox" hidden>
+</div>
+</div>
+<div class="field">
+<span>Time controls</span>
+<div class="transport">
+<button id="prev" title="Step backwards" aria-label="Step backwards">◀◀</button>
+<button id="play" title="Play or pause" aria-label="Play animation" aria-pressed="false">▶</button>
+<button id="next" title="Step forwards" aria-label="Step forwards">▶▶</button>
+</div>
+</div>
+<label class="field">
+<span>Step</span>
+<select id="step">
+<option value="1">1 min</option>
+<option value="5">5 min</option>
+<option value="10" selected>10 min</option>
+<option value="30">30 min</option>
+<option value="60">1 hour</option>
+<option value="1440">1 day</option>
+</select>
+</label>
+<button id="now">↻ Now</button>
+</div>
+<div class="utility">
+<button id="print">Print chart</button>
+<button id="full">⛶ Fullscreen</button>
+<button id="share">Copy chart link</button>
+<span class="status" id="status" role="status">Loading the sky chart…</span>
+</div>
+<div class="printonly" id="printStatus">
+</div>
+<div class="workbench">
+<div class="chart-column">
+<div class="chart-heading">
+<strong id="skyState"></strong>
+<span>Azimuthal equidistant · East left</span>
+</div>
+<div class="canvas-wrap">
+<canvas id="sky" width="800" height="800" tabindex="0" aria-label="Interactive overhead sky chart. Choose an object using Find object for keyboard access.">
+</canvas>
+</div>
+<div class="chartfoot">
+<span>Click a star, planet or deep-sky object to inspect it.</span>
+<div class="magkey" aria-label="Star magnitude key">
+<span>
+<i style="width:10px;height:10px">
+</i>0</span>
+<span>
+<i style="width:7px;height:7px">
+</i>1</span>
+<span>
+<i style="width:5px;height:5px">
+</i>2</span>
+<span>
+<i style="width:3px;height:3px">
+</i>3</span>
+<span>
+<i style="width:2px;height:2px">
+</i>5</span>
+</div>
+</div>
+</div>
+<aside class="side">
+<section class="section">
+<div class="obj-heading">
+<div class="object-icon" id="objIcon">
+<svg id="mediaFallback" viewBox="0 0 480 270" role="img">
+</svg>
+<img id="mediaImage" alt="" hidden>
+<img id="solarLive" alt="Latest NASA SDO ultraviolet image of the Sun" referrerpolicy="no-referrer" hidden>
+</div>
+<div class="obj-heading-copy">
+<h2 id="objName" aria-live="polite">Selected object</h2>
+<div class="sub" id="objType">
+</div>
+<div class="sub" id="solarImageLabel" hidden></div>
+
+</div>
+</div>
+<div class="metrics">
+<div>
+<span>Altitude</span>
+<strong id="alt">—</strong>
+</div>
+<div>
+<span>Azimuth</span>
+<strong id="az">—</strong>
+</div>
+<div>
+<span>Horizon</span>
+<strong class="vis" id="vis">—</strong>
+</div>
+</div>
+</section>
+<section class="section">
+<h3>Next events</h3>
+<div class="event-row">
+<span>Rise</span>
+<span id="rise">—</span>
+</div>
+<div class="event-row">
+<span>Upper transit</span>
+<span id="transit">—</span>
+</div>
+<div class="event-row">
+<span>Set</span>
+<span id="set">—</span>
+</div>
+</section>
+<section class="section">
+<h3>Above the horizon</h3>
+<div id="bodyList">
+</div>
+</section>
+<section class="section">
+<h3>Display options</h3>
+<div class="options">
+<label>
+<input id="lines" type="checkbox" checked>Constellation lines</label>
+<label>
+<input id="planets" type="checkbox" checked>Planets</label>
+<label>
+<input id="names" type="checkbox" checked>Constellation names</label>
+<label>
+<input id="ecliptic" type="checkbox">Ecliptic</label>
+<label>
+<input id="stars" type="checkbox" checked>Star names (major)</label>
+<label>
+<input id="equator" type="checkbox">Celestial equator</label>
+<label>
+<input id="deep" type="checkbox">Deep-sky objects</label>
+<label>
+<input id="grid" type="checkbox" checked>Altitude grid</label>
+<label>
+<input id="milky" type="checkbox" checked>Milky Way</label>
+</div>
+<label class="slider-row">Magnitude limit <input id="mag" type="range" min="1" max="6.5" step="0.5" value="5.5">
+<output id="magValue">5.5</output>
+</label>
+<label class="slider-row">Deep-sky limit <input id="dsoMag" type="range" min="3" max="12" step="0.5" value="8.5">
+<output id="dsoMagValue">8.5</output>
+</label>
+
+</section>
+</aside>
+</div>
+</section><details class="static-sky-fallback">
+  <summary>Static monthly charts</summary>
+  <ul><li><a href="../charts/sky/month-01.svg">January</a></li><li><a href="../charts/sky/month-02.svg">February</a></li><li><a href="../charts/sky/month-03.svg">March</a></li><li><a href="../charts/sky/month-04.svg">April</a></li><li><a href="../charts/sky/month-05.svg">May</a></li><li><a href="../charts/sky/month-06.svg">June</a></li><li><a href="../charts/sky/month-07.svg">July</a></li><li><a href="../charts/sky/month-08.svg">August</a></li><li><a href="../charts/sky/month-09.svg">September</a></li><li><a href="../charts/sky/month-10.svg">October</a></li><li><a href="../charts/sky/month-11.svg">November</a></li><li><a href="../charts/sky/month-12.svg">December</a></li></ul>
+</details>
+<dialog id="shareDialog" aria-labelledby="shareTitle">
+  <form method="dialog">
+    <label id="shareTitle" for="shareLink">Chart link</label>
+    <input id="shareLink" type="url" readonly>
+    <button type="submit">Close</button>
+  </form>
+</dialog>
+<svg width="0" height="0" class="solar-filter" aria-hidden="true">
+  <filter id="solar-cutout" color-interpolation-filters="sRGB">
+    <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  6 0 0 0 -.1" />
+  </filter>
+</svg>
+<div class="toast" id="toast" role="status" hidden></div>
+</div>
+    </main>
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div class="site-footer__identity">
+      <strong lang="sa-Deva">नभस्तल</strong>
+    </div>
+    <div class="site-footer__meta">
+<span id="footerSite">South East Queensland, Australia</span><span id="footerYear">2027</span>      <a href="https://chipsncode.com/">A Chips’nCode project</a>
+<a href="#sources-disclaimers" id="sourcesLink">Sources &amp; Disclaimers</a>    </div>
+    <div class="site-footer__notes" aria-label="Identity translations">
+      <p id="identity-title-note"><span aria-hidden="true">*</span> Nabhastala means “a place in the sky.”</p>
+      <p id="identity-motto-note"><span aria-hidden="true">†</span> <span lang="sa-Latn">Triṣu diganteṣv ekaṃ nabhaḥ</span> means “one sky at three horizons.”</p>
+    </div>
+  </div>
+</footer><dialog id="sources-disclaimers" aria-labelledby="sourcesTitle">
+  <div class="sources-head">
+    <h2 id="sourcesTitle">Sources &amp; Disclaimers</h2>
+    <form method="dialog"><button type="submit" autofocus>Close</button></form>
+  </div>
+  <div class="sources-content">
+    <h3>Positions and events</h3>
+    <p>Positions use <a href="https://rhodesmill.org/skyfield/">Skyfield</a>,
+      the <a href="https://ssd.jpl.nasa.gov/planets/eph_export.html">JPL DE440s ephemeris</a>
+      and the <a href="https://www.cosmos.esa.int/web/hipparcos/catalogues">ESA Hipparcos catalogue</a>.
+      Plotted altitudes are geometric. Rise and set times use the almanac’s standard horizon
+      thresholds. The chart omits stellar parallax and does not model local terrain
+      or weather. Actual rise and set times can vary with atmospheric refraction.</p>
+    <p>Deep-sky coordinates and measured stellar colours come from the
+      <a href="https://github.com/ofrohn/d3-celestial/tree/master/data">D3-Celestial data</a>.
+      Hipparcos supplies additional measured stellar colours. The deep-sky list
+      contains the 110 Messier objects and 26 selected NGC and IC targets.</p>
+    <p>Constellation figures use the <a href="https://github.com/astronoray/constellation_figures#license">existing constellation figures data</a>, derived from Stellarium and HYG.</p>
+    <h3>Milky Way and object imagery</h3>
+    <p><a href="https://svs.gsfc.nasa.gov/4851/">Deep Star Maps 2020</a> by Ernie Wright,
+      NASA/Goddard Space Flight Center Scientific Visualization Studio. Gaia DR2: ESA/Gaia/DPAC.</p>
+    <p>Planet and Moon cutouts show archival imagery. Stellar and deep-sky icons are illustrations.
+      The archival images do not show the phase or rotation at the observing time.</p>
+    <p>The Sun shows the <a href="https://sdo.gsfc.nasa.gov/data/">latest NASA SDO AIA 304 Å image</a>
+      when available. The image follows the NASA feed independently of the chart clock.
+      The fallback shows the 31 August 2012 prominence eruption.</p>
+    <ul id="mediaCredits"></ul>
+    <h3>Licences</h3>
+    <ul>
+      <li><a href="../../../../assets/fonts/OFL-Atkinson-Hyperlegible.txt">Atkinson Hyperlegible</a></li>
+      <li><a href="../../../../assets/fonts/OFL-Noto-Sans-Devanagari.txt">Noto Sans Devanagari</a></li>
+      <li><a href="../../../../assets/sky/D3-Celestial-LICENSE.txt">D3-Celestial BSD 3-Clause licence</a></li>
+    </ul>
+  </div>
+</dialog>  </body>
+</html>

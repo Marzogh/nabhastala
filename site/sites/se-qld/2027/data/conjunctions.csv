@@ -1,0 +1,138 @@
+date_local,event_type,primary_body,secondary_body,separation_deg,event_time_local,alt_primary_deg,alt_secondary_deg,sun_altitude_deg,solar_elong_deg,moon_illumination_fraction,visibility_rating,score,is_solar_transit,safety_note
+2027-01-01,sun_planet_conjunction,Mercury,Sun,1.754,2027-01-01T19:30:00+10:00,-8.24,-9.21,-9.21,1.754,0.453,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-01-02,sun_planet_conjunction,Mercury,Sun,1.757,2027-01-02T00:00:00+10:00,-37.72,-39.47,-39.47,1.757,0.364,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-01-03,sun_planet_conjunction,Mercury,Sun,1.887,2027-01-03T00:00:00+10:00,-37.82,-39.56,-39.56,1.887,0.272,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-01-04,sun_planet_conjunction,Mercury,Sun,2.175,2027-01-04T00:00:00+10:00,-37.94,-39.66,-39.66,2.175,0.195,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-01-05,sun_planet_conjunction,Mercury,Sun,2.573,2027-01-05T00:00:00+10:00,-38.08,-39.77,-39.77,2.573,0.128,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-01-24,moon_planet_conjunction,Moon,Jupiter,3.327,2027-01-24T04:30:00+10:00,25.19,28.59,-9.59,162.312,0.981,fair,4,False,
+2027-02-08,moon_planet_conjunction,Moon,Mercury,2.56,2027-02-08T19:00:00+10:00,5.06,4.17,-5.42,19.078,0.028,poor,1,False,
+2027-02-10,moon_planet_conjunction,Moon,Neptune,4.998,2027-02-10T19:00:00+10:00,17.36,21.85,-5.73,41.993,0.124,poor,2,False,
+2027-02-20,moon_planet_conjunction,Moon,Jupiter,2.76,2027-02-20T19:00:00+10:00,11.91,13.34,-7.55,171.74,0.979,poor,3,False,
+2027-03-05,moon_planet_conjunction,Moon,Venus,2.108,2027-03-05T05:00:00+10:00,29.23,29.27,-10.15,40.298,0.176,fair,4,False,
+2027-03-19,moon_planet_conjunction,Moon,Jupiter,0.868,2027-03-19T19:30:00+10:00,38.13,38.07,-20.46,139.353,0.842,excellent,8,False,
+2027-03-19,moon_planet_conjunction,Moon,Mars,4.12,2027-03-19T23:30:00+10:00,38.15,37.89,-61.31,141.593,0.842,good,6,False,
+2027-03-20,moon_planet_conjunction,Moon,Jupiter,2.91,2027-03-20T00:00:00+10:00,33.95,31.89,-61.98,141.873,0.912,good,6,False,
+2027-03-20,moon_planet_conjunction,Moon,Mars,3.894,2027-03-20T01:30:00+10:00,18.6,18.77,-54.02,142.712,0.912,fair,4,False,
+2027-03-22,sun_planet_conjunction,Neptune,Sun,2.661,2027-03-22T23:30:00+10:00,-61.55,-62.52,-62.52,2.661,0.994,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-03-23,sun_planet_conjunction,Neptune,Sun,1.901,2027-03-23T23:30:00+10:00,-61.82,-62.92,-62.92,1.901,0.999,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-03-24,sun_planet_conjunction,Neptune,Sun,1.402,2027-03-24T23:30:00+10:00,-62.07,-63.32,-63.32,1.402,0.981,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-03-25,sun_planet_conjunction,Neptune,Sun,1.348,2027-03-25T09:00:00+10:00,39.34,39.02,39.02,1.348,0.945,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-03-26,sun_planet_conjunction,Neptune,Sun,1.47,2027-03-26T00:00:00+10:00,-62.86,-64.33,-64.33,1.47,0.891,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-03-27,sun_planet_conjunction,Neptune,Sun,2.046,2027-03-27T00:00:00+10:00,-62.81,-64.71,-64.71,2.046,0.822,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-03-28,sun_planet_conjunction,Neptune,Sun,2.832,2027-03-28T00:00:00+10:00,-62.73,-65.1,-65.1,2.832,0.748,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-04-04,moon_planet_conjunction,Moon,Venus,4.767,2027-04-04T05:30:00+10:00,29.37,26.37,-7.22,37.661,0.157,fair,4,False,
+2027-04-05,sun_planet_conjunction,Saturn,Sun,2.907,2027-04-05T23:30:00+10:00,-66.09,-68.06,-68.06,2.907,0.092,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-04-06,sun_planet_conjunction,Saturn,Sun,2.448,2027-04-06T23:30:00+10:00,-66.38,-68.44,-68.44,2.448,0.043,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-04-07,sun_planet_conjunction,Saturn,Sun,2.239,2027-04-07T23:30:00+10:00,-66.64,-68.83,-68.83,2.239,0.003,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-04-08,sun_planet_conjunction,Saturn,Sun,2.235,2027-04-08T03:30:00+10:00,-33.87,-34.14,-34.14,2.235,0.023,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-04-09,sun_planet_conjunction,Saturn,Sun,2.352,2027-04-09T00:00:00+10:00,-67.3,-69.62,-69.62,2.352,0.066,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-04-10,sun_planet_conjunction,Saturn,Sun,2.743,2027-04-10T00:00:00+10:00,-67.25,-69.98,-69.98,2.743,0.129,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-04-11,planet_planet_conjunction,Mercury,Neptune,1.873,2027-04-11T05:30:00+10:00,9.72,8.07,-7.98,17.727,0.209,poor,3,False,
+2027-04-12,planet_planet_conjunction,Mercury,Neptune,0.955,2027-04-12T05:00:00+10:00,2.24,2.25,-14.72,16.99,0.303,fair,5,False,
+2027-04-15,moon_planet_conjunction,Moon,Jupiter,1.03,2027-04-15T23:30:00+10:00,16.39,17.58,-71.81,111.081,0.619,fair,5,False,
+2027-04-16,moon_planet_conjunction,Moon,Jupiter,0.922,2027-04-16T00:30:00+10:00,4.87,5.61,-69.75,111.626,0.72,fair,5,False,
+2027-04-19,planet_planet_conjunction,Mercury,Saturn,1.417,2027-04-19T05:30:00+10:00,2.09,0.81,-8.84,10.946,0.946,poor,3,False,
+2027-04-20,planet_planet_conjunction,Mercury,Saturn,0.769,2027-04-20T05:30:00+10:00,1.01,1.56,-8.94,9.976,0.984,fair,4,False,
+2027-04-23,planet_planet_conjunction,Venus,Neptune,1.948,2027-04-23T05:30:00+10:00,19.98,18.03,-9.26,29.277,0.968,fair,4,False,
+2027-04-24,planet_planet_conjunction,Venus,Neptune,0.792,2027-04-24T05:30:00+10:00,19.63,18.85,-9.37,29.04,0.929,fair,5,False,
+2027-04-25,planet_planet_conjunction,Venus,Neptune,0.441,2027-04-25T04:30:00+10:00,6.12,6.48,-22.68,28.813,0.875,good,6,False,
+2027-04-26,planet_planet_conjunction,Venus,Neptune,1.569,2027-04-26T04:30:00+10:00,5.79,7.31,-22.78,28.574,0.803,fair,4,False,
+2027-04-26,sun_planet_conjunction,Mercury,Sun,2.772,2027-04-26T23:30:00+10:00,-74.43,-75.57,-75.57,2.772,0.803,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-04-27,sun_planet_conjunction,Mercury,Sun,1.629,2027-04-27T23:30:00+10:00,-75.17,-75.89,-75.89,1.629,0.733,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-04-28,sun_planet_conjunction,Mercury,Sun,0.525,2027-04-28T23:30:00+10:00,-75.82,-76.21,-76.21,0.525,0.649,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-04-29,sun_planet_conjunction,Mercury,Sun,0.3,2027-04-29T08:30:00+10:00,26.89,26.82,26.82,0.3,0.56,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-04-30,sun_planet_conjunction,Mercury,Sun,0.833,2027-04-30T00:00:00+10:00,-76.83,-76.57,-76.57,0.833,0.47,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-05-01,sun_planet_conjunction,Mercury,Sun,1.992,2027-05-01T00:00:00+10:00,-77.82,-76.86,-76.86,1.992,0.38,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-05-07,planet_planet_conjunction,Venus,Saturn,1.209,2027-05-07T06:00:00+10:00,21.38,20.46,-4.32,25.896,0.012,fair,4,False,
+2027-05-08,planet_planet_conjunction,Venus,Saturn,0.607,2027-05-08T05:00:00+10:00,8.25,8.33,-17.36,25.66,0.047,fair,5,False,
+2027-05-09,planet_planet_conjunction,Venus,Saturn,1.238,2027-05-09T04:30:00+10:00,1.37,2.5,-24.02,25.419,0.108,fair,4,False,
+2027-05-11,planet_planet_conjunction,Mercury,Uranus,1.884,2027-05-11T17:30:00+10:00,4.06,5.62,-5.08,14.116,0.273,poor,2,False,
+2027-05-13,moon_planet_conjunction,Moon,Mars,3.601,2027-05-13T23:30:00+10:00,4.65,7.4,-80.33,94.754,0.488,poor,3,False,
+2027-05-24,sun_planet_conjunction,Uranus,Sun,2.432,2027-05-24T23:30:00+10:00,-81.44,-82.49,-82.49,2.432,0.916,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-05-25,sun_planet_conjunction,Uranus,Sun,1.532,2027-05-25T23:30:00+10:00,-81.98,-82.64,-82.64,1.532,0.859,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-05-26,sun_planet_conjunction,Uranus,Sun,0.635,2027-05-26T23:30:00+10:00,-82.47,-82.78,-82.78,0.635,0.79,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-05-27,sun_planet_conjunction,Uranus,Sun,0.108,2027-05-27T16:00:00+10:00,11.53,11.45,11.45,0.108,0.711,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-05-28,sun_planet_conjunction,Uranus,Sun,0.314,2027-05-28T00:00:00+10:00,-82.69,-82.96,-82.96,0.314,0.625,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-05-29,sun_planet_conjunction,Uranus,Sun,1.2,2027-05-29T00:00:00+10:00,-82.24,-83.11,-83.11,1.2,0.536,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-05-30,sun_planet_conjunction,Uranus,Sun,2.099,2027-05-30T00:00:00+10:00,-81.74,-83.27,-83.27,2.099,0.445,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-05-31,sun_planet_conjunction,Uranus,Sun,2.999,2027-05-31T00:00:00+10:00,-81.18,-83.41,-83.41,2.999,0.348,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-06-06,moon_planet_conjunction,Moon,Mercury,2.728,2027-06-06T17:30:00+10:00,7.83,9.91,-6.8,20.917,0.034,poor,2,False,
+2027-06-09,moon_planet_conjunction,Moon,Jupiter,1.708,2027-06-09T19:30:00+10:00,25.88,26.3,-32.28,63.026,0.251,good,6,False,
+2027-06-13,planet_planet_conjunction,Venus,Uranus,1.65,2027-06-13T06:00:00+10:00,7.46,5.82,-7.98,16.405,0.666,poor,3,False,
+2027-06-14,planet_planet_conjunction,Venus,Uranus,0.781,2027-06-14T06:00:00+10:00,7.1,6.54,-8.05,16.139,0.756,fair,4,False,
+2027-06-15,planet_planet_conjunction,Venus,Uranus,1.078,2027-06-15T05:30:00+10:00,0.76,1.3,-14.34,15.879,0.836,fair,4,False,
+2027-07-02,moon_planet_conjunction,Moon,Uranus,4.787,2027-07-02T06:00:00+10:00,15.26,18.87,-8.76,32.225,0.123,poor,3,False,
+2027-07-07,moon_planet_conjunction,Moon,Jupiter,4.281,2027-07-07T17:30:00+10:00,35.72,32.34,-5.49,44.754,0.14,fair,4,False,
+2027-07-09,moon_planet_conjunction,Moon,Mars,4.64,2027-07-09T17:30:00+10:00,60.72,57.17,-5.32,71.465,0.326,fair,4,False,
+2027-08-02,sun_planet_conjunction,Venus,Sun,2.804,2027-08-02T23:30:00+10:00,-81.22,-78.74,-78.74,2.804,0.028,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-08-03,sun_planet_conjunction,Venus,Sun,2.56,2027-08-03T23:30:00+10:00,-80.85,-78.52,-78.52,2.56,0.014,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-08-04,sun_planet_conjunction,Venus,Sun,2.324,2027-08-04T23:30:00+10:00,-80.46,-78.29,-78.29,2.324,0.054,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-08-05,sun_planet_conjunction,Venus,Sun,2.096,2027-08-05T23:30:00+10:00,-80.07,-78.06,-78.06,2.096,0.118,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-08-06,sun_planet_conjunction,Venus,Sun,1.882,2027-08-06T23:30:00+10:00,-79.67,-77.83,-77.83,1.882,0.196,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-08-07,sun_planet_conjunction,Venus,Sun,1.685,2027-08-07T23:30:00+10:00,-79.27,-77.59,-77.59,1.685,0.288,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-08-08,sun_planet_conjunction,Venus,Sun,1.513,2027-08-08T23:30:00+10:00,-78.86,-77.35,-77.35,1.513,0.389,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-08-09,sun_planet_conjunction,Mercury,Sun,2.677,2027-08-09T23:30:00+10:00,-79.73,-77.1,-77.1,2.677,0.488,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-08-09,sun_planet_conjunction,Venus,Sun,1.375,2027-08-09T23:30:00+10:00,-78.44,-77.1,-77.1,1.375,0.488,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-08-10,sun_planet_conjunction,Mercury,Sun,1.981,2027-08-10T23:30:00+10:00,-78.78,-76.85,-76.85,1.981,0.587,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-08-10,sun_planet_conjunction,Venus,Sun,1.282,2027-08-10T23:30:00+10:00,-78.02,-76.85,-76.85,1.282,0.587,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-08-11,sun_planet_conjunction,Mercury,Sun,1.746,2027-08-11T20:30:00+10:00,-41.63,-41.47,-41.47,1.746,0.682,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-08-11,sun_planet_conjunction,Venus,Sun,1.244,2027-08-11T23:30:00+10:00,-77.59,-76.59,-76.59,1.244,0.682,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-08-12,sun_planet_conjunction,Mercury,Sun,1.753,2027-08-12T00:00:00+10:00,-79.3,-77.62,-77.62,1.753,0.763,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-08-12,sun_planet_conjunction,Venus,Sun,1.243,2027-08-12T03:00:00+10:00,-45.84,-45.08,-45.08,1.243,0.763,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-08-13,sun_planet_conjunction,Mercury,Sun,2.135,2027-08-13T00:00:00+10:00,-78.71,-77.32,-77.32,2.135,0.836,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-08-13,sun_planet_conjunction,Venus,Sun,1.266,2027-08-13T00:00:00+10:00,-78.51,-77.32,-77.32,1.266,0.836,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-08-14,sun_planet_conjunction,Mercury,Sun,2.869,2027-08-14T00:00:00+10:00,-78.01,-77.01,-77.01,2.869,0.897,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-08-14,sun_planet_conjunction,Venus,Sun,1.346,2027-08-14T00:00:00+10:00,-78.16,-77.01,-77.01,1.346,0.897,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-08-15,sun_planet_conjunction,Venus,Sun,1.473,2027-08-15T00:00:00+10:00,-77.79,-76.7,-76.7,1.473,0.946,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-08-16,sun_planet_conjunction,Venus,Sun,1.637,2027-08-16T00:00:00+10:00,-77.4,-76.39,-76.39,1.637,0.977,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-08-17,sun_planet_conjunction,Venus,Sun,1.827,2027-08-17T00:00:00+10:00,-77.01,-76.07,-76.07,1.827,0.996,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-08-18,sun_planet_conjunction,Venus,Sun,2.036,2027-08-18T00:00:00+10:00,-76.61,-75.75,-75.75,2.036,0.999,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-08-19,planet_planet_conjunction,Mercury,Jupiter,1.213,2027-08-19T18:00:00+10:00,0.02,1.11,-7.68,8.087,0.985,poor,3,False,
+2027-08-19,sun_planet_conjunction,Venus,Sun,2.259,2027-08-19T00:00:00+10:00,-76.2,-75.42,-75.42,2.259,0.985,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-08-20,planet_planet_conjunction,Mercury,Jupiter,0.876,2027-08-20T18:00:00+10:00,1.03,0.47,-7.58,8.97,0.956,fair,4,False,
+2027-08-20,sun_planet_conjunction,Venus,Sun,2.491,2027-08-20T00:00:00+10:00,-75.78,-75.09,-75.09,2.491,0.956,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-08-21,sun_planet_conjunction,Venus,Sun,2.731,2027-08-21T00:00:00+10:00,-75.35,-74.76,-74.76,2.731,0.906,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-08-22,sun_planet_conjunction,Venus,Sun,2.977,2027-08-22T00:00:00+10:00,-74.91,-74.43,-74.43,2.977,0.847,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-08-26,moon_planet_conjunction,Moon,Uranus,4.723,2027-08-26T03:00:00+10:00,19.39,23.35,-42.43,82.346,0.478,fair,4,False,
+2027-08-27,sun_planet_conjunction,Jupiter,Sun,2.95,2027-08-27T23:30:00+10:00,-70.84,-71.92,-71.92,2.95,0.372,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-08-28,sun_planet_conjunction,Jupiter,Sun,2.25,2027-08-28T23:30:00+10:00,-71.04,-71.59,-71.59,2.25,0.272,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-08-29,sun_planet_conjunction,Jupiter,Sun,1.596,2027-08-29T23:30:00+10:00,-71.21,-71.27,-71.27,1.596,0.176,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-08-30,sun_planet_conjunction,Jupiter,Sun,1.074,2027-08-30T23:30:00+10:00,-71.35,-70.94,-70.94,1.074,0.097,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-08-31,sun_planet_conjunction,Jupiter,Sun,0.919,2027-08-31T17:30:00+10:00,-0.05,0.04,0.04,0.919,0.04,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-09-01,sun_planet_conjunction,Jupiter,Sun,0.943,2027-09-01T00:00:00+10:00,-71.83,-70.89,-70.89,0.943,0.006,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-09-02,sun_planet_conjunction,Jupiter,Sun,1.329,2027-09-02T00:00:00+10:00,-71.63,-70.52,-70.52,1.329,0.037,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-09-03,sun_planet_conjunction,Jupiter,Sun,1.942,2027-09-03T00:00:00+10:00,-71.4,-70.15,-70.15,1.942,0.088,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-09-04,moon_planet_conjunction,Moon,Mars,4.843,2027-09-04T20:30:00+10:00,9.95,10.41,-39.18,50.09,0.164,poor,3,False,
+2027-09-04,sun_planet_conjunction,Jupiter,Sun,2.628,2027-09-04T00:00:00+10:00,-71.15,-69.77,-69.77,2.628,0.164,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-10-03,moon_planet_conjunction,Moon,Mars,4.448,2027-10-03T18:30:00+10:00,31.72,31.23,-9.83,42.382,0.124,fair,5,False,
+2027-10-18,sun_planet_conjunction,Mercury,Sun,2.945,2027-10-18T23:30:00+10:00,-50.32,-52.84,-52.84,2.945,0.956,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-10-19,sun_planet_conjunction,Mercury,Sun,1.375,2027-10-19T23:30:00+10:00,-51.14,-52.48,-52.48,1.375,0.901,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-10-20,sun_planet_conjunction,Mercury,Sun,1.32,2027-10-20T03:30:00+10:00,-20.26,-21.45,-21.45,1.32,0.835,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-10-21,sun_planet_conjunction,Mercury,Sun,2.31,2027-10-21T00:00:00+10:00,-50.91,-51.55,-51.55,2.31,0.748,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-10-31,moon_planet_conjunction,Moon,Venus,4.465,2027-10-31T18:30:00+10:00,15.89,14.76,-6.0,22.806,0.037,poor,3,False,
+2027-11-01,moon_planet_conjunction,Moon,Mars,3.415,2027-11-01T18:30:00+10:00,27.81,26.76,-5.84,34.597,0.088,poor,3,False,
+2027-11-15,moon_planet_conjunction,Moon,Uranus,4.302,2027-11-15T20:00:00+10:00,3.51,6.76,-21.01,163.174,0.997,poor,3,False,
+2027-11-21,planet_planet_conjunction,Venus,Mars,1.783,2027-11-21T20:00:00+10:00,3.95,5.45,-19.86,26.113,0.577,fair,4,False,
+2027-11-22,planet_planet_conjunction,Venus,Mars,1.305,2027-11-22T20:00:00+10:00,4.29,5.33,-19.67,26.343,0.47,fair,4,False,
+2027-11-23,planet_planet_conjunction,Venus,Mars,0.841,2027-11-23T20:00:00+10:00,4.62,5.21,-19.48,26.574,0.364,fair,5,False,
+2027-11-23,moon_planet_conjunction,Moon,Jupiter,4.964,2027-11-23T04:30:00+10:00,42.56,38.53,-4.04,67.454,0.364,fair,4,False,
+2027-11-24,planet_planet_conjunction,Venus,Mars,0.429,2027-11-24T20:00:00+10:00,4.95,5.09,-19.3,26.803,0.264,good,6,False,
+2027-11-25,planet_planet_conjunction,Venus,Mars,0.352,2027-11-25T19:00:00+10:00,17.57,17.31,-7.92,27.023,0.176,good,6,False,
+2027-11-26,planet_planet_conjunction,Venus,Mars,0.721,2027-11-26T19:00:00+10:00,17.9,17.18,-7.75,27.251,0.107,fair,5,False,
+2027-11-27,planet_planet_conjunction,Venus,Mars,1.175,2027-11-27T19:00:00+10:00,18.22,17.05,-7.59,27.479,0.05,fair,4,False,
+2027-11-28,planet_planet_conjunction,Venus,Mars,1.643,2027-11-28T19:00:00+10:00,18.54,16.92,-7.42,27.706,0.001,fair,4,False,
+2027-11-30,moon_planet_conjunction,Moon,Mars,1.586,2027-11-30T19:00:00+10:00,16.86,16.66,-7.1,26.182,0.051,fair,4,False,
+2027-11-30,moon_planet_conjunction,Moon,Venus,1.884,2027-11-30T20:00:00+10:00,5.01,6.8,-18.23,26.65,0.051,fair,4,False,
+2027-12-07,sun_planet_conjunction,Mercury,Sun,2.531,2027-12-07T23:30:00+10:00,-39.44,-39.83,-39.83,2.531,0.578,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-12-08,sun_planet_conjunction,Mercury,Sun,2.046,2027-12-08T23:30:00+10:00,-39.15,-39.72,-39.72,2.046,0.666,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-12-09,sun_planet_conjunction,Mercury,Sun,1.613,2027-12-09T23:30:00+10:00,-38.87,-39.62,-39.62,1.613,0.756,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-12-10,sun_planet_conjunction,Mercury,Sun,1.283,2027-12-10T23:30:00+10:00,-38.59,-39.52,-39.52,1.283,0.83,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-12-11,sun_planet_conjunction,Mercury,Sun,1.148,2027-12-11T23:30:00+10:00,-38.33,-39.43,-39.43,1.148,0.902,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-12-12,moon_planet_conjunction,Moon,Uranus,4.796,2027-12-12T23:30:00+10:00,34.57,39.92,-39.34,164.695,0.953,good,6,False,
+2027-12-12,sun_planet_conjunction,Mercury,Sun,1.148,2027-12-12T00:00:00+10:00,-38.16,-39.29,-39.29,1.148,0.953,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-12-13,moon_planet_conjunction,Moon,Uranus,4.34,2027-12-13T03:00:00+10:00,7.57,11.47,-20.36,166.544,0.988,poor,3,False,
+2027-12-13,sun_planet_conjunction,Mercury,Sun,1.277,2027-12-13T00:00:00+10:00,-38.01,-39.23,-39.23,1.277,0.988,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-12-14,sun_planet_conjunction,Mercury,Sun,1.603,2027-12-14T00:00:00+10:00,-37.87,-39.16,-39.16,1.603,1.0,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-12-15,sun_planet_conjunction,Mercury,Sun,2.035,2027-12-15T00:00:00+10:00,-37.74,-39.11,-39.11,2.035,0.987,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-12-16,sun_planet_conjunction,Mercury,Sun,2.519,2027-12-16T00:00:00+10:00,-37.63,-39.07,-39.07,2.519,0.949,not_observable,0,False,Use approved solar filters for any near-Sun observing.
+2027-12-29,moon_planet_conjunction,Moon,Mars,1.223,2027-12-29T19:30:00+10:00,3.75,5.81,-9.38,17.312,0.026,poor,3,False,

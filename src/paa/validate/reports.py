@@ -4,11 +4,15 @@ import csv
 import gzip
 from pathlib import Path
 
+from paa.build_state import BuildState
 from paa.compute.ephemeris import validate_ephemeris_rows
 from paa.paths import resolve_site_year_dir, site_year_dir
+from paa.validate.galactic_centre import validate_galactic_centre
 
 
-def validation_failures(year: int, site_id: str, output_dir: Path) -> list[str]:
+def validation_failures(
+    year: int, site_id: str, output_dir: Path, config_dir: Path = Path("config"),
+) -> list[str]:
     source_dir = resolve_site_year_dir(output_dir, site_id, year, required="data")
     data_dir = source_dir / "data"
     failures = [name for name in EXPECTED_DATASETS if not (data_dir / name).exists()]
@@ -37,6 +41,14 @@ def validation_failures(year: int, site_id: str, output_dir: Path) -> list[str]:
     phenomena_path = data_dir / "astronomical_phenomena.csv"
     if phenomena_path.exists() and not _csv_has_rows(phenomena_path):
         failures.append("astronomical_phenomena.csv empty")
+    try:
+        state = BuildState(year, site_id, config_dir, output_dir)
+        provenance_failures = state.failures()
+        failures.extend(provenance_failures)
+        if not provenance_failures:
+            failures.extend(validate_galactic_centre(state))
+    except (OSError, ValueError, KeyError, RuntimeError, TypeError) as error:
+        failures.append(f"Galactic Centre scientific validation: {error}")
     return failures
 
 
@@ -46,8 +58,12 @@ EXPECTED_DATASETS = (
     "sun_twilight.csv",
     "moon_phase.csv",
     "moonrise_moonset.csv",
+    "solar_dark_windows.csv",
     "moon_dark_windows.csv",
+    "galactic_centre_samples.csv.gz",
+    "galactic_centre_events.csv",
     "milky_way_windows.csv",
+    "milky_way_monthly_summary.csv",
     "planet_visibility_daily.csv",
     "jupiter_moons.csv",
     "saturn_moons.csv",
@@ -70,7 +86,9 @@ def _csv_has_rows(path: Path) -> bool:
         return next(csv.DictReader(handle), None) is not None
 
 
-def generate_validation_report(year: int, site_id: str, output_dir: Path) -> Path:
+def generate_validation_report(
+    year: int, site_id: str, output_dir: Path, failures: list[str] | None = None,
+) -> Path:
     source_dir = resolve_site_year_dir(output_dir, site_id, year, required="data")
     data_dir = source_dir / "data"
     report = site_year_dir(output_dir, site_id, year) / "logs" / "validation_report.md"
@@ -112,5 +130,11 @@ def generate_validation_report(year: int, site_id: str, output_dir: Path) -> Pat
         status = "PASS" if rows > 0 else "FAIL" if name in required_nonempty else "WARN"
         lines.append(f"- [{status}] `{name}` rows={rows}")
 
+    if failures is not None:
+        lines.extend(["", "## Scientific and provenance validation", ""])
+        if failures:
+            lines.extend(f"- [FAIL] {site_id} {year}: {failure}" for failure in failures)
+        else:
+            lines.append("- [PASS] Relationships, interval conditions and calculation provenance")
     report.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return report

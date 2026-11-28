@@ -1,46 +1,212 @@
 {% extends "base.html" %}
-{% block page_head %}<script defer src="{{ asset_prefix }}sky.js?v=object-events-1"></script>{% endblock %}
-{% block content %}
-  <div class="page-shell sky-tool-page editorial-page">
-    <a class="back-link" href="{{ annual_href }}">← Annual almanac</a>
-    {% include "_page_header.html" %}
-
-    <section class="sky-tool" data-sky-tool data-source="../assets/data/sky-data.json" data-events="../assets/data/sky-events.json" data-year="{{ year }}" data-timezone="{{ site_timezone }}" aria-label="Sky chart controls and chart">
-      <header class="sky-print-heading"><h1>Sky chart</h1><p>{{ site_name }}</p><p data-sky-print-status>Selected local date and time</p></header>
-      <form class="sky-controls" data-sky-controls>
-        <label>Date <input type="date" min="{{ year }}-01-01" max="{{ year }}-12-31" data-sky-date></label>
-        <label>Local time <input type="time" step="60" data-sky-time></label>
-        <label class="sky-object-search">Object <input type="search" list="sky-object-options" autocomplete="off" placeholder="Name or HIP number" data-sky-search aria-describedby="sky-search-help"><small id="sky-search-help">Choose a result, or select an object on the chart.</small></label>
-        <datalist id="sky-object-options" data-sky-options></datalist>
-        <label>Faintest stars <input type="range" min="3" max="6.5" step="0.5" value="5.5" data-sky-magnitude><output data-sky-magnitude-value>5.5</output></label>
-        <label class="sky-check"><input type="checkbox" checked data-sky-constellations> Constellation lines</label>
-        <button type="button" data-sky-now>Use current time</button>
-        <button type="button" data-sky-print>Print chart</button>
-      </form>
-
-      <div class="sky-stage">
-        <div class="sky-canvas-wrap"><canvas width="900" height="900" tabindex="0" data-sky-canvas aria-label="Interactive all-sky chart. Use the object search for keyboard selection." aria-describedby="sky-chart-help"></canvas><p id="sky-chart-help" class="sky-chart-help">Select the Sun, Moon, a planet, or a star of magnitude 3 or brighter to see its position and events.</p></div>
-        <aside class="sky-readout" aria-live="polite">
-          <p data-sky-status>Loading the sky chart…</p>
-          <section class="sky-object-details" data-sky-selection hidden>
-            <h2 data-sky-selected-name>Selected object</h2>
-            <p data-sky-position></p>
-            <p data-sky-horizon-state hidden></p>
-            <dl class="sky-event-list">
-              <div><dt>Next rise</dt><dd data-sky-next-rise></dd></div>
-              <div><dt>Next upper transit</dt><dd data-sky-next-transit></dd></div>
-              <div><dt>Next set</dt><dd data-sky-next-set></dd></div>
-            </dl>
-          </section>
-          <h3>Above the horizon</h3>
-          <ul data-sky-objects></ul>
-          <p class="sky-legend"><span class="sky-legend__star">●</span> Star <span class="sky-legend__body">●</span> Solar System object</p>
-        </aside>
-      </div>
-    </section>
-
-    <noscript>
-      <section class="static-sky-fallback"><h2>Monthly charts</h2><p>Open the chart nearest your observing date.</p><ul>{% for month in month_links %}<li><a href="{{ month.href }}">{{ month.label }}</a></li>{% endfor %}</ul></section>
-    </noscript>
-  </div>
+{% block page_head %}
+  <link rel="stylesheet" href="../../../assets/sky/sky.css">
+  <script type="module" src="../../../assets/sky/sky.js"></script>
 {% endblock %}
+{% block content %}
+<div class="sky-instrument" id="sky-instrument" data-site="{{ site_id }}">
+<section class="hero">
+  <div>
+    <a class="back" id="backLink" href="{{ annual_href }}">‹ Annual almanac</a>
+    <p class="kicker">Date and time finder</p>
+    <h1>Night sky chart</h1>
+    <div class="meta">
+      <div><label class="label" for="site">Observing horizon</label>
+        <select id="site">
+          {% for site in chart_sites %}<option value="{{ site.id }}" data-timezone="{{ site.timezone }}" data-slug="{{ site.slug }}"{% if site.id == site_id %} selected{% endif %}>{{ site.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div><span class="label">Site ID</span><span id="siteId">{{ site_id|upper }}</span></div>
+      <div><span class="label">Year</span><span id="chartYear">{{ year }}</span></div>
+    </div>
+  </div>
+  <figure class="hero-figure">
+    <img id="heroImage" alt="" src="{{ asset_prefix }}art/heroes/{{ hero_slug }}-light.webp">
+  </figure>
+</section>
+<section id="instrument">
+<div class="controlbar">
+<label class="field">
+<span>Date</span>
+<input id="date" data-sky-date type="date">
+</label>
+<label class="field">
+<span id="timeLabel">Local time</span>
+<input id="time" data-sky-time type="time" step="60">
+</label>
+<label class="field" id="offsetField" hidden><span>UTC offset</span><select id="offset"></select></label>
+<div class="field searchfield">
+<span>
+<label for="search">Find object</label>
+</span>
+<div class="searchbox">
+<input id="search" type="search" placeholder="Star, planet, M42…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="results">
+<button type="button" id="find" title="Find object">Find</button>
+</div>
+<div class="results" id="results" role="listbox" hidden>
+</div>
+</div>
+<div class="field">
+<span>Time controls</span>
+<div class="transport">
+<button id="prev" title="Step backwards" aria-label="Step backwards">◀◀</button>
+<button id="play" title="Play or pause" aria-label="Play animation" aria-pressed="false">▶</button>
+<button id="next" title="Step forwards" aria-label="Step forwards">▶▶</button>
+</div>
+</div>
+<label class="field">
+<span>Step</span>
+<select id="step">
+<option value="1">1 min</option>
+<option value="5">5 min</option>
+<option value="10" selected>10 min</option>
+<option value="30">30 min</option>
+<option value="60">1 hour</option>
+<option value="1440">1 day</option>
+</select>
+</label>
+<button id="now">↻ Now</button>
+</div>
+<div class="utility">
+<button id="print">Print chart</button>
+<button id="full">⛶ Fullscreen</button>
+<button id="share">Copy chart link</button>
+<span class="status" id="status" role="status">Loading the sky chart…</span>
+</div>
+<div class="printonly" id="printStatus">
+</div>
+<div class="workbench">
+<div class="chart-column">
+<div class="chart-heading">
+<strong id="skyState"></strong>
+<span>Azimuthal equidistant · East left</span>
+</div>
+<div class="canvas-wrap">
+<canvas id="sky" width="800" height="800" tabindex="0" aria-label="Interactive overhead sky chart. Choose an object using Find object for keyboard access.">
+</canvas>
+</div>
+<div class="chartfoot">
+<span>Click a star, planet or deep-sky object to inspect it.</span>
+<div class="magkey" aria-label="Star magnitude key">
+<span>
+<i style="width:10px;height:10px">
+</i>0</span>
+<span>
+<i style="width:7px;height:7px">
+</i>1</span>
+<span>
+<i style="width:5px;height:5px">
+</i>2</span>
+<span>
+<i style="width:3px;height:3px">
+</i>3</span>
+<span>
+<i style="width:2px;height:2px">
+</i>5</span>
+</div>
+</div>
+</div>
+<aside class="side">
+<section class="section">
+<div class="obj-heading">
+<div class="object-icon" id="objIcon">
+<svg id="mediaFallback" viewBox="0 0 480 270" role="img">
+</svg>
+<img id="mediaImage" alt="" hidden>
+<img id="solarLive" alt="Latest NASA SDO ultraviolet image of the Sun" referrerpolicy="no-referrer" hidden>
+</div>
+<div class="obj-heading-copy">
+<h2 id="objName" aria-live="polite">Selected object</h2>
+<div class="sub" id="objType">
+</div>
+<div class="sub" id="solarImageLabel" hidden></div>
+
+</div>
+</div>
+<div class="metrics">
+<div>
+<span>Altitude</span>
+<strong id="alt">—</strong>
+</div>
+<div>
+<span>Azimuth</span>
+<strong id="az">—</strong>
+</div>
+<div>
+<span>Horizon</span>
+<strong class="vis" id="vis">—</strong>
+</div>
+</div>
+</section>
+<section class="section">
+<h3>Next events</h3>
+<div class="event-row">
+<span>Rise</span>
+<span id="rise">—</span>
+</div>
+<div class="event-row">
+<span>Upper transit</span>
+<span id="transit">—</span>
+</div>
+<div class="event-row">
+<span>Set</span>
+<span id="set">—</span>
+</div>
+</section>
+<section class="section">
+<h3>Above the horizon</h3>
+<div id="bodyList">
+</div>
+</section>
+<section class="section">
+<h3>Display options</h3>
+<div class="options">
+<label>
+<input id="lines" type="checkbox" checked>Constellation lines</label>
+<label>
+<input id="planets" type="checkbox" checked>Planets</label>
+<label>
+<input id="names" type="checkbox" checked>Constellation names</label>
+<label>
+<input id="ecliptic" type="checkbox">Ecliptic</label>
+<label>
+<input id="stars" type="checkbox" checked>Star names (major)</label>
+<label>
+<input id="equator" type="checkbox">Celestial equator</label>
+<label>
+<input id="deep" type="checkbox">Deep-sky objects</label>
+<label>
+<input id="grid" type="checkbox" checked>Altitude grid</label>
+<label>
+<input id="milky" type="checkbox" checked>Milky Way</label>
+</div>
+<label class="slider-row">Magnitude limit <input id="mag" type="range" min="1" max="6.5" step="0.5" value="5.5">
+<output id="magValue">5.5</output>
+</label>
+<label class="slider-row">Deep-sky limit <input id="dsoMag" type="range" min="3" max="12" step="0.5" value="8.5">
+<output id="dsoMagValue">8.5</output>
+</label>
+
+</section>
+</aside>
+</div>
+</section><details class="static-sky-fallback">
+  <summary>Static monthly charts</summary>
+  <ul>{% for month in month_links %}<li><a href="{{ month.href }}">{{ month.label }}</a></li>{% endfor %}</ul>
+</details>
+<dialog id="shareDialog" aria-labelledby="shareTitle">
+  <form method="dialog">
+    <label id="shareTitle" for="shareLink">Chart link</label>
+    <input id="shareLink" type="url" readonly>
+    <button type="submit">Close</button>
+  </form>
+</dialog>
+<svg width="0" height="0" class="solar-filter" aria-hidden="true">
+  <filter id="solar-cutout" color-interpolation-filters="sRGB">
+    <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  6 0 0 0 -.1" />
+  </filter>
+</svg>
+<div class="toast" id="toast" role="status" hidden></div>
+</div>
+{% endblock %}
+{% block after_footer %}{% include "_sky_sources.html" %}{% endblock %}

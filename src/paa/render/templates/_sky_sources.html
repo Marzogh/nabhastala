@@ -1,0 +1,35 @@
+<dialog id="sources-disclaimers" aria-labelledby="sourcesTitle">
+  <div class="sources-head">
+    <h2 id="sourcesTitle">Sources &amp; Disclaimers</h2>
+    <form method="dialog"><button type="submit" autofocus>Close</button></form>
+  </div>
+  <div class="sources-content">
+    <h3>Positions and events</h3>
+    <p>Positions use <a href="https://rhodesmill.org/skyfield/">Skyfield</a>,
+      the <a href="https://ssd.jpl.nasa.gov/planets/eph_export.html">JPL DE440s ephemeris</a>
+      and the <a href="https://www.cosmos.esa.int/web/hipparcos/catalogues">ESA Hipparcos catalogue</a>.
+      Plotted altitudes are geometric. Rise and set times use the almanac’s standard horizon
+      thresholds. The chart omits stellar parallax and does not model local terrain
+      or weather. Actual rise and set times can vary with atmospheric refraction.</p>
+    <p>Deep-sky coordinates and measured stellar colours come from the
+      <a href="https://github.com/ofrohn/d3-celestial/tree/master/data">D3-Celestial data</a>.
+      Hipparcos supplies additional measured stellar colours. The deep-sky list
+      contains the 110 Messier objects and 26 selected NGC and IC targets.</p>
+    <p>Constellation figures use the <a href="https://github.com/astronoray/constellation_figures#license">existing constellation figures data</a>, derived from Stellarium and HYG.</p>
+    <h3>Milky Way and object imagery</h3>
+    <p><a href="https://svs.gsfc.nasa.gov/4851/">Deep Star Maps 2020</a> by Ernie Wright,
+      NASA/Goddard Space Flight Center Scientific Visualization Studio. Gaia DR2: ESA/Gaia/DPAC.</p>
+    <p>Planet and Moon cutouts show archival imagery. Stellar and deep-sky icons are illustrations.
+      The archival images do not show the phase or rotation at the observing time.</p>
+    <p>The Sun shows the <a href="https://sdo.gsfc.nasa.gov/data/">latest NASA SDO AIA 304 Å image</a>
+      when available. The image follows the NASA feed independently of the chart clock.
+      The fallback shows the 31 August 2012 prominence eruption.</p>
+    <ul id="mediaCredits"></ul>
+    <h3>Licences</h3>
+    <ul>
+      <li><a href="{{ asset_prefix }}fonts/OFL-Atkinson-Hyperlegible.txt">Atkinson Hyperlegible</a></li>
+      <li><a href="{{ asset_prefix }}fonts/OFL-Noto-Sans-Devanagari.txt">Noto Sans Devanagari</a></li>
+      <li><a href="../../../assets/sky/D3-Celestial-LICENSE.txt">D3-Celestial BSD 3-Clause licence</a></li>
+    </ul>
+  </div>
+</dialog>

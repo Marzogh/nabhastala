@@ -23,15 +23,20 @@ FORBIDDEN_PARTS = {"cache", "logs", "_sources", ".git", ".env"}
 FORBIDDEN_NAMES = {"id_rsa", "id_ed25519", "credentials", "secrets"}
 
 
-def validation_failures(year: int, site_id: str, output_dir: Path) -> list[str]:
+def validation_failures(year: int, site_id: str, output_dir: Path, config_dir: Path) -> list[str]:
     """Load annual data validation only when assembling a release."""
+    from paa.build_state import BuildState
     from paa.validate.reports import validation_failures as validate
 
-    return validate(year, site_id, output_dir)
+    failures = validate(year, site_id, output_dir, config_dir)
+    if not failures:
+        failures.extend(BuildState(year, site_id, config_dir, output_dir).render_failures())
+    return failures
 
 
 def _sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    with path.open("rb") as handle:
+        return hashlib.file_digest(handle, "sha256").hexdigest()
 
 
 def _normalise_local_target(source_file: PurePosixPath, raw_path: str) -> PurePosixPath:
@@ -264,6 +269,24 @@ def validate_release_tree(destination: Path) -> list[str]:
                 errors.append(
                     f"missing internal target: {relative.as_posix()} -> {raw_url}"
                 )
+    manifest = root / "release.json"
+    if manifest.is_file():
+        try:
+            record = json.loads(manifest.read_text(encoding="utf-8"))
+            files = record.get("files_sha256") if isinstance(record, dict) else None
+            if not isinstance(files, dict) or not files:
+                errors.append("release.json is missing file hashes")
+            else:
+                actual = {
+                    path.relative_to(root).as_posix(): _sha256(path)
+                    for path in root.rglob("*")
+                    if path.is_file() and not path.is_symlink() and path != manifest
+                }
+                for name in sorted(actual.keys() | files.keys()):
+                    if actual.get(name) != files.get(name):
+                        errors.append(f"release file missing, unlisted or changed: {name}")
+        except (ValueError, OSError) as error:
+            errors.append(f"release.json validation failed: {error}")
     return sorted(set(errors))
 
 
@@ -274,6 +297,7 @@ def assemble_release(
     output_dir: Path,
     destination: Path,
     base_url: str = PUBLIC_BASE_URL,
+    config_dir: Path = Path("config"),
 ) -> Path:
     """Assemble validated local artifacts without recalculating astronomy."""
     from paa.render.html import render_release_landing_html
@@ -282,7 +306,8 @@ def assemble_release(
         raise ValueError("At least one year and site are required")
     for year in years:
         for site_id in site_ids:
-            failures = validation_failures(year, site_id, output_dir)
+            print(f"[release] Validate {site_id} {year}", flush=True)
+            failures = validation_failures(year, site_id, output_dir, config_dir)
             if failures:
                 raise ValueError(
                     f"Validation failed for {site_id} {year}: {', '.join(failures)}"

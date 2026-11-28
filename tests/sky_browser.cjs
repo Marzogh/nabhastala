@@ -1,0 +1,373 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const { chromium } = require("playwright");
+
+const root = new URL(process.env.TARGET || "http://127.0.0.1:8767/");
+const shots = process.env.SCREENSHOTS;
+const local = process.env.OUTPUT_LAYOUT === "1";
+const paths = ["se-qld", "southern-tasmania", "malabar-coast"];
+const edition = (region, year = 2026) =>
+  new URL(
+    local
+      ? `${region.replaceAll("-", "_")}/${year}/`
+      : `sites/${region}/${year}/`,
+    root,
+  );
+const sky = (region, date, time) =>
+  new URL(
+    "sky/index.html" + (date ? `?date=${date}&time=${time}` : ""),
+    edition(region),
+  );
+async function screenshot(page, name) {
+  if (!shots) return;
+  fs.mkdirSync(shots, { recursive: true });
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  await page.screenshot({ path: `${shots}/${name}.png`, fullPage: true });
+}
+
+(async () => {
+  const browser = await chromium.launch();
+  try {
+    const context = await browser.newContext({
+      viewport: { width: 1420, height: 1050 },
+      timezoneId: "America/New_York",
+      colorScheme: "light",
+    });
+    const page = await context.newPage();
+    const errors = [];
+    const solarFeed =
+      "https://sdo.gsfc.nasa.gov/assets/img/latest/latest_512_0304.jpg";
+    let solarRequests = 0;
+    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("response", (response) => {
+      if (
+        response.status() < 400 ||
+        !new URL(response.url()).pathname.startsWith(root.pathname)
+      ) return;
+      const url = new URL(response.url());
+      const missing = /\/2030\/|orientation-2030\.json/.test(url.pathname) ||
+        (process.env.SKY_2027 !== "1" &&
+          /\/2027\/|orientation-2027\.json/.test(url.pathname));
+      if (!missing) {
+        errors.push(
+          "Request failed: " + response.status() + " " + url.pathname,
+        );
+      }
+    });
+    page.on("request", (request) => {
+      if (request.url().split("?")[0] === solarFeed) {
+        solarRequests++;
+        return;
+      }
+      if (
+        new URL(request.url()).origin !== root.origin &&
+        /\/sky\//.test(page.url())
+      ) {
+        errors.push("Unexpected sky request: " + request.url());
+      }
+    });
+    const element = (id) => page.locator("#" + id);
+    const text = (id, value) =>
+      element(id).filter({ hasText: value }).waitFor();
+    const time = () => element("time").inputValue();
+    const ready = () => text("alt", /°/);
+    const go = async (url) => {
+      await page.goto(url.href);
+      await ready();
+    };
+
+    console.log(
+      "Checking live links, minute refresh and fixed-time navigation",
+    );
+    await page.goto(sky(paths[0]).href);
+    await text("status", /Live/);
+    const now = await page.evaluate(() =>
+      new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Australia/Brisbane",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      }).format(Date.now())
+    );
+    assert.equal(await element("date").inputValue(), now);
+    await text("status", /Live/);
+    await page.clock.install({ time: new Date("2026-11-15T11:59:50Z") });
+    for (const region of paths) {
+      for (
+        const origin of [
+          local ? "almanac.html" : "index.html",
+          "months/11.html",
+        ]
+      ) {
+        await page.goto(new URL(origin, edition(region)).href);
+        const link = page.getByRole("link", { name: /View live sky chart/ });
+        assert.doesNotMatch(await link.getAttribute("href"), /\?/);
+        await link.click();
+        await text("status", /Live/);
+        await ready();
+      }
+    }
+    await page.goto(new URL("months/11.html", edition(paths[0])).href);
+    await page.getByRole("link", { name: /10 pm reference sky/ }).click();
+    await ready();
+    assert.equal(await element("date").inputValue(), "2026-11-15");
+    assert.equal(await time(), "22:00");
+    await go(sky(paths[0]));
+    const before = await time();
+    await page.clock.fastForward(20_000);
+    assert.notEqual(await time(), before);
+    await element("prev").click();
+    const fixed = await time();
+    await page.clock.fastForward(60_000);
+    assert.equal(await time(), fixed);
+    await page.reload();
+    await ready();
+    assert.equal(await time(), fixed);
+    await element("now").click();
+    await text("status", /Live/);
+    assert.doesNotMatch(page.url(), /[?&](date|time|offset)=/);
+    await go(sky(paths[1], "2026-04-05", "02:30"));
+    assert.match(page.url(), /offset=%2B11%3A00/);
+    await element("offset").selectOption({ index: 1 });
+    assert.match(page.url(), /offset=%2B10%3A00/);
+    await element("site").selectOption("malabar_coast");
+    assert.equal(await element("date").inputValue(), "2026-04-04");
+    assert.equal(await time(), "22:00");
+    await page.goBack();
+    assert.equal(await element("site").inputValue(), "southern_tasmania");
+    await page.goto(sky(paths[1], "2026-10-04", "02:30").href);
+    await text("toast", /Invalid/);
+    await go(sky(paths[0], "2026-12-31", "23:55"));
+    await element("next").click();
+    assert.equal(await element("date").inputValue(), "2027-01-01");
+    if (process.env.SKY_2027 === "1") await ready();
+    else await text("skyState", /unavailable/);
+    await page.goto(sky(paths[0], "2030-01-01", "13:00").href);
+    await text("skyState", /unavailable/);
+    assert.equal(await time(), "13:00");
+
+    if (process.env.SKY_2027 === "1") {
+      await page.clock.setSystemTime(new Date("2026-12-31T14:20:00Z"));
+      await go(sky(paths[0]));
+      await text("status", /Live/);
+      assert.equal(await element("date").inputValue(), "2027-01-01");
+      assert.equal(await time(), "00:20");
+      assert.match(await element("backLink").getAttribute("href"), /\/2027\//);
+    }
+    console.log(
+      "Checking desktop controls, theme-invariant sky, objects, sharing and print",
+    );
+    await go(sky(paths[0], "2026-11-15", "22:00"));
+    await page.evaluate(() => document.fonts.ready);
+    const pixel = () =>
+      element("sky").evaluate((canvas) => {
+        const ctx = canvas.getContext("2d");
+        const { width, height } = canvas;
+        const data = ctx.getImageData(0, 0, width, height).data;
+        let hash = 2166136261;
+        for (let y = 0; y < height; y++) {
+          for (let x = 0; x < width; x++) {
+            if (
+              (x - width / 2) ** 2 + (y - height / 2) ** 2 > (width * .415) ** 2
+            ) continue;
+            const i = 4 * (y * width + x);
+            for (let channel = 0; channel < 3; channel++) {
+              hash = Math.imul(hash ^ data[i + channel], 16777619);
+            }
+          }
+        }
+        return hash;
+      });
+    const neptune = await element("sky").evaluate((canvas) => {
+      const degrees = Math.PI / 180;
+      const altitude = parseFloat(document.querySelector("#alt").textContent);
+      const azimuth = parseFloat(document.querySelector("#az").textContent);
+      const radius = 337 * (90 - altitude) / 90;
+      const scale = canvas.getBoundingClientRect().width / 800;
+      return {
+        x: (400 - radius * Math.sin(azimuth * degrees)) * scale,
+        y: (400 - radius * Math.cos(azimuth * degrees)) * scale,
+      };
+    });
+    await element("search").fill("Sirius");
+    await element("find").click();
+    await text("objName", "Sirius");
+    await element("sky").click({ position: neptune });
+    await text("objName", "Neptune");
+    await page.waitForTimeout(150);
+    await screenshot(page, "desktop-light-neptune");
+    const field = await pixel();
+    const theme = page.locator("[data-theme-toggle]");
+    await theme.click();
+    await theme.click();
+    await page.waitForTimeout(100);
+    assert.equal(await pixel(), field);
+    await screenshot(page, "desktop-dark-neptune");
+    await element("milky").uncheck();
+    await page.waitForTimeout(100);
+    assert.notEqual(await pixel(), field);
+    await screenshot(page, "milky-way-disabled");
+    await element("milky").check();
+    for (
+      const toggle of [
+        "lines",
+        "names",
+        "stars",
+        "planets",
+        "ecliptic",
+        "equator",
+        "grid",
+        "deep",
+      ]
+    ) {
+      const previous = await element(toggle).isChecked();
+      await element(toggle).setChecked(!previous);
+      assert.equal(await element(toggle).isChecked(), !previous);
+    }
+    for (const [id, max] of [["mag", "6.5"], ["dsoMag", "12.0"]]) {
+      await element(id).press("End");
+      assert.equal(await element(id + "Value").innerText(), max);
+    }
+    for (
+      const [query, expected, photo] of [
+        ["Saturn", "Saturn", true],
+        ["HIP 7588", "Achernar", false],
+        ["M42", "Orion Nebula", false],
+      ]
+    ) {
+      await element("search").fill(query);
+      await element("search").press("ArrowDown");
+      await element("search").press("Enter");
+      await text("objName", expected);
+      assert.equal(await element("mediaImage").isVisible(), photo);
+      if (photo) {
+        assert.equal(
+          await element("mediaImage").evaluate((image) =>
+            image.decode().then(() => image.naturalWidth > 0)
+          ),
+          true,
+        );
+      } else {
+        await page.locator("#mediaFallback > defs").waitFor({
+          state: "attached",
+        });
+        assert.ok(await page.locator("#mediaFallback > :not(defs)").count());
+      }
+      await screenshot(
+        page,
+        "object-" + query.replaceAll(" ", "-").toLowerCase(),
+      );
+    }
+    const visibleBody = page.locator("#bodyList button").first();
+    const visibleName = await visibleBody.getAttribute("data-body");
+    await visibleBody.click();
+    await page.locator(
+      `#bodyList button[data-body="${visibleName}"][aria-pressed="true"]`,
+    ).waitFor();
+    await element("step").selectOption("5");
+    const beforePlayback = await time();
+    await element("play").click();
+    await page.clock.fastForward(600);
+    await element("play").click();
+    assert.notEqual(await time(), beforePlayback);
+    await element("full").click();
+    await page.waitForFunction(() => document.fullscreenElement !== null);
+    await element("full").click();
+    await page.waitForFunction(() => document.fullscreenElement === null);
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await element("share").click();
+    await text("toast", /copied/);
+    const link = await page.evaluate(() => navigator.clipboard.readText());
+    assert.match(link, /date=2026-11-15&time=22%3A\d\d&offset=%2B10%3A00/);
+    await element("sourcesLink").click();
+    await page.getByRole("dialog", { name: "Sources & Disclaimers" }).waitFor();
+    await page.keyboard.press("Escape");
+    assert.equal(await element("sources-disclaimers").isVisible(), false);
+    await page.evaluate(() => {
+      window.print = () => window.dispatchEvent(new Event("beforeprint"));
+    });
+    await element("print").click();
+    await page.emulateMedia({ media: "print" });
+    assert.equal(await page.locator(".controlbar").isVisible(), false);
+    assert.match(
+      await element("printStatus").innerText(),
+      /South East Queensland/,
+    );
+    if (shots) {
+      await page.pdf({
+        path: `${shots}/sky-print.pdf`,
+        preferCSSPageSize: true,
+      });
+    }
+    await page.emulateMedia({ media: "screen" });
+
+    console.log("Checking mobile overflow, daylight and twilight");
+    await page.setViewportSize({ width: 360, height: 820 });
+    for (
+      const [value, expected] of [["12:00", "Daylight"], ["18:40", "twilight"]]
+    ) {
+      await go(sky(paths[0], "2026-11-15", value));
+      await text("skyState", new RegExp(expected, "i"));
+      assert.equal(
+        await page.evaluate(() =>
+          document.documentElement.scrollWidth <= innerWidth
+        ),
+        true,
+      );
+      await screenshot(page, "mobile-" + expected.toLowerCase());
+    }
+    console.log("Checking opt-in solar feed and archived fallback");
+    assert.equal(solarRequests, 0);
+    let solarOnline = true;
+    await page.route((url) => url.href.split("?")[0] === solarFeed, (route) => {
+      if (!solarOnline) return route.abort();
+      return route.fulfill({
+        path: require("node:path").resolve(
+          __dirname,
+          "../src/paa/render/static/sky/bodies/sun-2012-08-31.webp",
+        ),
+        contentType: "image/webp",
+      });
+    });
+    await go(
+      new URL(
+        "sky/index.html?date=2026-11-15&time=12:00&object=Sun",
+        edition(paths[0]),
+      ),
+    );
+    await text("solarImageLabel", "Latest NASA SDO image");
+    await element("solarLive").waitFor({ state: "visible" });
+    assert.equal(solarRequests, 1);
+    assert.equal(await element("time").inputValue(), "12:00");
+    const refresh = page.waitForRequest((request) =>
+      request.url().startsWith(solarFeed + "?")
+    );
+    await page.clock.fastForward(5 * 60 * 1000);
+    await refresh;
+    await element("search").fill("Neptune");
+    await element("find").click();
+    await text("objName", "Neptune");
+    assert.equal(await element("solarLive").isVisible(), false);
+    assert.equal(await element("solarImageLabel").isVisible(), false);
+    await page.clock.fastForward(5 * 60 * 1000);
+    assert.equal(solarRequests, 2);
+    solarOnline = false;
+    await element("search").fill("Sun");
+    await element("find").click();
+    await text("solarImageLabel", "NASA SDO archive · 31 August 2012");
+    await element("mediaImage").evaluate((image) => image.decode());
+    assert.equal(await element("solarLive").isVisible(), false);
+    assert.match(
+      await element("mediaImage").getAttribute("src"),
+      /sun-2012-08-31\.webp$/,
+    );
+    assert.equal(solarRequests, 3);
+    assert.deepEqual(errors, []);
+    console.log("Browser checks passed.");
+  } finally {
+    await browser.close();
+  }
+})().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

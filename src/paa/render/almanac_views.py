@@ -2,11 +2,14 @@ from __future__ import annotations
 
 import calendar
 import csv
+import json
 import math
 from collections import defaultdict
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
+from paa.compute.milky_way import observing_rating as _milky_window_rating
+from paa.compute.sun_moon import BELOW_OR_FAINT
 from paa.paths import public_site_slug
 from paa.render.view_models import (
     RATING_PRIORITY,
@@ -124,6 +127,13 @@ def _short_time(value: str) -> str:
     return f"{hour}:{moment.minute:02d} {suffix}"
 
 
+def _milky_session_rank(row: dict) -> tuple[int, float, float]:
+    duration = _number(row.get("duration_minutes")) or 0
+    altitude = _number(row.get("max_altitude_deg"))
+    return (RATING_PRIORITY[_milky_window_rating(duration, altitude)],
+            duration, -90 if altitude is None else altitude)
+
+
 def _best_milky_windows(year: int, data_dir: Path) -> dict[int, dict[str, str]]:
     best: dict[int, dict[str, str]] = {}
     for row in _read_rows(data_dir, "milky_way_windows.csv"):
@@ -135,15 +145,7 @@ def _best_milky_windows(year: int, data_dir: Path) -> dict[int, dict[str, str]]:
         except ValueError:
             continue
         current = best.get(month)
-        rank = (
-            _number(row.get("max_altitude_deg")) or -90,
-            _number(row.get("duration_minutes")) or 0,
-        )
-        current_rank = (
-            (_number(current.get("max_altitude_deg")) or -90),
-            (_number(current.get("duration_minutes")) or 0),
-        ) if current else (-90, 0)
-        if current is None or rank > current_rank:
+        if current is None or _milky_session_rank(row) > _milky_session_rank(current):
             best[month] = row
     return best
 
@@ -202,18 +204,9 @@ def _night_minute(value: datetime) -> float:
     return max(0.0, min(720.0, minutes - 18 * 60))
 
 
-def _milky_window_rating(duration_minutes: float, max_altitude_deg: float | None) -> str:
-    altitude = max_altitude_deg if max_altitude_deg is not None else -90
-    if duration_minutes >= 420 and altitude >= 60:
-        return "excellent"
-    if duration_minutes >= 240 and altitude >= 45:
-        return "good"
-    if duration_minutes >= 120 and altitude >= 30:
-        return "fair"
-    return "poor"
-
-
 def _milky_way_instrument(year: int, data_dir: Path) -> dict[str, object]:
+    policy_file = data_dir / "galactic_centre_policy.json"
+    policy = json.loads(policy_file.read_text()) if policy_file.is_file() else {}
     year_start = date(year, 1, 1)
     year_days = (date(year + 1, 1, 1) - year_start).days
     windows: list[dict[str, object]] = []
@@ -256,10 +249,7 @@ def _milky_way_instrument(year: int, data_dir: Path) -> dict[str, object]:
     for window in windows:
         month = int(str(window["date"])[5:7])
         current = best_by_month.get(month)
-        if current is None or (
-            float(window["duration_minutes"]),
-            float(window["max_altitude_deg"] or -90),
-        ) > (float(current["duration_minutes"]), float(current["max_altitude_deg"] or -90)):
+        if current is None or _milky_session_rank(window) > _milky_session_rank(current):
             best_by_month[month] = window
     summaries = tuple(
         {
@@ -274,6 +264,10 @@ def _milky_way_instrument(year: int, data_dir: Path) -> dict[str, object]:
         "windows": windows,
         "month_ticks": month_ticks,
         "summaries": summaries,
+        "darkness_altitude": policy.get("sun_altitude", -18),
+        "minimum_altitude": policy.get("useful_altitude", 20),
+        "allow_faint_moon": policy.get("lunar_policy", BELOW_OR_FAINT) == BELOW_OR_FAINT,
+        "moon_cutoff_percent": 100 * policy.get("maximum_illumination", 0.25),
     }
 
 
@@ -387,7 +381,7 @@ def _candidate_rows(data_dir: Path) -> list[OpportunityView]:
                 key=f"milky-way-{source_order}",
                 category="Milky Way",
                 title="Milky Way core window",
-                date_local=row.get("start_local") or row.get("date", ""),
+                date_local=row.get("date") or row.get("start_local", ""),
                 rating=rating,
                 reason=f"{_duration(row.get('duration_minutes'))} with {_degrees(row.get('max_altitude_deg'))}.",
                 score=_number(row.get("max_altitude_deg")),
@@ -809,7 +803,7 @@ def _night_event_label(
     except (TypeError, ValueError):
         return "Unavailable"
     if dawn <= dusk:
-        dawn += timedelta(days=1)
+        return "Unavailable"
     during = next((event for event in event_values if dusk <= event <= dawn), None)
     if during is not None:
         return _short_time(during.isoformat())
@@ -868,16 +862,21 @@ def build_month_guide(
 
     phase_by_date = {row.get("date", ""): row for row in moon_rows}
     rise_set_rows = _read_rows(data_dir, "moonrise_moonset.csv")
-    moonrise_events = sorted(
-        datetime.fromisoformat(row["moonrise_local"])
-        for row in rise_set_rows
-        if row.get("moonrise_local")
-    )
-    moonset_events = sorted(
-        datetime.fromisoformat(row["moonset_local"])
-        for row in rise_set_rows
-        if row.get("moonset_local")
-    )
+    gc_events = _read_rows(data_dir, "galactic_centre_events.csv")
+    if gc_events:
+        moonrise_events = [datetime.fromisoformat(row["timestamp_local"])
+                           for row in gc_events if row["event"] == "moonrise"]
+        moonset_events = [datetime.fromisoformat(row["timestamp_local"])
+                          for row in gc_events if row["event"] == "moonset"]
+    else:
+        moonrise_events = sorted(
+            datetime.fromisoformat(row["moonrise_local"])
+            for row in rise_set_rows if row.get("moonrise_local")
+        )
+        moonset_events = sorted(
+            datetime.fromisoformat(row["moonset_local"])
+            for row in rise_set_rows if row.get("moonset_local")
+        )
     dark_by_date: dict[str, list[dict[str, str]]] = defaultdict(list)
     for row in _month_rows(data_dir, "moon_dark_windows.csv", year, month):
         dark_by_date[row.get("date", "")].append(row)
@@ -897,22 +896,30 @@ def build_month_guide(
                 "rating": row.get("visibility_rating", "unavailable"),
             }
         )
+    twilight_by_date = {row["date"]: row for row in _read_rows(data_dir, "sun_twilight.csv")}
+
+    def following_dawn(row):
+        if "following_dawn_astronomical_local" in row:
+            return row["following_dawn_astronomical_local"]
+        tomorrow = (date.fromisoformat(row["date"]) + timedelta(days=1)).isoformat()
+        return twilight_by_date.get(tomorrow, {}).get("dawn_astronomical_local", "")
+
     night_plans = tuple(
         {
             "date": row.get("date", ""),
             "dusk": row.get("dusk_astronomical_local", ""),
-            "dawn": row.get("dawn_astronomical_local", ""),
+            "dawn": following_dawn(row),
             "illumination": _number(
                 phase_by_date.get(row.get("date", ""), {}).get("moon_illumination_fraction")
             ),
             "moonrise_label": _night_event_label(
                 row.get("dusk_astronomical_local", ""),
-                row.get("dawn_astronomical_local", ""),
+                following_dawn(row),
                 moonrise_events,
             ),
             "moonset_label": _night_event_label(
                 row.get("dusk_astronomical_local", ""),
-                row.get("dawn_astronomical_local", ""),
+                following_dawn(row),
                 moonset_events,
             ),
             "dark": [
@@ -978,14 +985,7 @@ def build_month_guide(
         and _number(row.get("duration_minutes")) is not None
         and _number(row.get("max_altitude_deg")) is not None
     ]
-    milky_rows.sort(
-        key=lambda row: (
-            -RATING_PRIORITY["excellent" if row["quality"].lower() == "excellent" else "good"],
-            -(_number(row.get("duration_minutes")) or 0),
-            -(_number(row.get("max_altitude_deg")) or 0),
-            row.get("date", ""),
-        )
-    )
+    milky_rows.sort(key=_milky_session_rank, reverse=True)
     milky_sessions = tuple(
         MilkyWaySessionView(
             date=row.get("date", ""),
@@ -1107,7 +1107,7 @@ def build_month_guide(
         full_moon_date=full_moon.get("date") if full_moon else None,
         representative_date=representative.get("date") if representative else None,
         dusk_local=representative.get("dusk_astronomical_local") if representative else None,
-        dawn_local=representative.get("dawn_astronomical_local") if representative else None,
+        dawn_local=following_dawn(representative) if representative else None,
         planner_default_date=(
             dark_windows[0].date
             if dark_windows
