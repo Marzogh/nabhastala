@@ -13,6 +13,7 @@ from pathlib import Path
 from jinja2 import Environment, PackageLoader, StrictUndefined, select_autoescape
 
 from paa.compute.ephemeris import write_compact_sky_events
+from paa.edition_catalog import write_catalog
 from paa.paths import public_site_slug, resolve_site_year_dir, site_year_dir
 from paa.render.almanac_views import (
     build_annual_overview,
@@ -299,20 +300,6 @@ def _identity_context() -> dict[str, str]:
     }
 
 
-def _horizon_links(
-    *, year: int, current_site_id: str, root_prefix: str, page_suffix: str
-) -> tuple[dict[str, object], ...]:
-    return tuple(
-        {
-            "id": site["id"],
-            "name": site["name"],
-            "href": f"{root_prefix}{site['id']}/{year}/{page_suffix}",
-            "current": site["id"] == current_site_id,
-        }
-        for site in SITE_CATALOG
-    )
-
-
 def _edition_catalog(output_dir: Path) -> list[dict[str, object]]:
     editions: list[dict[str, object]] = []
     for site in SITE_CATALOG:
@@ -368,6 +355,7 @@ def render_landing_html(output_dir: Path) -> Path:
             year=None,
         )
     )
+    write_catalog(output_dir, SITE_CATALOG)
     output = output_dir / "index.html"
     output.write_text(page, encoding="utf-8")
     return output
@@ -378,6 +366,7 @@ def render_release_landing_html(
     *,
     years: tuple[int, ...],
     site_ids: tuple[str, ...],
+    available: set[tuple[str, int]] | None = None,
 ) -> Path:
     """Render a release homepage that only links to included editions."""
     selected = set(site_ids)
@@ -390,6 +379,7 @@ def render_release_landing_html(
                     "href": f"sites/{site['slug']}/{year}/",
                 }
                 for year in sorted(years, reverse=True)
+                if available is None or (site["id"], year) in available
             ]
             if site["id"] in selected
             else [],
@@ -481,18 +471,12 @@ def _render_data_library(
             **_identity_context(),
             document_title=f"Data and downloads: {site_name}, {year}",
             page_title="Data and downloads",
-            page_eyebrow="Complete reference files",
+            edition_view="data",
             page_description=f"CSV astronomy data for {site_name}, {year}.",
             site_id=site_id,
             site_name=site_name,
             hero_slug=public_site_slug(site_id),
             year=year,
-            horizon_links=_horizon_links(
-                year=year,
-                current_site_id=site_id,
-                root_prefix="../../../",
-                page_suffix="data/index.html",
-            ),
             groups=groups,
             asset_prefix="../assets/",
             identity_href="../../../index.html",
@@ -525,7 +509,6 @@ def _render_sky_tool(
             **_identity_context(),
             document_title=f"Night sky chart: {site_name}, {year}",
             page_title="Night sky chart",
-            page_eyebrow="Date and time finder",
             page_description=f"Interactive sky chart for {site_name}, {year}.",
             site_id=site_id,
             site_name=site_name,
@@ -534,12 +517,6 @@ def _render_sky_tool(
             chart_sites=SITE_CATALOG,
             sky_sources=True,
             year=year,
-            horizon_links=_horizon_links(
-                year=year,
-                current_site_id=site_id,
-                root_prefix="../../../",
-                page_suffix="sky/index.html",
-            ),
             month_links=tuple(
                 {
                     "label": calendar.month_name[month],
@@ -689,19 +666,12 @@ def render_annual_html(year: int, site_id: str, output_dir: Path) -> Path:
         page = environment.get_template("monthly.html").render(
             **common,
             document_title=f"{calendar.month_name[month]} {year} — Nabhastala",
-            page_title=f"{calendar.month_name[month]} {year}",
-            page_eyebrow="Monthly field almanac",
+            page_title=calendar.month_name[month],
             page_description=(
                 f"Astronomy data and observing times for {common['site_name']}, "
                 f"{calendar.month_name[month]} {year}."
             ),
             guide=guide,
-            horizon_links=_horizon_links(
-                year=year,
-                current_site_id=site_id,
-                root_prefix="../../../",
-                page_suffix=f"months/{month:02d}.html",
-            ),
             month_links=[{**item, "href": f"{item['number']:02d}.html"} for item in month_links],
             active_month=month,
             annual_href="../almanac.html",
@@ -744,8 +714,7 @@ def render_annual_html(year: int, site_id: str, output_dir: Path) -> Path:
     annual = environment.get_template("annual.html").render(
         **common,
         document_title=f"Nabhastala: {year} field almanac",
-        page_title=f"{year} field almanac",
-        page_eyebrow="Annual observing reference",
+        page_title="Field almanac",
         page_description=f"{year} astronomy data and observing times for {common['site_name']}.",
         pdf_href=(
             f"../../pdf/nabhastala-{year}-{public_site_slug(site_id)}-field-edition.pdf"
@@ -757,12 +726,6 @@ def render_annual_html(year: int, site_id: str, output_dir: Path) -> Path:
             else None
         ),
         overview=overview,
-        horizon_links=_horizon_links(
-            year=year,
-            current_site_id=site_id,
-            root_prefix="../../",
-            page_suffix="almanac.html",
-        ),
         instruments=instruments,
         charts=[chart for chart in charts if chart["src"] == "charts/milky_way_windows.png"],
         month_links=month_links,

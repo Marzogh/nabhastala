@@ -32,7 +32,17 @@ Hipparcos stars of magnitude 3 or brighter.
 - 9: PDF render
 - 10-15: DB hardening, reproducibility manifest, portability scaffolding, API-readiness, CI workflow
 
-## Quickstart (local)
+## Install and open the almanac
+
+Follow the [macOS installation and January rebuild guide](docs/ANNUAL_WORKFLOW.md).
+Once installed, run:
+
+```bash
+nabhastala edition --year 2027
+nabhastala view --year 2027
+```
+
+## Developer setup
 
 ```bash
 python -m venv .venv
@@ -52,8 +62,8 @@ Set a PostgreSQL URL (required for build):
 
 ```bash
 export PAA_DATABASE_URL='postgresql://postgres:postgres@localhost:55432/astro'
-astro-almanac db-init
-astro-almanac db-check
+nabhastala db-init
+nabhastala db-check
 ```
 
 You can run PostgreSQL quickly with Docker:
@@ -65,13 +75,14 @@ docker compose up -d postgres
 ## Main workflow
 
 ```bash
-astro-almanac init-config --output config
-astro-almanac fetch --year 2027 --site se_qld --config-dir config
-astro-almanac import-occult --year 2027 --site se_qld --file /path/to/occult_export.csv
-astro-almanac build --year 2027 --site se_qld --config-dir config
-astro-almanac render --year 2027 --site se_qld --format html
-astro-almanac render --year 2027 --site se_qld --format pdf
-astro-almanac view --2027
+nabhastala init-config --output config
+nabhastala fetch --year 2027 --site se_qld --config-dir config
+nabhastala import-occult --year 2027 --site se_qld --file /path/to/occult_export.csv
+nabhastala build --year 2027 --site se_qld --config-dir config
+nabhastala render --year 2027 --site se_qld --format html
+nabhastala render --year 2027 --site se_qld --format pdf
+nabhastala release --years 2027 --sites se_qld --dest output/site
+nabhastala view --year 2027 --root output/site
 ```
 
 Outputs:
@@ -86,8 +97,7 @@ Outputs:
 - `output/<site>/<year>/logs/run_manifest.json`
 
 The fetch command downloads DE440s and the Hipparcos catalogue once into
-`output/_sources/occultations/`. Later annual builds use those cached files and
-do not contact an astronomy service. The full `daily_ephemeris.csv` remains in
+`output/_sources/occultations/`. Later annual builds use those cached files and query JPL Horizons when a required response is missing from its cache. The full `daily_ephemeris.csv` remains in
 the local edition. Public releases contain only its deterministic gzip copy.
 
 The PDF is a dedicated A4 field edition. It contains annual priorities, a
@@ -103,8 +113,8 @@ Publishing never recalculates astronomy data. After reviewing and validating
 the local HTML, CSV and PDF editions, assemble the exact static release tree:
 
 ```bash
-astro-almanac release --years 2026 --sites all --dest site
-astro-almanac release-check --dest site
+nabhastala release --years 2026 --sites all --dest site
+nabhastala release-check --dest site
 ```
 
 The command writes stable routes below `site/sites/<site-slug>/<year>/`, copies

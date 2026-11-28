@@ -222,7 +222,7 @@ class BuildState:
             kernel = self.hash(self.kernel_path)
             if kernel is None:
                 raise RuntimeError(
-                    f"Missing {self.kernel_path}. Run astro-almanac fetch --year {self.year} "
+                    f"Missing {self.kernel_path}. Run nabhastala fetch --year {self.year} "
                     f"--site {self.site.id} --config-dir {self.config_dir}"
                 )
             inputs.update(kernel=kernel, skyfield=version("skyfield"))

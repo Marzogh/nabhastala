@@ -5,13 +5,13 @@ import csv
 import fcntl
 import hashlib
 import json
-import subprocess
 from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
 
 import yaml
 
+from paa import local_edition
 from paa.build_state import (
     IERS_SECTIONS,
     SECTION_DEPS,
@@ -554,11 +554,11 @@ def cmd_annual_release(args: argparse.Namespace) -> int:
             raise SystemExit(
                 f"Validation failed for {site_id}: {', '.join(failures)}. See {report}"
             )
-        html_path = render_annual_html(args.year, site_id, Path("output"))
-        record_render(args.year, site_id, Path("output"), config_dir, "html")
         print(f"[annual-release] render field PDF for {site_id} ({args.year})", flush=True)
         pdf_path = render_field_pdf(args.year, site_id, Path("output"))
         record_render(args.year, site_id, Path("output"), config_dir, "pdf")
+        html_path = render_annual_html(args.year, site_id, Path("output"))
+        record_render(args.year, site_id, Path("output"), config_dir, "html")
         completed.append(
             {
                 "site_id": site_id,
@@ -629,6 +629,7 @@ def cmd_release(args: argparse.Namespace) -> int:
         destination=Path(args.dest),
         base_url=args.base_url,
         config_dir=Path(args.config_dir),
+        retain=Path(args.retain) if args.retain else None,
     )
     file_count = sum(1 for path in destination.rglob("*") if path.is_file())
     print(f"Reviewed release assembled: {destination} ({file_count} files)")
@@ -667,25 +668,9 @@ def cmd_db_check(args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_view(args: argparse.Namespace) -> int:
-    year = args.year
-    if year is None:
-        raise SystemExit("Provide a year via --year YYYY or shorthand like --2027")
-    site_id = args.site
-    report = (
-        resolve_site_year_dir(Path("output"), site_id, year, required="almanac.html")
-        / "almanac.html"
-    )
-    if not report.exists():
-        raise SystemExit(f"Report not found: {report}. Run build/render first.")
-    subprocess.run(["open", str(report)], check=True)
-    print(f"Opened {report}")
-    return 0
-
-
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="astro-almanac", description="Personal Astronomy Almanac CLI"
+        prog="nabhastala", description="Nabhastala field almanac"
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -756,6 +741,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--dest", default="site")
     p.add_argument("--config-dir", default="config")
     p.add_argument("--base-url", default="https://chipsncode.com/nabhastala")
+    p.add_argument("--retain", help="Keep other editions from a validated static release")
     p.set_defaults(func=cmd_release)
 
     p = sub.add_parser("release-check", help="Validate a committed static release tree")
@@ -770,11 +756,20 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--database-url", default=None)
     p.set_defaults(func=cmd_db_check)
 
-    p = sub.add_parser("view")
+    p = sub.add_parser("edition", help="Build and stage a reviewed annual edition")
+    p.add_argument("--year", type=int, required=True)
+    p.add_argument("--data-dir", type=Path, help="Local config, cache, logs and review output")
+    p.add_argument("--force", action="store_true", help="Recompute every scientific section")
+    p.add_argument("--retain", type=Path, help="Seed the review site from an existing static release")
+    p.set_defaults(func=local_edition.build)
+
+    p = sub.add_parser("view", help="Open a local almanac window")
+    p.add_argument("--data-dir", type=Path, help="Local directory used by edition")
+    p.add_argument("--root", type=Path, help="Serve an existing checked static release")
     p.add_argument("--year", type=int, default=None)
     p.add_argument("--site", default="se_qld")
     p.add_argument("--2027", dest="year", action="store_const", const=2027)
-    p.set_defaults(func=cmd_view)
+    p.set_defaults(func=local_edition.view)
     return parser
 
 
@@ -851,3 +846,7 @@ def _parse_explicit_sections(raw: str) -> set[str]:
     if unknown:
         raise SystemExit(f"Unknown sections: {','.join(sorted(unknown))}")
     return expanded_aliases
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

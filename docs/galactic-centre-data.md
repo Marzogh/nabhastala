@@ -83,11 +83,11 @@ be generated from these samples and events when the interface is redesigned.
 Run from the repository root with the project and PDF renderer installed.
 
 ```bash
-astro-almanac fetch --year 2026 --site se_qld --config-dir config
-astro-almanac annual-release --year 2026 --sites all --sections all
+nabhastala fetch --year 2026 --site se_qld --config-dir config
+nabhastala annual-release --year 2026 --sites all --sections all
 python scripts/verify_galactic_centre.py --year 2026 --report output/galactic-centre-2026-independent.json
-astro-almanac release --years 2026 --sites all --dest output/staged-2026-galactic-centre
-astro-almanac release-check --dest output/staged-2026-galactic-centre
+nabhastala release --years 2026 --sites all --dest output/staged-2026-galactic-centre
+nabhastala release-check --dest output/staged-2026-galactic-centre
 ```
 
 Use the chosen year in each command to stage another edition. Reuse the shared

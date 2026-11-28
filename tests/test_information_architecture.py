@@ -88,24 +88,21 @@ def test_three_sites_coexist_and_landing_links_each_edition(tmp_path: Path) -> N
     _build_three_site_fixture(output)
     landing = (output / "index.html").read_text(encoding="utf-8")
 
+    catalog = json.loads((output / "edition-catalog.json").read_text())
+    assert {item["site"] for item in catalog} == set(SITES)
     for site_id in SITES:
         edition = output / site_id / "2027" / "almanac.html"
         assert edition.exists()
         assert f'href="{site_id}/2027/almanac.html"' in landing
         html = edition.read_text(encoding="utf-8")
-        assert f">{site_id.upper()}</dd>" in html
-        for other in SITES:
-            assert f'href="../../{other}/2027/almanac.html"' in html
-        assert html.count('aria-current="location"') == 1
-
-        september = edition.parent / "months" / "09.html"
-        september_html = september.read_text(encoding="utf-8")
-        for other in SITES:
-            assert f'href="../../../{other}/2027/months/09.html"' in september_html
-
-        data_html = (edition.parent / "data" / "index.html").read_text(encoding="utf-8")
-        for other in SITES:
-            assert f'href="../../../{other}/2027/data/index.html"' in data_html
+        assert "Site ID" not in html
+        assert "Observing horizon" not in html
+        assert 'aria-label="Edition year"' in html
+        assert 'aria-label="Location"' in html
+        entry = next(item for item in catalog if item["site"] == site_id)
+        assert entry["months"]["09"] == f"{site_id}/2027/months/09.html"
+        assert entry["data"] == f"{site_id}/2027/data/index.html"
+        assert "sky" not in entry  # The fixture has no actual chart samples.
 
 
 def test_core_views_need_no_javascript_and_reflow_rules_are_scoped(tmp_path: Path) -> None:

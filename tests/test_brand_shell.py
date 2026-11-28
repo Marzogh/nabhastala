@@ -56,7 +56,8 @@ def test_annual_page_is_an_editorial_overview_not_a_dataset_dump(tmp_path: Path)
     html = annual.read_text(encoding="utf-8")
 
     assert "Best observing opportunities" in html
-    assert "Best observing opportunities in 2027" in html
+    assert "Best observing opportunities in 2027" not in html
+    assert "<h1>Field almanac</h1>" in html
     assert "Monthly guides" in html
     assert 'href="data/index.html"' in html
     assert html.count('class="month-ledger-row"') == 12
@@ -107,17 +108,18 @@ def test_sky_finder_is_linked_and_has_a_static_fallback(tmp_path: Path) -> None:
 
     assert 'href="sky/index.html"' in annual.read_text(encoding="utf-8")
     assert ">Night sky chart<" in html
-    assert 'data-sky-date' in html
+    assert 'id="date-year"' in html
+    assert 'type="date"' not in html
     assert 'data-sky-time' in html
-    assert 'src="../../../assets/sky/sky.js"' in html
+    assert 'src="../../../assets/sky/sky-editions.js"' in html
     assert 'id="search"' in html
     assert 'id="transit"' in html
     assert 'id="sources-disclaimers"' in html
     assert 'Static monthly charts' in html
-    assert (tmp_path / "output" / "assets" / "sky" / "sky.js").exists()
+    assert (tmp_path / "output" / "assets" / "sky" / "sky-editions.js").exists()
     assert not (annual.parent / "assets" / "sky").exists()
     january = (annual.parent / "months" / "01.html").read_text(encoding="utf-8")
-    assert 'href="../sky/index.html">View live sky chart' in january
+    assert 'href="../sky/index.html?now=1">View sky chart' in january
     assert 'href="../sky/index.html?date=2027-01-15&amp;time=22:00"' in january
     assert (annual.parent / "assets" / "data" / "sky-data.json").exists()
     assert (annual.parent / "assets" / "data" / "sky-events.json").exists()

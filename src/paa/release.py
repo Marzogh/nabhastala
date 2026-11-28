@@ -8,14 +8,16 @@ import shutil
 from datetime import UTC, datetime
 from html import escape
 from pathlib import Path, PurePosixPath
+from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit, urlunsplit
 
+from paa.edition_catalog import write_catalog
 from paa.paths import public_site_slug, site_year_dir
 
 PUBLIC_BASE_URL = "https://chipsncode.com/nabhastala"
 PUBLISH_DIRECTORIES = ("assets", "charts", "data", "months", "sky")
 LINK_ATTRIBUTE = re.compile(
-    r'(?P<prefix>\b(?:href|src|data-source|data-moon-src)=["\'])'
+    r'(?P<prefix>\b(?:href|src|data-source|data-moon-src|data-edition-catalog)=["\'])'
     r'(?P<url>[^"\']+)(?P<quote>["\'])'
 )
 CSS_URL = re.compile(r"url\((?P<quote>['\"]?)(?P<url>[^)'\"]+)(?P=quote)\)")
@@ -143,11 +145,14 @@ def _copy_directory(
     destination_virtual_root: PurePosixPath,
     site_ids: tuple[str, ...],
     base_url: str,
+    exclude: frozenset[Path] = frozenset(),
 ) -> None:
     for path in sorted(source.rglob("*")):
         if not path.is_file():
             continue
         relative = path.relative_to(source)
+        if relative in exclude:
+            continue
         if source_virtual_root.name == "data" and relative.name == "daily_ephemeris.csv":
             continue
         target = destination / relative
@@ -298,9 +303,10 @@ def assemble_release(
     destination: Path,
     base_url: str = PUBLIC_BASE_URL,
     config_dir: Path = Path("config"),
+    retain: Path | None = None,
 ) -> Path:
     """Assemble validated local artifacts without recalculating astronomy."""
-    from paa.render.html import render_release_landing_html
+    from paa.render.html import SITE_CATALOG, render_release_landing_html
 
     if not years or not site_ids:
         raise ValueError("At least one year and site are required")
@@ -333,35 +339,39 @@ def assemble_release(
     if staging.exists():
         shutil.rmtree(staging)
     staging.mkdir(parents=True)
+    if retain is not None:
+        print(f"[release] Check archived editions in {retain}", flush=True)
+        errors = validate_release_tree(retain)
+        if errors:
+            raise ValueError("Archived release validation failed:\n" + "\n".join(errors))
+        for directory in ("sites", "assets", "downloads"):
+            if (retain / directory).is_dir():
+                shutil.copytree(retain / directory, staging / directory)
+
     (staging / ".nojekyll").write_text("", encoding="utf-8")
 
+    assets = output_dir / "assets"
+    orientations = {f"orientation-{year}.json" for year in years}
+    excluded = frozenset(
+        path.relative_to(assets) for path in (assets / "sky").glob("orientation-*.json")
+        if path.name not in orientations
+    )
     _copy_directory(
-        output_dir / "assets",
+        assets,
         staging / "assets",
         source_virtual_root=PurePosixPath("assets"),
         destination_virtual_root=PurePosixPath("assets"),
         site_ids=site_ids,
         base_url=base_url,
+        exclude=excluded,
     )
-    landing = render_release_landing_html(
-        staging / "index.html", years=years, site_ids=site_ids
-    )
-    landing.write_text(
-        _prepare_html(
-            landing.read_text(encoding="utf-8"),
-            source_file=PurePosixPath("index.html"),
-            destination_file=PurePosixPath("index.html"),
-            site_ids=site_ids,
-            base_url=base_url,
-        ),
-        encoding="utf-8",
-    )
-
     for year in years:
         for site_id in site_ids:
             source_root = site_year_dir(output_dir, site_id, year)
             public_root = PurePosixPath("sites", public_site_slug(site_id), str(year))
             target_root = staging / Path(public_root.as_posix())
+            if target_root.exists():
+                shutil.rmtree(target_root)
             for directory in PUBLISH_DIRECTORIES:
                 _copy_directory(
                     source_root / directory,
@@ -385,17 +395,42 @@ def assemble_release(
             (staging / "downloads").mkdir(exist_ok=True)
             shutil.copy2(output_dir / "pdf" / pdf_name, staging / "downloads" / pdf_name)
 
+    editions = write_catalog(staging, SITE_CATALOG, public=True)
+    available = {(entry["site"], entry["year"]) for entry in editions}
+    catalog_years = tuple(sorted({year for _, year in available}))
+    catalog_sites = tuple(dict.fromkeys(entry["site"] for entry in editions))
+    landing = render_release_landing_html(
+        staging / "index.html", years=catalog_years, site_ids=catalog_sites, available=available
+    )
+    landing.write_text(
+        _prepare_html(
+            landing.read_text(encoding="utf-8"),
+            source_file=PurePosixPath("index.html"),
+            destination_file=PurePosixPath("index.html"),
+            site_ids=site_ids,
+            base_url=base_url,
+        ),
+        encoding="utf-8",
+    )
+
     _write_sitemap(staging, base_url)
     _write_release_manifest(
         staging,
-        years=years,
-        site_ids=site_ids,
+        years=catalog_years,
+        site_ids=catalog_sites,
         base_url=base_url,
     )
     errors = validate_release_tree(staging)
     if errors:
         raise ValueError("Release validation failed:\n" + "\n".join(errors))
-    if destination.exists():
-        shutil.rmtree(destination)
-    staging.replace(destination)
+    with TemporaryDirectory(prefix=f".{destination.name}-backup-", dir=destination.parent) as backup:
+        previous = Path(backup) / destination.name
+        if destination.exists():
+            destination.replace(previous)
+        try:
+            staging.replace(destination)
+        except OSError:
+            if previous.exists():
+                previous.replace(destination)
+            raise
     return destination

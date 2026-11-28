@@ -10,4 +10,4 @@ if command -v docker >/dev/null 2>&1; then
   export PAA_DATABASE_URL="postgresql://postgres:postgres@localhost:55432/astro"
 fi
 
-astro-almanac db-init --database-url "${PAA_DATABASE_URL:-}"
+nabhastala db-init --database-url "${PAA_DATABASE_URL:-}"

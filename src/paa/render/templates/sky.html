@@ -1,23 +1,19 @@
 {% extends "base.html" %}
 {% block page_head %}
   <link rel="stylesheet" href="../../../assets/sky/sky.css">
-  <script type="module" src="../../../assets/sky/sky.js"></script>
+  <script type="module" src="../../../assets/sky/sky-editions.js"></script>
 {% endblock %}
 {% block content %}
-<div class="sky-instrument" id="sky-instrument" data-site="{{ site_id }}">
+<div class="sky-instrument" id="sky-instrument" data-site="{{ site_id }}" data-year="{{ year }}" data-edition-catalog="../../../edition-catalog.json">
 <section class="hero">
   <div>
     <a class="back" id="backLink" href="{{ annual_href }}">‹ Annual almanac</a>
-    <p class="kicker">Date and time finder</p>
     <h1>Night sky chart</h1>
-    <div class="meta">
-      <div><label class="label" for="site">Observing horizon</label>
-        <select id="site">
-          {% for site in chart_sites %}<option value="{{ site.id }}" data-timezone="{{ site.timezone }}" data-slug="{{ site.slug }}"{% if site.id == site_id %} selected{% endif %}>{{ site.name }}</option>{% endfor %}
-        </select>
-      </div>
-      <div><span class="label">Site ID</span><span id="siteId">{{ site_id|upper }}</span></div>
-      <div><span class="label">Year</span><span id="chartYear">{{ year }}</span></div>
+    <div class="sky-edition-controls">
+      <label for="site" class="visually-hidden">Location</label>
+      <select id="site" disabled>
+        {% for site in chart_sites %}<option value="{{ site.id }}" data-timezone="{{ site.timezone }}" data-slug="{{ site.slug }}"{% if site.id == site_id %} selected{% endif %}>{{ site.name }}</option>{% endfor %}
+      </select>
     </div>
   </div>
   <figure class="hero-figure">
@@ -26,10 +22,12 @@
 </section>
 <section id="instrument">
 <div class="controlbar">
-<label class="field">
-<span>Date</span>
-<input id="date" data-sky-date type="date">
-</label>
+<fieldset class="chart-date">
+  <legend>Date</legend>
+  <select id="date-year" aria-label="Year" disabled><option>{{ year }}</option></select>
+  <select id="date-month" aria-label="Month" disabled></select>
+  <select id="date-day" aria-label="Day" disabled></select>
+</fieldset>
 <label class="field">
 <span id="timeLabel">Local time</span>
 <input id="time" data-sky-time type="time" step="60">

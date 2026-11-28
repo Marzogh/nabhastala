@@ -5,7 +5,7 @@ from paa.cli import _write_csv, build_parser
 
 def test_help() -> None:
     parser = build_parser()
-    assert parser.prog == "astro-almanac"
+    assert parser.prog == "nabhastala"
 
 
 def test_build_has_database_url_arg() -> None:

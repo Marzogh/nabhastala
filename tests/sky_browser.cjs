@@ -38,6 +38,7 @@ async function screenshot(page, name) {
     const solarFeed =
       "https://sdo.gsfc.nasa.gov/assets/img/latest/latest_512_0304.jpg";
     let solarRequests = 0;
+    const unsupportedRequests = [];
     page.on("pageerror", (error) => errors.push(error.message));
     page.on("response", (response) => {
       if (
@@ -55,6 +56,9 @@ async function screenshot(page, name) {
       }
     });
     page.on("request", (request) => {
+      if (/\/2030\/|orientation-2030\.json/.test(request.url())) {
+        unsupportedRequests.push(request.url());
+      }
       if (request.url().split("?")[0] === solarFeed) {
         solarRequests++;
         return;
@@ -70,6 +74,12 @@ async function screenshot(page, name) {
     const text = (id, value) =>
       element(id).filter({ hasText: value }).waitFor();
     const time = () => element("time").inputValue();
+    const date = async () =>
+      (await Promise.all(["year", "month", "day"].map((unit) =>
+        element("date-" + unit).inputValue()
+      ))).join("-");
+    const availableYears = () => element("date-year").locator("option")
+      .evaluateAll((options) => options.map((option) => option.value));
     const ready = () => text("alt", /°/);
     const go = async (url) => {
       await page.goto(url.href);
@@ -79,6 +89,7 @@ async function screenshot(page, name) {
     console.log(
       "Checking live links, minute refresh and fixed-time navigation",
     );
+    await page.clock.install({ time: new Date("2026-11-15T11:59:50Z") });
     await page.goto(sky(paths[0]).href);
     await text("status", /Live/);
     const now = await page.evaluate(() =>
@@ -89,9 +100,8 @@ async function screenshot(page, name) {
         day: "2-digit",
       }).format(Date.now())
     );
-    assert.equal(await element("date").inputValue(), now);
+    assert.equal(await date(), now);
     await text("status", /Live/);
-    await page.clock.install({ time: new Date("2026-11-15T11:59:50Z") });
     for (const region of paths) {
       for (
         const origin of [
@@ -100,8 +110,8 @@ async function screenshot(page, name) {
         ]
       ) {
         await page.goto(new URL(origin, edition(region)).href);
-        const link = page.getByRole("link", { name: /View live sky chart/ });
-        assert.doesNotMatch(await link.getAttribute("href"), /\?/);
+        const link = page.getByRole("link", { name: /View sky chart/ });
+        assert.match(await link.getAttribute("href"), /\?now=1$/);
         await link.click();
         await text("status", /Live/);
         await ready();
@@ -110,8 +120,9 @@ async function screenshot(page, name) {
     await page.goto(new URL("months/11.html", edition(paths[0])).href);
     await page.getByRole("link", { name: /10 pm reference sky/ }).click();
     await ready();
-    assert.equal(await element("date").inputValue(), "2026-11-15");
+    assert.equal(await date(), "2026-11-15");
     assert.equal(await time(), "22:00");
+    await page.clock.setSystemTime(new Date("2026-11-15T12:59:50Z"));
     await go(sky(paths[0]));
     const before = await time();
     await page.clock.fastForward(20_000);
@@ -131,26 +142,70 @@ async function screenshot(page, name) {
     await element("offset").selectOption({ index: 1 });
     assert.match(page.url(), /offset=%2B10%3A00/);
     await element("site").selectOption("malabar_coast");
-    assert.equal(await element("date").inputValue(), "2026-04-04");
+    assert.equal(await date(), "2026-04-04");
     assert.equal(await time(), "22:00");
     await page.goBack();
     assert.equal(await element("site").inputValue(), "southern_tasmania");
     await page.goto(sky(paths[1], "2026-10-04", "02:30").href);
-    await text("toast", /Invalid/);
+    await text("toast", /unavailable/);
     await go(sky(paths[0], "2026-12-31", "23:55"));
     await element("next").click();
-    assert.equal(await element("date").inputValue(), "2027-01-01");
-    if (process.env.SKY_2027 === "1") await ready();
-    else await text("skyState", /unavailable/);
-    await page.goto(sky(paths[0], "2030-01-01", "13:00").href);
-    await text("skyState", /unavailable/);
-    assert.equal(await time(), "13:00");
+    const multiYear = process.env.SKY_2027 === "1";
+    assert.deepEqual(await availableYears(), multiYear ? ["2026", "2027"] : ["2026"]);
+    if (multiYear) {
+      assert.equal(await date(), "2027-01-01");
+      await ready();
+      assert.match(await element("backLink").getAttribute("href"), /\/2027\//);
+      await element("date-year").selectOption("2026");
+      assert.equal(await date(), "2026-01-01");
+      await element("date-month").selectOption("02");
+      assert.deepEqual(
+        await element("date-day").locator("option").evaluateAll((options) =>
+          options.map((option) => Number(option.value))
+        ),
+        Array.from({ length: 28 }, (_, i) => i + 1),
+      );
+    } else {
+      await text("toast", /End of available/);
+      assert.equal(await date(), "2026-12-31");
+    }
+    await go(sky(paths[0], "2030-01-01", "13:00"));
+    assert.equal(await date(), "2026-12-31");
+    assert.ok(!(await availableYears()).includes("2030"));
+    assert.deepEqual(unsupportedRequests, []);
 
-    if (process.env.SKY_2027 === "1") {
+    console.log("Checking a partial edition only offers sampled months and days");
+    await page.route("**/edition-catalog.json", async (route) => {
+      const response = await route.fetch();
+      const entries = await response.json();
+      const entry = entries.find((item) => item.site === "se_qld" && item.year === 2026);
+      entry.sky.start = "2026-02-25T14:00:00Z";
+      entry.sky.stop = "2026-03-03T14:00:00Z";
+      await route.fulfill({ response, json: entries });
+    });
+    await go(sky(paths[0], "2026-02-27", "22:00"));
+    const choices = (id) => element(id).locator("option").evaluateAll((options) =>
+      options.map((option) => option.value)
+    );
+    assert.deepEqual(await choices("date-month"), ["02", "03"]);
+    assert.deepEqual(await choices("date-day"), ["26", "27", "28"]);
+    await element("date-month").selectOption("03");
+    assert.equal(await date(), "2026-03-03");
+    assert.deepEqual(await choices("date-day"), ["01", "02", "03"]);
+    await page.unroute("**/edition-catalog.json");
+
+    if (multiYear) {
+      console.log("Checking edition and location changes preserve the monthly view");
+      await page.goto(new URL("months/11.html", edition(paths[0])).href);
+      const year = page.getByRole("combobox", { name: "Edition year" });
+      await year.selectOption("2027");
+      await page.waitForURL("**/2027/months/11.html");
+      await page.getByRole("combobox", { name: "Location" }).selectOption("southern_tasmania");
+      await page.waitForURL(new URL("months/11.html", edition(paths[1], 2027)).href);
       await page.clock.setSystemTime(new Date("2026-12-31T14:20:00Z"));
-      await go(sky(paths[0]));
+      await go(new URL("sky/index.html?now=1", edition(paths[0])));
       await text("status", /Live/);
-      assert.equal(await element("date").inputValue(), "2027-01-01");
+      assert.equal(await date(), "2027-01-01");
       assert.equal(await time(), "00:20");
       assert.match(await element("backLink").getAttribute("href"), /\/2027\//);
     }

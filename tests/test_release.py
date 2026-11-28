@@ -1,3 +1,4 @@
+import json
 import shutil
 from importlib import resources
 from pathlib import Path
@@ -107,3 +108,38 @@ def test_release_validator_reports_missing_internal_targets(tmp_path: Path) -> N
     errors = validate_release_tree(root)
 
     assert any("missing internal target" in error for error in errors)
+
+
+def test_rebuilding_one_edition_preserves_other_reviewed_years(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    output = _release_fixture(tmp_path)
+    monkeypatch.setattr(release_module, "validation_failures", lambda *_: [])
+    stage = tmp_path / "review"
+    orientation = Path("assets/sky/orientation-2026.json")
+    _write(output / orientation, "reviewed orientation")
+    assemble_release(years=(2026,), site_ids=("se_qld",), output_dir=output, destination=stage)
+    original = stage / "sites/se-qld/2026/index.html"
+    original_bytes = original.read_bytes()
+    _write(output / orientation, "unreviewed cached change")
+
+    shutil.copytree(output / "se_qld/2026", output / "se_qld/2027")
+    edition = output / "se_qld/2027/almanac.html"
+    edition.write_text(edition.read_text().replace("2026-", "2027-"))
+    _write(output / "pdf/nabhastala-2027-se-qld-field-edition.pdf", "%PDF")
+    assemble_release(
+        years=(2027,), site_ids=("se_qld",), output_dir=output, destination=stage, retain=stage,
+    )
+
+    assert validate_release_tree(stage) == []
+    assert original.read_bytes() == original_bytes
+    assert (stage / orientation).read_text() == "reviewed orientation"
+    catalog = json.loads((stage / "edition-catalog.json").read_text())
+    assert [entry["year"] for entry in catalog] == [2026, 2027]
+
+    edition.write_text('<a href="missing.html">Missing</a>')
+    with pytest.raises(ValueError, match="missing internal target"):
+        assemble_release(
+            years=(2027,), site_ids=("se_qld",), output_dir=output, destination=stage, retain=stage,
+        )
+    assert validate_release_tree(stage) == []

@@ -9,6 +9,7 @@ from collections.abc import Callable, Iterable
 from datetime import UTC, datetime, timedelta
 from itertools import pairwise
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from time import perf_counter
 from zoneinfo import ZoneInfo
 
@@ -32,9 +33,14 @@ CALCULATION_BASIS = "Skyfield DE440s; standard apparent astronomical horizon"
 ENGINE_VERSION = "2"
 MAX_EVENT_SEARCH_STEP_DAYS = 1 / 48
 SOURCE_URLS = {
-    "de440s.bsp": "https://ssd.jpl.nasa.gov/ftp/eph/planets/bsp/de440s.bsp",
-    "hip_main.dat": "https://cdsarc.cds.unistra.fr/ftp/cats/I/239/hip_main.dat",
+    "de440s.bsp": ("https://ssd.jpl.nasa.gov/ftp/eph/planets/bsp/de440s.bsp",),
+    "hip_main.dat": (
+        "https://cdsarc.cds.unistra.fr/ftp/cats/I/239/hip_main.dat",
+        "https://vizier.cfa.harvard.edu/ftp/cats/I/239/hip_main.dat",
+    ),
 }
+# CDS VizieR I/239, original uncompressed Hipparcos Main Catalogue.
+HIPPARCOS_SHA256 = "58ceabb104d647160d9437ce6e513a02a036bb4ad9f8879a5a22fd52943616e0"
 
 
 def _imports():
@@ -60,9 +66,34 @@ def require_sources(source_root: Path, ephemeris_name: str = "de440s.bsp") -> tu
         raise RuntimeError(
             "Missing cached ephemeris source(s): "
             + ", ".join(missing)
-            + ". Run the printed astro-almanac fetch command before the annual build."
+            + ". Run the printed nabhastala fetch command before the annual build."
         )
     return ephemeris, stars
+
+
+def _download_source(url: str, path: Path, progress: Callable[[str], None]) -> str:
+    digest = hashlib.sha256()
+    with requests.get(url, stream=True, timeout=(15, 120)) as response:
+        response.raise_for_status()
+        length = response.headers.get("content-length", "")
+        total = int(length) if length.isdecimal() else 0
+        interval = max(total // 20, 5 * 1024 * 1024)
+        written = 0
+        next_report = interval
+        with path.open("wb") as handle:
+            for chunk in response.iter_content(chunk_size=1024 * 1024):
+                if not chunk:
+                    continue
+                handle.write(chunk)
+                digest.update(chunk)
+                written += len(chunk)
+                if written >= next_report:
+                    size = f"{written / 1024 / 1024:.1f}"
+                    if total:
+                        size += f"/{total / 1024 / 1024:.1f}"
+                    progress(f"[fetch] {path.name}: {size} MiB")
+                    next_report = written + interval
+    return digest.hexdigest()
 
 
 def fetch_sources(
@@ -70,57 +101,53 @@ def fetch_sources(
     ephemeris_name: str = "de440s.bsp",
     progress: Callable[[str], None] = print,
 ) -> tuple[Path, Path]:
-    destination_dir = source_root / "occultations"
-    destination_dir.mkdir(parents=True, exist_ok=True)
-    requested = (
-        (destination_dir / ephemeris_name, SOURCE_URLS.get(ephemeris_name)),
-        (destination_dir / "hip_main.dat", SOURCE_URLS["hip_main.dat"]),
-    )
-    for destination, url in requested:
+    paths = source_paths(source_root, ephemeris_name)
+    paths[0].parent.mkdir(parents=True, exist_ok=True)
+    for destination, checksum in zip(paths, (None, HIPPARCOS_SHA256), strict=True):
         if destination.is_file():
-            progress(
-                f"[fetch] {destination.name}: cached; "
-                f"{destination.stat().st_size / 1024 / 1024:.1f} MiB"
-            )
-            continue
-        if not url:
+            if checksum:
+                with destination.open("rb") as cached:
+                    matches = hashlib.file_digest(cached, "sha256").hexdigest() == checksum
+            else:
+                matches = True
+            if matches:
+                progress(
+                    f"[fetch] {destination.name}: cached; "
+                    f"{destination.stat().st_size / 1024 / 1024:.1f} MiB"
+                )
+                continue
+            progress(f"[fetch] {destination.name}: cached SHA-256 mismatch; refreshing")
+        urls = SOURCE_URLS.get(destination.name)
+        if not urls:
             raise RuntimeError(
-                f"No download URL is configured for ephemeris file {ephemeris_name}"
+                f"No download URL is configured for ephemeris file {destination.name}"
             )
-        partial = destination.with_name(destination.name + ".part")
-        progress(f"[fetch] {destination.name}: downloading {url}")
-        response = requests.get(url, stream=True, timeout=120)
-        try:
-            response.raise_for_status()
-            total = int(response.headers.get("content-length", 0))
-            report_every = max(total // 20, 5 * 1024 * 1024)
-            written = 0
-            next_report = report_every
-            with partial.open("wb") as handle:
-                for chunk in response.iter_content(chunk_size=1024 * 1024):
-                    if not chunk:
-                        continue
-                    handle.write(chunk)
-                    written += len(chunk)
-                    if written >= next_report:
-                        if total:
-                            progress(
-                                f"[fetch] {destination.name}: "
-                                f"{written / 1024 / 1024:.1f}/{total / 1024 / 1024:.1f} MiB"
-                            )
-                        else:
-                            progress(
-                                f"[fetch] {destination.name}: "
-                                f"{written / 1024 / 1024:.1f} MiB"
-                            )
-                        next_report += report_every
-        finally:
-            response.close()
-        partial.replace(destination)
-        progress(
-            f"[fetch] {destination.name}: complete; "
-            f"{destination.stat().st_size / 1024 / 1024:.1f} MiB"
-        )
+        errors = []
+        with TemporaryDirectory(prefix=".fetch-", dir=destination.parent) as temporary:
+            partial = Path(temporary) / destination.name
+            for url in urls:
+                progress(f"[fetch] {destination.name}: downloading {url}")
+                try:
+                    actual = _download_source(url, partial, progress)
+                    if checksum and actual != checksum:
+                        raise ValueError(f"SHA-256 mismatch (got {actual}; expected {checksum})")
+                except (requests.RequestException, ValueError) as error:
+                    message = f"{url}: {error}"
+                    errors.append(message)
+                    progress(f"[fetch] {destination.name}: {message}")
+                    continue
+                partial.replace(destination)
+                verification = "checksum verified; " if checksum else ""
+                progress(
+                    f"[fetch] {destination.name}: complete; {verification}"
+                    f"{destination.stat().st_size / 1024 / 1024:.1f} MiB"
+                )
+                break
+            else:
+                raise RuntimeError(
+                    f"Could not fetch {destination.name} from any configured source: "
+                    + "; ".join(errors)
+                )
     return require_sources(source_root, ephemeris_name)
 
 

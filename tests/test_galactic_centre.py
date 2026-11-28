@@ -40,7 +40,7 @@ KERNEL = Path("output/_sources/occultations/de440s.bsp")
 
 def test_regression_published_10_july_2026_is_rejected_and_corrected():
     if not KERNEL.is_file():
-        pytest.skip("Use astro-almanac fetch to prepare the DE440s integration fixture")
+        pytest.skip("Use nabhastala fetch to prepare the DE440s integration fixture")
     site = get_site(SITES, "se_qld")
     zone = ZoneInfo(site.timezone)
     day = date(2026, 7, 10)

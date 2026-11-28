@@ -25,10 +25,11 @@ dependencies = [
   "psycopg[binary]>=3.2",
   "fastapi>=0.111",
   "uvicorn>=0.30",
+  "pyobjc-framework-WebKit>=11; sys_platform == 'darwin'",
 ]
 
 [project.scripts]
-astro-almanac = "paa.cli:main"
+nabhastala = "paa.cli:main"
 
 [project.optional-dependencies]
 dev = [
@@ -50,6 +51,9 @@ include-package-data = true
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.data-files]
+"share/nabhastala/config" = ["config/*.yaml"]
 
 [tool.setuptools.package-data]
 "paa.render" = ["templates/*.html", "static/*.css", "static/*.js", "static/fonts/*", "static/art/*", "static/art/heroes/*", "static/brand/*", "static/social/*", "static/sky/*", "static/sky/bodies/*"]

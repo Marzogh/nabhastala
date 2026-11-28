@@ -2,15 +2,18 @@
 
 ## Time and editions
 
-A Sky link with no date and time shows the current sky in the selected
-observing location and refreshes on each minute boundary. A date and time
-in the URL select a fixed observation. Shared links include the local UTC
-offset so a repeated clock time remains reproducible. The location selector
-keeps the instant and changes the displayed local time. The chart chooses
-the data for the selected location’s civil year, including at New Year.
-If that year is unavailable, it displays the requested time and reports
-the missing coverage. Monthly pages offer both the live chart and the
-fixed 10 pm reference on the fifteenth.
+The year, month and day selectors use the chart coverage for the selected
+location. Changing a month or year keeps the selected calendar day when
+possible and uses the nearest available day otherwise. The location selector
+keeps the same instant when that location has coverage. Playback stops when
+it reaches the end of available data.
+
+A date and time in the URL select a fixed observation. Shared links include
+the local UTC offset to distinguish repeated clock times. An unavailable
+date opens the nearest time in the linked edition. Use **Now** to follow
+the current sky when today's date is covered. The annual and monthly **View
+sky chart** links also start with the current sky when it is available.
+Monthly pages link to the 10 pm reference for the fifteenth.
 
 ## Calculations
 
@@ -62,10 +65,10 @@ event was unavailable.
   Selecting the Sun also requests the latest NASA SDO image. The
   bundled 31 August 2012 image covers interruptions to that feed.
 
-For a review build, generate the 2027 editions through the existing
-`annual-release` command. Render field PDFs per region and rebuild the
-2026 HTML to apply the new chart links, data and SVGs. Use the usual
-`release` and `release-check` commands with both years.
+The root `edition-catalog.json` lists the pages and chart coverage present in
+the staged release. Each chart's coverage is the intersection of its local
+edition year, body samples and Earth-orientation samples. Use the
+[annual workflow](ANNUAL_WORKFLOW.md) to build and review an edition.
 
 The Python suite checks the generated editions against Skyfield when their
 local files and cached sources are present. The Playwright suite at

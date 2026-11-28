@@ -1,24 +1,13 @@
 <header class="page-header editorial-hero">
   <div class="editorial-hero__copy">
-    <p class="eyebrow">{{ page_eyebrow }}</p>
     <h1>{{ page_title }}</h1>
-    <dl class="page-meta">
-      <div class="horizon-meta">
-        <dt>Observing horizon</dt>
-        <dd>
-          <details class="horizon-switcher">
-            <summary>{{ site_name }}</summary>
-            <ul>
-              {% for horizon in horizon_links %}
-                <li><a href="{{ horizon.href }}"{% if horizon.current %} aria-current="location"{% endif %}>{{ horizon.name }}</a></li>
-              {% endfor %}
-            </ul>
-          </details>
-        </dd>
-      </div>
-      <div><dt>Site ID</dt><dd>{{ site_id|upper }}</dd></div>
-      <div><dt>Year</dt><dd>{{ year }}</dd></div>
-    </dl>
+    <div class="edition-controls" data-edition-catalog="{{ identity_href|replace('index.html', 'edition-catalog.json') }}"
+         data-site="{{ site_id }}" data-year="{{ year }}" data-month="{{ '%02d'|format(active_month) if active_month|default else '' }}"
+         data-view="{{ edition_view|default('annual') }}">
+      <select aria-label="Edition year" data-edition-year disabled><option>{{ year }}</option></select>
+      <select aria-label="Location" data-edition-site disabled><option>{{ site_name }}</option></select>
+      <a class="edition-fallback" href="{{ identity_href }}">All editions</a>
+    </div>
   </div>
   <figure class="editorial-hero__art" aria-hidden="true">
     <img class="theme-art theme-art--light" src="{{ asset_prefix }}art/heroes/{{ hero_slug }}-light.webp" width="1440" height="480" alt="" fetchpriority="high">

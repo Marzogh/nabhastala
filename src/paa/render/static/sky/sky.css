@@ -983,3 +983,27 @@ a:focus-visible {
   /* The official 512 px image reserves the bottom rows for its caption. */
   clip-path: inset(0 0 4.5% 0);
 }
+
+.sky-edition-controls select {
+  max-width: 100%;
+}
+
+.chart-date {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.chart-date legend {
+  padding: 0 0 .25rem;
+  color: var(--ink-soft);
+  font: 11px var(--font-mono);
+}
+
+.chart-date select {
+  padding-inline: .35rem;
+}
