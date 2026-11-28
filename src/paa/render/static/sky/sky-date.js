@@ -20,7 +20,7 @@ export function createDatePicker(inputs, editions, sites) {
     if (!(start < stop)) continue;
     if (!bySite.has(site)) bySite.set(site, new Map());
     bySite.get(site).set(year, {
-      year, start, stop,
+      year, start, stop, paddingStop: Date.parse(sky.paddingStop),
       first: localTime(start, zone).date,
       last: localTime(stop - 1, zone).date,
     });
@@ -31,10 +31,10 @@ export function createDatePicker(inputs, editions, sites) {
   const range = (site, year) => bySite.get(site)?.get(year);
   const value = () => [inputs.year.value, inputs.month.value, inputs.day.value].join("-");
 
-  function show(site, date) {
+  function show(site, date, boundary = false) {
     currentSite = site;
     const [year, month, dateDay] = date.split("-").map(Number);
-    const bounds = range(site, year);
+    const bounds = range(site, year) ?? (boundary ? { first: date, last: date } : null);
     if (!bounds) return;
     const [, firstMonth, firstDay] = bounds.first.split("-").map(Number);
     const [, lastMonth, lastDay] = bounds.last.split("-").map(Number);
@@ -43,7 +43,7 @@ export function createDatePicker(inputs, editions, sites) {
     const last = selectedMonth === lastMonth
       ? lastDay : new Date(Date.UTC(year, selectedMonth, 0)).getUTCDate();
     day = clamp(dateDay, first, last);
-    const years = [...bySite.get(site).keys()].sort((a, b) => a - b);
+    const years = [...new Set([...bySite.get(site).keys(), year])].sort((a, b) => a - b);
     setOptions(inputs.year, years.map((year) => [year, year]), year);
     setOptions(inputs.month, sequence(firstMonth, lastMonth).map((month) =>
       [pad(month), monthNames[month - 1]]), pad(selectedMonth));

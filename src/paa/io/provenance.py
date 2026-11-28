@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from paa.paths import site_year_dir
@@ -24,10 +24,11 @@ def write_run_manifest(year: int, site_id: str, config_dir: Path, output_dir: Pa
         config_dir / 'sites.yaml',
         config_dir / 'almanac.yaml',
         config_dir / 'horizons_objects.yaml',
+        config_dir / 'jupiter_grs.yaml',
         config_dir / 'meteor_showers.yaml',
     ]
     manifest = {
-        'generated_at_utc': datetime.now(timezone.utc).isoformat(),
+        'generated_at_utc': datetime.now(UTC).isoformat(),
         'year': year,
         'site_id': site_id,
         'run_id': run_id,

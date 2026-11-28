@@ -68,6 +68,7 @@ let active,
   frame = 0,
   printing = false,
   hits = [];
+let boundaryYear;
 let playback, noticeTimer, recording = false, fixedEvents, searchIndex = -1;
 
 function format(time, short = false) {
@@ -157,7 +158,7 @@ function updateClock(syncInputs = true) {
     timeZoneName: "short",
   }).formatToParts(instant).find((part) => part.type === "timeZoneName").value;
   if (syncInputs) {
-    datePicker.show(site, local.date);
+    datePicker.show(site, local.date, isBoundaryInstant(instant));
     $("time").value = local.time;
     $("time").setCustomValidity("");
     showOffset(localInstants(local.date, local.time, zone));
@@ -217,6 +218,7 @@ function stateParams(fixed = !live) {
     const seconds = new Date(instant).toISOString().slice(17, 23);
     query.set("time", instant % minute ? `${time}:${seconds}` : time);
     query.set("offset", offset);
+    if (isBoundaryInstant(instant)) query.set("edition", String(boundaryYear));
   }
   if (selected !== "Neptune") query.set("object", selected);
   for (const id of ["mag", "dsoMag", "step"]) {
@@ -250,8 +252,17 @@ function showUnavailable() {
   hits = [];
 }
 
+function isBoundaryInstant(time) {
+  if (live || !boundaryYear || !Number.isFinite(time)) return false;
+  const { date, time: wallTime } = localTime(time, sites.get(site).zone);
+  const previous = datePicker.range(site, boundaryYear);
+  return Boolean(previous && date === `${boundaryYear + 1}-01-01` &&
+    wallTime < "12:00" && time >= previous.stop && time < previous.paddingStop);
+}
+
 async function setTime(time, historyMethod) {
-  if (!datePicker.supports(site, time)) {
+  const boundary = isBoundaryInstant(time);
+  if (!boundary && !datePicker.supports(site, time)) {
     live = false;
     stopPlayback();
     updateClock();
@@ -259,8 +270,9 @@ async function setTime(time, historyMethod) {
     return;
   }
   instant = time;
-  const year = Number(updateClock().date.slice(0, 4));
-  const key = `${site}/${year}`;
+  const date = updateClock().date;
+  const year = Number(date.slice(0, 4));
+  const key = `${site}/${year}/${boundary}`;
   writeURL(historyMethod);
   if (targetEdition === key) {
     if (active) {
@@ -279,10 +291,10 @@ async function setTime(time, historyMethod) {
   $("sky").getContext("2d").clearRect(0, 0, $("sky").width, $("sky").height);
   $("skyState").textContent = "Loading sky data…";
   try {
-    const edition = await getEdition(site, year);
+    const edition = await getEdition(site, boundary ? boundaryYear : year);
     if (version !== loadVersion) return;
     active = edition;
-    updateLinks(year);
+    updateLinks(edition.year);
     loadEvents(edition);
     schedule();
   } catch {
@@ -429,6 +441,12 @@ function renderReadout(sun) {
 function draw() {
   if (!active || !catalogue) return;
   const { hits: markers, sun } = drawChart({
+    canvas: $("sky"),
+    options: {
+      ...Object.fromEntries(toggles.map((id) => [id, $(id).checked])),
+      magnitude: Number($("mag").value),
+      deepMagnitude: Number($("dsoMag").value),
+    },
     skyModel: active.model,
     site,
     time: instant,
@@ -531,6 +549,7 @@ function step(direction, method) {
 function resumeLive() {
   stopPlayback();
   live = true;
+  boundaryYear = undefined;
   setTime(Date.now(), "pushState");
 }
 
@@ -586,11 +605,14 @@ function loadURL() {
     ? choices[0]
     : choices.find((choice) => localTime(choice, zone).offset === offset);
   const now = Date.now();
-  const available = datePicker.supports(site, requested);
   const explicit = query.has("date") || query.has("time") || query.has("offset");
   live = !explicit && (query.has("now") ||
     Number(localTime(now, zone).date.slice(0, 4)) === homeYear) &&
     datePicker.supports(site, now);
+  boundaryYear = explicit && /^\d{4}$/.test(query.get("edition") || "")
+    ? Number(query.get("edition"))
+    : undefined;
+  const available = datePicker.supports(site, requested) || isBoundaryInstant(requested);
   if (explicit && !available) {
     toast("That date or time is unavailable. Showing the nearest time in this edition.");
   }

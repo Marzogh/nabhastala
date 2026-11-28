@@ -28,6 +28,7 @@ from paa.compute.ephemeris import (
     write_deterministic_gzip,
 )
 from paa.compute.galactic_centre import Circumstances, SampleGrid, coverage, generate, read_events
+from paa.compute.jupiter_grs import generate as generate_grs
 from paa.compute.meteors import compute_meteor_showers
 from paa.compute.milky_way import (
     SUMMARY_FIELDS,
@@ -39,7 +40,9 @@ from paa.compute.minor_planets import compute_minor_planets_and_comets
 from paa.compute.moons import compute_moon_offsets
 from paa.compute.occultations import compute_lunar_occultations
 from paa.compute.phenomena import compute_astronomical_phenomena
+from paa.compute.planetary_nights import generate as generate_planetary_nights
 from paa.compute.planets import compute_planet_visibility
+from paa.compute.satellite_systems import generate as generate_systems
 from paa.compute.sun_moon import (
     DARK_FIELDS,
     MOON_DARK_FIELDS,
@@ -321,6 +324,13 @@ def _build_edition(args: argparse.Namespace) -> int:
                 planet_daily,
                 planet_monthly,
             )
+        elif section == "planetary_nights":
+            criteria = almanac.get("planets", {})
+            generate_planetary_nights(
+                args.year, site, state.kernel_path, out,
+                minimum=float(criteria.get("min_altitude_deg", 25)),
+                excellent=float(criteria.get("excellent_altitude_deg", 45)),
+            )
         elif section == "moons":
             print("[build] moon offsets...", flush=True)
             jupiter_moons, saturn_moons = compute_moon_offsets(
@@ -336,6 +346,13 @@ def _build_edition(args: argparse.Namespace) -> int:
             _write_csv(out / "jupiter_moons.csv", jupiter_moons)
             _write_csv(out / "saturn_moons.csv", saturn_moons)
             ctx["jupiter_moons"], ctx["saturn_moons"] = jupiter_moons, saturn_moons
+        elif section == "satellite_systems":
+            generate_systems(
+                args.year, site, state.kernel_path, config_dir,
+                Path("output/_sources/horizons/apparent"), out,
+            )
+        elif section == "jupiter_grs":
+            generate_grs(args.year, site, state.kernel_path, config_dir, out)
         elif section in {"minor_planets", "comets"}:
             print(f"[build] {section.replace('_', ' ')}...", flush=True)
             minor_rows = ctx.get("minor_planets")
@@ -496,7 +513,8 @@ def cmd_import_occult(args: argparse.Namespace) -> int:
 def cmd_render(args: argparse.Namespace) -> int:
     config_dir = Path(args.config_dir)
     if args.format == "html":
-        html_path = render_annual_html(args.year, args.site, Path("output"))
+        options = {"reuse_sky": True} if getattr(args, "reuse_sky", False) else {}
+        html_path = render_annual_html(args.year, args.site, Path("output"), **options)
         record_render(args.year, args.site, Path("output"), config_dir, "html")
         print(f"Rendered HTML: {html_path}")
         return 0
@@ -693,7 +711,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument(
         "--sections",
         default="all",
-        help="Comma list: ephemeris,sun_moon,milky_way,planets,moons,minor_planets,comets,occultations,phenomena,meteors,conjunctions,ui_notes_context,ui_notes_tonight,ui_notes_milky_way,ui_notes_events,ui_notes_validation,ui_notes_recommendations,ui_notes_bundle,ui_notes_all or 'all'",
+        help=f"Comma-separated sections: {', '.join(SECTION_ORDER)}, ui_notes_all, or 'all'",
     )
     p.add_argument(
         "--force",
@@ -712,6 +730,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--year", type=int, required=True)
     p.add_argument("--site", required=True)
     p.add_argument("--format", default="html")
+    p.add_argument("--reuse-sky", action="store_true",
+                   help="Reuse existing sky data when refreshing HTML for a reviewed edition.")
     p.add_argument("--config-dir", default="config")
     p.set_defaults(func=cmd_render)
 

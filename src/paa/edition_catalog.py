@@ -26,13 +26,16 @@ def _sky_coverage(directory: Path, shared_sky: Path, year: int) -> dict | None:
         start = datetime.fromisoformat(ephemeris["start"])
         rotation_start = datetime.fromisoformat(orientation["start"])
         first = max(start, rotation_start, datetime.fromisoformat(ephemeris["localStart"]))
-        stop = min(
-            datetime.fromisoformat(ephemeris["localStop"]),
+        sample_stop = min(
             _sample_end(rotation_start, orientation),
             *(_sample_end(start, body) for body in ephemeris["bodies"].values()),
         )
+        stop = min(datetime.fromisoformat(ephemeris["localStop"]), sample_stop)
         if first < stop:
-            return {"start": first.isoformat(), "stop": stop.isoformat()}
+            coverage = {"start": first.isoformat(), "stop": stop.isoformat()}
+            if sample_stop > stop:
+                coverage["paddingStop"] = sample_stop.isoformat()
+            return coverage
     except (OSError, ValueError, TypeError, AttributeError, KeyError):
         return None
     return None

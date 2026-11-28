@@ -16,6 +16,7 @@ from paa.paths import public_site_slug, site_year_dir
 
 PUBLIC_BASE_URL = "https://chipsncode.com/nabhastala"
 PUBLISH_DIRECTORIES = ("assets", "charts", "data", "months", "sky")
+OPTIONAL_DIRECTORIES = ("galactic-centre",)
 LINK_ATTRIBUTE = re.compile(
     r'(?P<prefix>\b(?:href|src|data-source|data-moon-src|data-edition-catalog)=["\'])'
     r'(?P<url>[^"\']+)(?P<quote>["\'])'
@@ -321,6 +322,18 @@ def assemble_release(
             edition = site_year_dir(output_dir, site_id, year)
             if not (edition / "almanac.html").is_file():
                 raise ValueError(f"Rendered HTML is missing for {site_id} {year}")
+            planner = edition / "galactic-centre"
+            if (edition / "data/galactic_centre_samples.csv.gz").is_file():
+                planner_files = [
+                    "index.html", "annual.json.gz",
+                    *(f"nights-{year}-{month:02d}.json.gz" for month in range(1, 13)),
+                ]
+                missing = [name for name in planner_files if not (planner / name).is_file()]
+                if missing:
+                    raise ValueError(
+                        f"Galactic Centre planner missing for {site_id} {year}: "
+                        + ", ".join(missing)
+                    )
             missing_directories = [
                 name for name in PUBLISH_DIRECTORIES if not (edition / name).is_dir()
             ]
@@ -372,7 +385,9 @@ def assemble_release(
             target_root = staging / Path(public_root.as_posix())
             if target_root.exists():
                 shutil.rmtree(target_root)
-            for directory in PUBLISH_DIRECTORIES:
+            for directory in (*PUBLISH_DIRECTORIES, *OPTIONAL_DIRECTORIES):
+                if directory in OPTIONAL_DIRECTORIES and not (source_root / directory).is_dir():
+                    continue
                 _copy_directory(
                     source_root / directory,
                     target_root / directory,

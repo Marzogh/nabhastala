@@ -7,7 +7,7 @@
       {% if site_name %}<span{% if sky_sources|default(false) %} id="footerSite"{% endif %}>{{ site_name }}</span>{% endif %}
       {% if year %}<span{% if sky_sources|default(false) %} id="footerYear"{% endif %}>{{ year }}</span>{% endif %}
       <a href="https://chipsncode.com/">A Chips’nCode project</a>
-      {% if sky_sources|default(false) %}<a href="#sources-disclaimers" id="sourcesLink">Sources &amp; Disclaimers</a>{% endif %}
+      {% if sky_sources|default(false) or planner_sources|default(false) %}<a href="#sources-disclaimers" id="sourcesLink">Sources &amp; Disclaimers</a>{% endif %}
     </div>
     <div class="site-footer__notes" aria-label="Identity translations">
       <p id="identity-title-note"><span aria-hidden="true">*</span> Nabhastala means “a place in the sky.”</p>
