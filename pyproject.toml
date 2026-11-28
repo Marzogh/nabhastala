@@ -56,4 +56,4 @@ where = ["src"]
 "share/nabhastala/config" = ["config/*.yaml"]
 
 [tool.setuptools.package-data]
-"paa.render" = ["templates/*.html", "static/*.css", "static/*.js", "static/fonts/*", "static/art/*", "static/art/heroes/*", "static/brand/*", "static/social/*", "static/sky/*", "static/sky/bodies/*"]
+"paa.render" = ["templates/*.html", "static/*.css", "static/*.js", "static/fonts/*", "static/art/*", "static/art/heroes/*", "static/brand/*", "static/social/*", "static/sky/*", "static/sky/bodies/*", "static/planetary/*", "static/planetary/moons/*"]

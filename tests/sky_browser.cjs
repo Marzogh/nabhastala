@@ -26,7 +26,8 @@ async function screenshot(page, name) {
 }
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(process.env.CHROMIUM
+    ? { executablePath: process.env.CHROMIUM } : {});
   try {
     const context = await browser.newContext({
       viewport: { width: 1420, height: 1050 },
@@ -155,7 +156,7 @@ async function screenshot(page, name) {
     if (multiYear) {
       assert.equal(await date(), "2027-01-01");
       await ready();
-      assert.match(await element("backLink").getAttribute("href"), /\/2027\//);
+      await page.locator('#backLink[href*="/2027/"]').waitFor({ state: "attached" });
       await element("date-year").selectOption("2026");
       assert.equal(await date(), "2026-01-01");
       await element("date-month").selectOption("02");
@@ -207,7 +208,7 @@ async function screenshot(page, name) {
       await text("status", /Live/);
       assert.equal(await date(), "2027-01-01");
       assert.equal(await time(), "00:20");
-      assert.match(await element("backLink").getAttribute("href"), /\/2027\//);
+      await page.locator('#backLink[href*="/2027/"]').waitFor({ state: "attached" });
     }
     console.log(
       "Checking desktop controls, theme-invariant sky, objects, sharing and print",
@@ -283,6 +284,9 @@ async function screenshot(page, name) {
       await element(id).press("End");
       assert.equal(await element(id + "Value").innerText(), max);
     }
+    const editions = await (await page.request.get(new URL("edition-catalog.json", root).href)).json();
+    const hasPortraits = editions.some(entry => entry.year === 2026 &&
+      entry.site === "se_qld" && entry.planetary);
     for (
       const [query, expected, photo] of [
         ["Saturn", "Saturn", true],
@@ -294,15 +298,17 @@ async function screenshot(page, name) {
       await element("search").press("ArrowDown");
       await element("search").press("Enter");
       await text("objName", expected);
-      assert.equal(await element("mediaImage").isVisible(), photo);
+      const image = element(expected === "Saturn" && hasPortraits ? "planetPortrait" : "mediaImage");
       if (photo) {
+        await image.waitFor();
         assert.equal(
-          await element("mediaImage").evaluate((image) =>
+          await image.evaluate((image) =>
             image.decode().then(() => image.naturalWidth > 0)
           ),
           true,
         );
       } else {
+        assert.equal(await image.isVisible(), false);
         await page.locator("#mediaFallback > defs").waitFor({
           state: "attached",
         });
@@ -326,9 +332,18 @@ async function screenshot(page, name) {
     await element("play").click();
     assert.notEqual(await time(), beforePlayback);
     await element("full").click();
-    await page.waitForFunction(() => document.fullscreenElement !== null);
-    await element("full").click();
-    await page.waitForFunction(() => document.fullscreenElement === null);
+    const exitFull = page.getByRole("button", { name: "Exit fullscreen" });
+    const unavailableFull = element("toast").filter({ hasText: "Fullscreen is unavailable" });
+    await exitFull.or(unavailableFull).waitFor();
+    if (await exitFull.isVisible()) {
+      assert.equal(await page.evaluate(() => document.fullscreenElement?.id), "instrument");
+      await exitFull.click();
+      await element("full").filter({ hasText: "⛶ Fullscreen" }).waitFor();
+      assert.equal(await page.evaluate(() => document.fullscreenElement), null);
+    } else {
+      assert.equal(await page.evaluate(() => document.fullscreenElement), null);
+      console.log("Chrome declined native fullscreen; verified the existing unavailable state");
+    }
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await element("share").click();
     await text("toast", /copied/);
@@ -373,9 +388,7 @@ async function screenshot(page, name) {
     }
     console.log("Checking opt-in solar feed and archived fallback");
     assert.equal(solarRequests, 0);
-    let solarOnline = true;
     await page.route((url) => url.href.split("?")[0] === solarFeed, (route) => {
-      if (!solarOnline) return route.abort();
       return route.fulfill({
         path: require("node:path").resolve(
           __dirname,
@@ -406,17 +419,26 @@ async function screenshot(page, name) {
     assert.equal(await element("solarImageLabel").isVisible(), false);
     await page.clock.fastForward(5 * 60 * 1000);
     assert.equal(solarRequests, 2);
-    solarOnline = false;
-    await element("search").fill("Sun");
-    await element("find").click();
-    await text("solarImageLabel", "NASA SDO archive · 31 August 2012");
-    await element("mediaImage").evaluate((image) => image.decode());
-    assert.equal(await element("solarLive").isVisible(), false);
-    assert.match(
-      await element("mediaImage").getAttribute("src"),
-      /sun-2012-08-31\.webp$/,
-    );
-    assert.equal(solarRequests, 3);
+    const offline = await browser.newContext();
+    await offline.route((url) => url.href.split("?")[0] === solarFeed, (route) => route.abort());
+    const offlinePage = await offline.newPage();
+    offlinePage.on("pageerror", (error) => errors.push(error.message));
+    const failedFeed = offlinePage.waitForEvent("requestfailed", {
+      predicate: (request) => request.url() === solarFeed,
+    });
+    await offlinePage.goto(new URL(
+      "sky/index.html?date=2026-11-15&time=12:00&object=Sun",
+      edition(paths[0]),
+    ).href);
+    await failedFeed;
+    await offlinePage.locator("#solarImageLabel").filter({
+      hasText: "NASA SDO archive · 31 August 2012",
+    }).waitFor();
+    const archive = offlinePage.locator("#mediaImage");
+    await archive.evaluate((image) => image.decode());
+    assert.equal(await offlinePage.locator("#solarLive").isVisible(), false);
+    assert.match(await archive.getAttribute("src"), /sun-2012-08-31\.webp$/);
+    await offline.close();
     assert.deepEqual(errors, []);
     console.log("Browser checks passed.");
   } finally {

@@ -1,20 +1,41 @@
 # Planetary observing planner data
 
-The 2027 data covers South East Queensland (`Australia/Brisbane`), Southern
+The published 2026 and 2027 editions cover South East Queensland (`Australia/Brisbane`), Southern
 Tasmania (`Australia/Hobart`), and the Malabar Coast (`Asia/Kolkata`).
 The generator can build other years when the source ephemerides cover them.
 The planetary curves, satellite tracks and GRS forecasts are static files.
 The existing CSVs, legacy calendar-day meanings, database schema, DE440s
 kernel and Galactic Centre generator remain intact.
 
+## Planner and sky chart
+
+Open **Planets** in any edition with the complete planetary and satellite
+datasets. Both the planner and the sky chart read the edition’s local
+data files. Choose Jupiter or Saturn in the sky chart to see its calculated
+appearance at the selected time. The images use historical spacecraft
+textures with the published apparent diameters, pole angle and latitudes.
+When the geometry is unavailable, the sky chart displays its archival image.
+A missing Great Red Spot forecast leaves Jupiter’s banded globe available.
+
+The eyepiece scales objects from the optical field diameter. The larger
+portrait shows the same render at a readable size. The Great Red Spot uses
+the published projected east and north offsets, and Saturn’s ring opening
+uses the signed sub-observer latitude. See Sources & Disclaimers for credits
+and limitations.
+
+To refresh the HTML using cached scientific outputs and sky data, run
+`nabhastala render --year 2027 --site se_qld --format html --reuse-sky`.
+Use the normal [annual release workflow](ANNUAL_WORKFLOW.md) to verify and
+stage the intended editions.
+
 ## Build and scientific conventions
 
 Build from a checkout with the normal populated DE440s source cache.
 
 ```sh
-astro-almanac build --year 2027 --site se_qld --sections planetary_nights --skip-db
-astro-almanac build --year 2027 --site se_qld --sections jupiter_grs --skip-db
-astro-almanac validate --year 2027 --site se_qld
+nabhastala build --year 2027 --site se_qld --sections planetary_nights --skip-db
+nabhastala build --year 2027 --site se_qld --sections jupiter_grs --skip-db
+nabhastala validate --year 2027 --site se_qld
 python scripts/audit_planetary_planner.py --year 2027
 ```
 

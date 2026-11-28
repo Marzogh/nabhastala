@@ -64,6 +64,9 @@ def write_catalog(root: Path, sites: tuple[dict, ...], *, public: bool = False) 
             data = directory / "data/index.html"
             if data.is_file():
                 edition["data"] = data.relative_to(root).as_posix()
+            planetary = directory / "planetary-observing/index.html"
+            if planetary.is_file():
+                edition["planetary"] = planetary.relative_to(root).as_posix()
             sky = directory / "sky/index.html"
             if sky.is_file() and (coverage := _sky_coverage(directory, root / "assets/sky", year)):
                 edition["sky"] = {"url": sky.relative_to(root).as_posix(), **coverage}

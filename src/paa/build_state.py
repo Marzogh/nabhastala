@@ -332,6 +332,7 @@ class BuildState:
                 *self.edition.glob("months/*.html"),
                 *self.edition.glob("sky/*.html"),
                 *self.edition.glob("galactic-centre/*"),
+                *self.edition.glob("planetary-observing/*.html"),
                 *self.edition.glob("charts/**/*"),
                 *self.edition.glob("assets/**/*"),
             ]

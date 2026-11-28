@@ -277,11 +277,13 @@ def _copy_static_assets(year_dir: Path, *, shared_sky_root: Path | None = None) 
         shutil.copytree(
             static_path, year_dir / "assets", dirs_exist_ok=True,
             ignore=shutil.ignore_patterns(
-                "sky", "sky.js", *(("gc-*.js", "gc-planner.css") if shared_sky_root else ()),
+                "sky", "sky.js", *(("planetary",) if shared_sky_root else ()), *(("gc-*.js", "gc-planner.css") if shared_sky_root else ()),
             ),
         )
         if shared_sky_root is not None:
             shutil.copytree(static_path / "sky", shared_sky_root, dirs_exist_ok=True)
+            shutil.copytree(static_path / "planetary", shared_sky_root.parent / "planetary",
+                            dirs_exist_ok=True)
             (year_dir / "assets" / "sky.js").unlink(missing_ok=True)
 
 
@@ -289,8 +291,9 @@ def _copy_data_files(source_data_dir: Path, target_data_dir: Path) -> None:
     target_data_dir.mkdir(parents=True, exist_ok=True)
     if source_data_dir == target_data_dir:
         return
-    for source in (*source_data_dir.glob("*.csv"), *source_data_dir.glob("*.csv.gz")):
-        shutil.copy2(source, target_data_dir / source.name)
+    for pattern in ("*.csv", "*.csv.gz", "*.json", "*.json.gz"):
+        for source in source_data_dir.glob(pattern):
+            shutil.copy2(source, target_data_dir / source.name)
 
 
 def _identity_context() -> dict[str, str]:
@@ -491,6 +494,7 @@ def _render_data_library(
                 {"href": "index.html", "label": "Data", "current": True},
                 *(({"href": "../galactic-centre/index.html", "label": "Galactic Centre", "current": False},)
                   if (year_dir / "galactic-centre/index.html").is_file() else ()),
+                *_planetary_nav(year_dir, "../"),
                 {"href": "https://chipsncode.com/", "label": "Chips’nCode", "current": False},
             ),
         )
@@ -539,6 +543,7 @@ def _render_sky_tool(
                 {"href": "../data/index.html", "label": "Data", "current": False},
                 *(({"href": "../galactic-centre/index.html", "label": "Galactic Centre", "current": False},)
                   if (year_dir / "galactic-centre/index.html").is_file() else ()),
+                *_planetary_nav(year_dir, "../"),
                 {
                     "href": "https://chipsncode.com/",
                     "label": "Chips’nCode",
@@ -552,8 +557,71 @@ def _render_sky_tool(
     return output
 
 
+def planetary_available(data: Path, site: str, year: int, zone: str) -> bool:
+    """Only offer the planner for editions with the complete published data set."""
+    try:
+        with gzip.open(data / "planetary-nights-index.json.gz", "rt", encoding="utf-8") as stream:
+            index = json.load(stream)
+        satellites = json.loads((data / "satellite-systems.json").read_text(encoding="utf-8"))
+        for metadata in (index, satellites):
+            if (metadata["schema"], metadata["site"], metadata["year"], metadata["timezone"]) != (
+                1, site, year, zone
+            ):
+                return False
+        required = {"jupiter-grs.json.gz", "satellite-events.json.gz"}
+        for prefix, months in (
+            ("planetary-nights", index["months"]),
+            ("satellite-jupiter", satellites["systems"]["jupiter"]["months"]),
+            ("satellite-saturn", satellites["systems"]["saturn"]["months"]),
+        ):
+            filenames = {f"{prefix}-{month:02d}.json.gz" for month in range(1, 13)}
+            if set(months) != filenames:
+                return False
+            required.update(filenames)
+        return all((data / name).is_file() for name in required)
+    except (OSError, ValueError, KeyError, TypeError, EOFError):
+        return False
+
+
+def _planetary_nav(year_dir: Path, prefix: str) -> tuple[dict[str, object], ...]:
+    if not (year_dir / "planetary-observing/index.html").is_file():
+        return ()
+    return ({"href": prefix + "planetary-observing/index.html", "label": "Planets",
+             "current": False, "view": "planetary"},)
+
+
+def _render_planetary(year_dir: Path, site: dict[str, object], year: int) -> None:
+    directory = year_dir / "planetary-observing"
+    directory.mkdir(parents=True, exist_ok=True)
+    print(f"[render] {site['id']} {year}: planetary observing planner", flush=True)
+    page = _environment().get_template("planetary_observing.html").render(
+        **_identity_context(),
+        document_title=f"Planetary observing: {site['name']}, {year}",
+        page_description=f"Planetary observing planner for {site['name']}, {year}.",
+        site_id=site["id"],
+        site_name=site["name"],
+        site_timezone=site["timezone"],
+        year=year,
+        final_day=365 if calendar.isleap(year) else 364,
+        planner_sources=True,
+        asset_prefix="../../../assets/",
+        identity_href="../../../index.html",
+        nav_items=(
+            {"href": "../almanac.html", "label": "Annual", "current": False},
+            {"href": "../months/01.html", "label": "Months", "current": False},
+            {"href": "../sky/index.html", "label": "Sky", "current": False},
+            {"href": "../data/index.html", "label": "Data", "current": False},
+            *(({"href": "../galactic-centre/index.html", "label": "Galactic Centre", "current": False},)
+              if (year_dir / "galactic-centre/index.html").is_file() else ()),
+            {"href": "index.html", "label": "Planets", "current": True},
+            {"href": "https://chipsncode.com/", "label": "Chips’nCode", "current": False},
+        ),
+    )
+    (directory / "index.html").write_text(page, encoding="utf-8")
+
+
 def _render_galactic_centre(
-    year_dir: Path, site_record: dict[str, object], year: int
+    year_dir: Path, site_record: dict[str, object], year: int, *, has_planets: bool = False
 ) -> None:
     destination = year_dir / "galactic-centre"
     print(f"[render] {site_record['id']} {year}: Galactic Centre planner", flush=True)
@@ -574,6 +642,8 @@ def _render_galactic_centre(
             {"href": "../sky/index.html", "label": "Sky", "current": False},
             {"href": "../data/index.html", "label": "Data", "current": False},
             {"href": "index.html", "label": "Galactic Centre", "current": True},
+            *(({"href": "../planetary-observing/index.html", "label": "Planets",
+                "current": False},) if has_planets else ()),
             {"href": "https://chipsncode.com/", "label": "Chips’nCode", "current": False},
         ),
     )
@@ -706,10 +776,16 @@ def render_annual_html(
         **_identity_context(),
     }
     environment = _environment()
+    has_planets = planetary_available(year_dir / "data", site_id, year, str(site_record["timezone"]))
     if common["has_planner"]:
-        _render_galactic_centre(year_dir, site_record, year)
+        _render_galactic_centre(year_dir, site_record, year, has_planets=has_planets)
     elif (year_dir / "galactic-centre").exists():
         shutil.rmtree(year_dir / "galactic-centre")
+
+    if has_planets:
+        _render_planetary(year_dir, site_record, year)
+    elif (year_dir / "planetary-observing").exists():
+        shutil.rmtree(year_dir / "planetary-observing")
 
     for month in range(1, 13):
         if month in {1, 4, 7, 10}:
@@ -736,6 +812,7 @@ def render_annual_html(
                 {"href": "../data/index.html", "label": "Data", "current": False},
                 *(({"href": "../galactic-centre/index.html", "label": "Galactic Centre", "current": False},)
                   if common["has_planner"] else ()),
+                *_planetary_nav(year_dir, "../"),
                 {
                     "href": "https://chipsncode.com/",
                     "label": "Chips’nCode",
@@ -794,6 +871,7 @@ def render_annual_html(
             {"href": "data/index.html", "label": "Data", "current": False},
             *(({"href": "galactic-centre/index.html", "label": "Galactic Centre", "current": False},)
               if common["has_planner"] else ()),
+            *_planetary_nav(year_dir, ""),
             {"href": "https://chipsncode.com/", "label": "Chips’nCode", "current": False},
         ),
     )

@@ -1,0 +1,405 @@
+{
+  "sourceNote": "Selected rounded facts from the linked English Wikipedia articles, accessed 28 November 2026. Descriptions independently paraphrased. Images from existing NASA/JPL asset set. Reference facts are not observing ephemerides.",
+  "objects": {
+    "Io": {
+      "kind": "Innermost Galilean moon",
+      "parent": "Jupiter",
+      "description": "An intensely volcanic world. Tidal heating drives eruptions and deposits sulfur compounds across its surface.",
+      "facts": [
+        [
+          "Mean diameter",
+          "3,648 km"
+        ],
+        [
+          "Orbital period",
+          "1.769 days"
+        ],
+        [
+          "Orbital radius / semi-major axis",
+          "421,800 km"
+        ],
+        [
+          "Discovery",
+          "Galileo Galilei, 1610"
+        ]
+      ],
+      "source": "https://en.wikipedia.org/wiki/Io_(moon)",
+      "imageSource": "https://photojournal.jpl.nasa.gov/catalog/PIA02308",
+      "imageCredit": "NASA/JPL Photojournal, PIA02308"
+    },
+    "Europa": {
+      "kind": "Icy Galilean moon",
+      "parent": "Jupiter",
+      "description": "Its fractured ice crust covers a likely global ocean, making Europa an important target in the search for habitable environments.",
+      "facts": [
+        [
+          "Mean diameter",
+          "3,122 km"
+        ],
+        [
+          "Orbital period",
+          "3.551 days"
+        ],
+        [
+          "Orbital radius / semi-major axis",
+          "670,900 km"
+        ],
+        [
+          "Discovery",
+          "Galileo Galilei and Simon Marius, 1610"
+        ]
+      ],
+      "source": "https://en.wikipedia.org/wiki/Europa_(moon)",
+      "imageSource": "https://photojournal.jpl.nasa.gov/catalog/PIA00502",
+      "imageCredit": "NASA/JPL Photojournal, PIA00502"
+    },
+    "Ganymede": {
+      "kind": "Largest Galilean moon",
+      "parent": "Jupiter",
+      "description": "Larger than Mercury in diameter, Ganymede is the only known moon with an internally generated magnetic field.",
+      "facts": [
+        [
+          "Mean diameter",
+          "5,265 km"
+        ],
+        [
+          "Orbital period",
+          "7.155 days"
+        ],
+        [
+          "Orbital radius / semi-major axis",
+          "1,070,400 km"
+        ],
+        [
+          "Discovery",
+          "Galileo Galilei and Simon Marius, 1610"
+        ]
+      ],
+      "source": "https://en.wikipedia.org/wiki/Ganymede_(moon)",
+      "imageSource": "https://photojournal.jpl.nasa.gov/catalog/PIA00716",
+      "imageCredit": "NASA/JPL Photojournal, PIA00716"
+    },
+    "Callisto": {
+      "kind": "Outermost Galilean moon",
+      "parent": "Jupiter",
+      "description": "Its ancient, heavily cratered surface records a long history of impacts. An ocean may lie beneath its icy exterior.",
+      "facts": [
+        [
+          "Mean diameter",
+          "4,821 km"
+        ],
+        [
+          "Orbital period",
+          "16.689 days"
+        ],
+        [
+          "Orbital radius / semi-major axis",
+          "1,882,700 km"
+        ],
+        [
+          "Discovery",
+          "Galileo Galilei and Simon Marius, 1610"
+        ]
+      ],
+      "source": "https://en.wikipedia.org/wiki/Callisto_(moon)",
+      "imageSource": "https://photojournal.jpl.nasa.gov/catalog/PIA03456",
+      "imageCredit": "NASA/JPL Photojournal, PIA03456"
+    },
+    "Enceladus": {
+      "kind": "Active icy moon",
+      "parent": "Saturn",
+      "description": "Plumes of water vapour and ice escape near its south pole from a subsurface ocean, supplying material to Saturn’s E ring.",
+      "facts": [
+        [
+          "Mean diameter",
+          "504 km"
+        ],
+        [
+          "Orbital period",
+          "1.37 days"
+        ],
+        [
+          "Orbital radius / semi-major axis",
+          "238,037 km"
+        ],
+        [
+          "Discovery",
+          "William Herschel, 1789"
+        ]
+      ],
+      "source": "https://en.wikipedia.org/wiki/Enceladus",
+      "imageSource": "https://photojournal.jpl.nasa.gov/catalog/PIA17182",
+      "imageCredit": "NASA/JPL Photojournal, PIA17182"
+    },
+    "Tethys": {
+      "kind": "Ice-rich moon",
+      "parent": "Saturn",
+      "description": "A low-density world dominated by water ice, with a large impact basin and a long chasm across its surface.",
+      "facts": [
+        [
+          "Mean diameter",
+          "1,062 km"
+        ],
+        [
+          "Orbital period",
+          "1.888 days"
+        ],
+        [
+          "Orbital radius / semi-major axis",
+          "295,000 km"
+        ],
+        [
+          "Discovery",
+          "Giovanni Domenico Cassini, 1684"
+        ]
+      ],
+      "source": "https://en.wikipedia.org/wiki/Tethys_(moon)",
+      "imageSource": "https://photojournal.jpl.nasa.gov/catalog/PIA07738",
+      "imageCredit": "NASA/JPL Photojournal, PIA07738"
+    },
+    "Dione": {
+      "kind": "Icy, cratered moon",
+      "parent": "Saturn",
+      "description": "Bright ice cliffs mark part of Dione’s heavily cratered surface. Its orbit is in resonance with Enceladus.",
+      "facts": [
+        [
+          "Mean diameter",
+          "1,123 km"
+        ],
+        [
+          "Orbital period",
+          "2.737 days"
+        ],
+        [
+          "Orbital radius / semi-major axis",
+          "377,700 km"
+        ],
+        [
+          "Discovery",
+          "Giovanni Domenico Cassini, 1684"
+        ]
+      ],
+      "source": "https://en.wikipedia.org/wiki/Dione_(moon)",
+      "imageSource": "https://photojournal.jpl.nasa.gov/catalog/PIA07746",
+      "imageCredit": "NASA/JPL Photojournal, PIA07746"
+    },
+    "Rhea": {
+      "kind": "Second-largest Saturnian moon",
+      "parent": "Saturn",
+      "description": "An ice-rich, heavily cratered satellite with a very tenuous exosphere.",
+      "facts": [
+        [
+          "Mean diameter",
+          "1,528 km"
+        ],
+        [
+          "Orbital period",
+          "4.518 days"
+        ],
+        [
+          "Orbital radius / semi-major axis",
+          "527,040 km"
+        ],
+        [
+          "Discovery",
+          "Giovanni Domenico Cassini, 1672"
+        ]
+      ],
+      "source": "https://en.wikipedia.org/wiki/Rhea_(moon)",
+      "imageSource": "https://photojournal.jpl.nasa.gov/catalog/PIA06564",
+      "imageCredit": "NASA/JPL Photojournal, PIA06564"
+    },
+    "Titan": {
+      "kind": "Largest Saturnian moon",
+      "parent": "Saturn",
+      "description": "A thick nitrogen-rich atmosphere hides a landscape with methane and ethane lakes, rivers and dunes.",
+      "facts": [
+        [
+          "Mean diameter",
+          "5,150 km"
+        ],
+        [
+          "Orbital period",
+          "15.945 days"
+        ],
+        [
+          "Orbital radius / semi-major axis",
+          "1,221,870 km"
+        ],
+        [
+          "Discovery",
+          "Christiaan Huygens, 1655"
+        ]
+      ],
+      "source": "https://en.wikipedia.org/wiki/Titan_(moon)",
+      "imageSource": "https://photojournal.jpl.nasa.gov/catalog/PIA06230",
+      "imageCredit": "NASA/JPL Photojournal, PIA06230"
+    },
+    "Iapetus": {
+      "kind": "Distant, two-toned moon",
+      "parent": "Saturn",
+      "description": "A dark leading hemisphere contrasts with a bright trailing hemisphere; a prominent ridge follows much of its equator.",
+      "facts": [
+        [
+          "Mean diameter",
+          "1,469 km"
+        ],
+        [
+          "Orbital period",
+          "79.331 days"
+        ],
+        [
+          "Orbital radius / semi-major axis",
+          "3,561,700 km"
+        ],
+        [
+          "Discovery",
+          "Giovanni Domenico Cassini, 1671"
+        ]
+      ],
+      "source": "https://en.wikipedia.org/wiki/Iapetus_(moon)",
+      "imageSource": "https://photojournal.jpl.nasa.gov/catalog/PIA11690",
+      "imageCredit": "NASA/JPL Photojournal, PIA11690"
+    },
+    "Mercury": {
+      "kind": "Rocky planet · first from the Sun",
+      "parent": "Sun",
+      "description": "A small, cratered rocky world with a tenuous exosphere and extreme day-night temperature differences.",
+      "facts": [
+        [
+          "Mean diameter",
+          "4,879 km"
+        ],
+        [
+          "Orbital period",
+          "87.97 days"
+        ],
+        [
+          "Orbital semi-major axis",
+          "0.387 AU"
+        ]
+      ],
+      "source": "https://en.wikipedia.org/wiki/Mercury_(planet)"
+    },
+    "Venus": {
+      "kind": "Rocky planet · second from the Sun",
+      "parent": "Sun",
+      "description": "A rocky world blanketed by thick carbon dioxide and sulfuric acid clouds, with an intense greenhouse effect.",
+      "facts": [
+        [
+          "Mean diameter",
+          "12,104 km"
+        ],
+        [
+          "Orbital period",
+          "224.70 days"
+        ],
+        [
+          "Orbital semi-major axis",
+          "0.723 AU"
+        ]
+      ],
+      "source": "https://en.wikipedia.org/wiki/Venus"
+    },
+    "Mars": {
+      "kind": "Rocky planet · fourth from the Sun",
+      "parent": "Sun",
+      "description": "Iron-rich dust gives Mars its reddish colour. Its landscape includes enormous volcanoes, polar ice and deep canyons.",
+      "facts": [
+        [
+          "Mean diameter",
+          "6,779 km"
+        ],
+        [
+          "Orbital period",
+          "686.98 days"
+        ],
+        [
+          "Orbital semi-major axis",
+          "1.524 AU"
+        ]
+      ],
+      "source": "https://en.wikipedia.org/wiki/Mars"
+    },
+    "Jupiter": {
+      "kind": "Gas giant · fifth from the Sun",
+      "parent": "Sun",
+      "description": "The largest planet in the Solar System, with cloud belts, powerful storms and a family of moons including the four Galilean satellites.",
+      "facts": [
+        [
+          "Mean diameter",
+          "139,772 km"
+        ],
+        [
+          "Orbital period",
+          "11.86 years"
+        ],
+        [
+          "Orbital semi-major axis",
+          "5.204 AU"
+        ]
+      ],
+      "source": "https://en.wikipedia.org/wiki/Jupiter"
+    },
+    "Saturn": {
+      "kind": "Gas giant · sixth from the Sun",
+      "parent": "Sun",
+      "description": "A hydrogen-rich giant surrounded by a broad system of icy rings. Titan is its largest moon.",
+      "facts": [
+        [
+          "Mean diameter",
+          "116,464 km"
+        ],
+        [
+          "Orbital period",
+          "29.45 years"
+        ],
+        [
+          "Orbital semi-major axis",
+          "9.583 AU"
+        ]
+      ],
+      "source": "https://en.wikipedia.org/wiki/Saturn"
+    },
+    "Uranus": {
+      "kind": "Ice giant · seventh from the Sun",
+      "parent": "Sun",
+      "description": "Methane absorbs red light in the atmosphere. Its extreme axial tilt gives the planet unusual seasons.",
+      "facts": [
+        [
+          "Mean diameter",
+          "50,724 km"
+        ],
+        [
+          "Orbital period",
+          "84.0 years"
+        ],
+        [
+          "Orbital semi-major axis",
+          "19.2 AU"
+        ]
+      ],
+      "source": "https://en.wikipedia.org/wiki/Uranus"
+    },
+    "Neptune": {
+      "kind": "Ice giant · eighth from the Sun",
+      "parent": "Sun",
+      "description": "A distant, methane-bearing giant with powerful winds and changing atmospheric storms.",
+      "facts": [
+        [
+          "Mean diameter",
+          "49,244 km"
+        ],
+        [
+          "Orbital period",
+          "164.8 years"
+        ],
+        [
+          "Orbital semi-major axis",
+          "30.07 AU"
+        ]
+      ],
+      "source": "https://en.wikipedia.org/wiki/Neptune"
+    }
+  }
+}

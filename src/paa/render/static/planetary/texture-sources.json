@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "creator": "Prajwal Bhattaram",
+  "sources": {
+    "Jupiter_Map": {
+      "pia": "PIA07782",
+      "url": "https://science.nasa.gov/photojournal/cassinis-best-maps-of-jupiter-cylindrical-map/",
+      "credit": "NASA/JPL/Space Science Institute",
+      "original_dimensions": [
+        3601,
+        1801
+      ],
+      "original_sha256": "6b835ddd8036ea9efd25def04f75aa60b69b096025a37eeae5e9b6978e0a2281"
+    },
+    "Jupiter_GRS": {
+      "pia": "PIA25011",
+      "url": "https://science.nasa.gov/photojournal/jupiters-great-red-spot-both-deep-and-wide/",
+      "credit": "Image data: NASA/JPL-Caltech/SwRI/MSSS; processing Andrea Luck, CC BY",
+      "original_dimensions": [
+        4500,
+        2531
+      ],
+      "original_sha256": "bfc103792eafa383552a2f88b1a47734928b09f0882b8d90af2d39a0a509325c"
+    },
+    "Saturn_Globe": {
+      "pia": "PIA11141",
+      "url": "https://science.nasa.gov/photojournal/saturn-four-years-on/",
+      "credit": "NASA/JPL/Space Science Institute",
+      "original_dimensions": [
+        4613,
+        2233
+      ],
+      "original_sha256": "2398ddeda12d68a3a2be2588399f67efcf09a60453bef3719b3f4918464d88cb"
+    },
+    "Saturn_Rings_Lit": {
+      "pia": "PIA11142",
+      "url": "https://science.nasa.gov/photojournal/a-full-sweep-of-saturns-rings/",
+      "credit": "NASA/JPL/Space Science Institute",
+      "original_dimensions": [
+        12126,
+        1439
+      ],
+      "original_sha256": "b606f18d7a9a65320f6bc9fa023c0f506b45802141d9526e09c9fff823fc0d56"
+    },
+    "Saturn_Rings_Unlit": {
+      "pia": "PIA08389",
+      "url": "https://science.nasa.gov/photojournal/expanse-of-ice/",
+      "credit": "NASA/JPL/Space Science Institute",
+      "original_dimensions": [
+        11298,
+        980
+      ],
+      "original_sha256": "c545aa287f1b716fbbe89deaa6763e2f6d348bbe63687d4c1da744f4a17b3c23"
+    }
+  },
+  "derived": {
+    "texture-profiles.json": "Numeric RGB profiles and RGBA storm patch for renderer.",
+    "storm_patch": "Feathered historical crop from Cassini PIA07782, pixel box [1200, 1035, 1435, 1170]. Juno PIA25011 was a reference only."
+  },
+  "limitations": [
+    "Historical representative colour, not predicted weather, calibrated photometry, or present-day storm dimensions.",
+    "Ring profiles registered approximately to C/B/A boundaries by inspection; use ephemeris radii for geometry.",
+    "Saturn cloud colours sampled from a single projected mosaic; ring/shadow contaminated rows interpolated."
+  ]
+}

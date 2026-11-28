@@ -1,3 +1,6 @@
+import { observingDate, planetGeometry, readGrs, satelliteNight } from "../planetary/data.js";
+import { getProfiles, planetTextureURL } from "../planetary/renderer.js";
+
 const $ = (id) => document.getElementById(id);
 let iconSerial = 0;
 const NS = "http://www.w3.org/2000/svg";
@@ -214,24 +217,78 @@ function showSolarImage(archive, photo) {
   }, 5 * 60 * 1000);
 }
 
-export function showObjectMedia(object, media, colourIndex) {
-  if (object.id === displayed) return;
-  if (displayed === "Sun") stopSolarImage();
-  displayed = object.id;
-  const vector = $("mediaFallback"), image = $("mediaImage");
-  vector.replaceChildren();
-  const photo = media[object.id];
-  if (photo) {
-    vector.setAttribute("hidden", "");
-    image.src = new URL(photo.local, import.meta.url);
-    image.alt = object.name + ", archival image";
-    image.hidden = false;
-    if (object.id === "Sun") showSolarImage(image, photo);
-  } else {
-    image.hidden = true;
-    image.removeAttribute("src");
-    vector.removeAttribute("hidden");
-    drawTypeIcon(object, vector, colourIndex);
+let portraitVersion = 0;
+let portraitKey;
+
+export function clearPlanetPortrait() {
+  portraitVersion++;
+  portraitKey = null;
+  const portrait = $("planetPortrait");
+  portrait.hidden = true;
+  portrait.removeAttribute("src");
+  $("planetImageLabel").hidden = true;
+  if (["Jupiter", "Saturn"].includes(displayed)) {
+    $("mediaImage").hidden = false;
+    $("planetImageLabel").textContent = "Archival image";
+    $("planetImageLabel").hidden = false;
+  }
+}
+
+async function updatePlanetPortrait(name, edition, instant, isCurrent) {
+  const key = edition && `${name}/${edition.site}/${edition.year}/${instant}`;
+  if (!key || key === portraitKey) return;
+  clearPlanetPortrait();
+  portraitKey = key;
+  const version = portraitVersion;
+  try {
+    const day = observingDate(instant, edition.zone);
+    const [night, profiles, grs] = await Promise.all([
+      satelliteNight(edition, name, day),
+      getProfiles(),
+      name === "Jupiter" ? readGrs(edition).catch(() => null) : null,
+    ]);
+    if (version !== portraitVersion || !isCurrent()) return;
+    const geometry = planetGeometry(night, instant, grs);
+    const url = planetTextureURL(name, geometry, profiles);
+    const portrait = $("planetPortrait");
+    portrait.src = url;
+    await portrait.decode();
+    if (version !== portraitVersion || !isCurrent()) return;
+    portrait.alt = name + " rendered at selected time";
+    portrait.hidden = false;
+    $("mediaImage").hidden = true;
+    $("planetImageLabel").textContent = "Rendered at selected time";
+  } catch {
+    // The existing archival photograph stays visible if the portrait cannot be calculated.
+  }
+}
+
+export function showObjectMedia(object, media, colourIndex, context) {
+  const dynamic = ["Jupiter", "Saturn"].includes(object.id);
+  if (object.id !== displayed) {
+    if (displayed === "Sun") stopSolarImage();
+    displayed = object.id;
+    clearPlanetPortrait();
+    const vector = $("mediaFallback"), image = $("mediaImage");
+    vector.replaceChildren();
+    const photo = media[object.id];
+    if (photo) {
+      vector.setAttribute("hidden", "");
+      image.src = new URL(photo.local, import.meta.url);
+      image.alt = object.name + ", archival image";
+      image.hidden = false;
+      if (object.id === "Sun") showSolarImage(image, photo);
+    } else {
+      image.hidden = true;
+      image.removeAttribute("src");
+      vector.removeAttribute("hidden");
+      drawTypeIcon(object, vector, colourIndex);
+    }
+  }
+  if (dynamic && context?.edition) {
+    updatePlanetPortrait(object.id, context.edition, context.instant, context.isCurrent);
+  } else if (dynamic && portraitKey) {
+    clearPlanetPortrait();
   }
 }
 

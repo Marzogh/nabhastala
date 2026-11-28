@@ -16,7 +16,7 @@ from paa.paths import public_site_slug, site_year_dir
 
 PUBLIC_BASE_URL = "https://chipsncode.com/nabhastala"
 PUBLISH_DIRECTORIES = ("assets", "charts", "data", "months", "sky")
-OPTIONAL_DIRECTORIES = ("galactic-centre",)
+OPTIONAL_DIRECTORIES = ("galactic-centre", "planetary-observing")
 LINK_ATTRIBUTE = re.compile(
     r'(?P<prefix>\b(?:href|src|data-source|data-moon-src|data-edition-catalog)=["\'])'
     r'(?P<url>[^"\']+)(?P<quote>["\'])'
@@ -308,7 +308,7 @@ def assemble_release(
     retain: Path | None = None,
 ) -> Path:
     """Assemble validated local artifacts without recalculating astronomy."""
-    from paa.render.html import SITE_CATALOG, render_release_landing_html
+    from paa.render.html import SITE_CATALOG, planetary_available, render_release_landing_html
 
     if not years or not site_ids:
         raise ValueError("At least one year and site are required")
@@ -323,6 +323,10 @@ def assemble_release(
             edition = site_year_dir(output_dir, site_id, year)
             if not (edition / "almanac.html").is_file():
                 raise ValueError(f"Rendered HTML is missing for {site_id} {year}")
+            site = next((record for record in SITE_CATALOG if record["id"] == site_id), None)
+            if (site and planetary_available(edition / "data", site_id, year, site["timezone"])
+                    and not (edition / "planetary-observing/index.html").is_file()):
+                raise ValueError(f"Planetary observing planner missing for {site_id} {year}")
             planner = edition / "galactic-centre"
             if (edition / "data/galactic_centre_samples.csv.gz").is_file():
                 planner_files = [

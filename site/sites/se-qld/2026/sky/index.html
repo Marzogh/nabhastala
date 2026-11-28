@@ -62,6 +62,7 @@
         <a href="index.html" aria-current="page">Sky</a>
         <a href="../data/index.html">Data</a>
         <a href="../galactic-centre/index.html">Galactic Centre</a>
+        <a href="../planetary-observing/index.html" data-view-link="planetary">Planets</a>
         <a href="https://chipsncode.com/">Chips’nCode</a>
       <button class="theme-toggle js-only" type="button" data-theme-toggle aria-label="Change colour theme" title="Change colour theme">◐</button>
     </nav>
@@ -173,6 +174,7 @@
 <svg id="mediaFallback" viewBox="0 0 480 270" role="img">
 </svg>
 <img id="mediaImage" alt="" hidden>
+<img id="planetPortrait" alt="" hidden>
 <img id="solarLive" alt="Latest NASA SDO ultraviolet image of the Sun" referrerpolicy="no-referrer" hidden>
 </div>
 <div class="obj-heading-copy">
@@ -180,6 +182,7 @@
 <div class="sub" id="objType">
 </div>
 <div class="sub" id="solarImageLabel" hidden></div>
+<div class="sub" id="planetImageLabel" hidden></div>
 
 </div>
 </div>
@@ -308,6 +311,19 @@
     <p>The Sun shows the <a href="https://sdo.gsfc.nasa.gov/data/">latest NASA SDO AIA 304 Å image</a>
       when available. The image follows the NASA feed independently of the chart clock.
       The fallback shows the 31 August 2012 prominence eruption.</p>
+    <p>Jupiter and Saturn portraits use apparent geometry from the edition's JPL Horizons
+      tracks. Jupiter's Great Red Spot follows the System II forecast during its validity window.
+      The spot's appearance, cloud bands and ring colours are historical approximations.
+      The renderer omits detailed phase shading, ring shadows and current atmospheric conditions.</p>
+    <details><summary>Planetary texture credits</summary>
+<p>Representative cloud bands, ring profiles and historical storm texture. NASA/JPL/Space Science Institute:</p>
+<ul>
+  <li><a href="https://science.nasa.gov/photojournal/cassinis-best-maps-of-jupiter-cylindrical-map/">PIA07782</a>, Cassini Jupiter map and historical storm crop.</li>
+  <li><a href="https://science.nasa.gov/photojournal/saturn-four-years-on/">PIA11141</a>, Saturn globe.</li>
+  <li><a href="https://science.nasa.gov/photojournal/a-full-sweep-of-saturns-rings/">PIA11142</a>, illuminated rings.</li>
+  <li><a href="https://science.nasa.gov/photojournal/expanse-of-ice/">PIA08389</a>, unilluminated rings.</li>
+</ul>
+<p><a href="https://science.nasa.gov/photojournal/jupiters-great-red-spot-both-deep-and-wide/">PIA25011</a> was a visual reference. NASA/JPL-Caltech/SwRI/MSSS image data, processed by Andrea Luck (CC BY).</p>    </details>
     <ul id="mediaCredits"></ul>
     <h3>Licences</h3>
     <ul>

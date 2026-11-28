@@ -12,10 +12,12 @@ import {
   planets,
   skyCondition,
 } from "./sky-canvas.js";
-import { listMediaCredits, showObjectMedia } from "./sky-media.js";
+import { clearPlanetPortrait, listMediaCredits, showObjectMedia } from "./sky-media.js";
 import { readEditions, setOptions } from "../edition-nav.js";
 import { createDatePicker } from "./sky-date.js";
 import { localInstants, localTime } from "./sky-time.js";
+
+import { observingDate } from "../planetary/data.js";
 
 const $ = (id) => document.getElementById(id);
 const instrument = $("sky-instrument");
@@ -51,6 +53,7 @@ const direction = (az) =>
   ["N", "NE", "E", "SE", "S", "SW", "W", "NW"][Math.round(az / 45) % 8];
 const missing = "—";
 const editions = new Map();
+const planetaryEditions = new Set();
 let datePicker,
   stars,
   figureStars,
@@ -197,6 +200,19 @@ function updateLinks(year) {
   links[1].href = new URL("months/01.html", path);
   links[2].href = new URL("sky/index.html", path);
   links[3].href = new URL("data/index.html", path);
+  let planetary = document.querySelector('[data-view-link="planetary"]');
+  if (planetaryEditions.has(`${site}/${year}`)) {
+    if (!planetary) {
+      planetary = document.createElement("a");
+      planetary.dataset.viewLink = "planetary";
+      planetary.textContent = "Planets";
+      document.querySelector("[data-theme-toggle]").before(planetary);
+    }
+    planetary.href = new URL("planetary-observing/index.html", path);
+    planetary.hidden = false;
+  } else if (planetary) {
+    planetary.hidden = true;
+  }
   document.querySelectorAll(".static-sky-fallback li a").forEach((link, i) => {
     link.href = new URL(
       `charts/sky/month-${String(i + 1).padStart(2, "0")}.svg`,
@@ -287,6 +303,7 @@ async function setTime(time, historyMethod) {
   unavailable = false;
   const version = ++loadVersion;
   active = null;
+  clearPlanetPortrait();
   hits = [];
   $("sky").getContext("2d").clearRect(0, 0, $("sky").width, $("sky").height);
   $("skyState").textContent = "Loading sky data…";
@@ -387,7 +404,20 @@ function renderReadout(sun) {
   const position = active.model.position(object, instant);
   const events = eventTimes(object);
   $("objName").textContent = object.name;
-  showObjectMedia(object, media, colourIndex);
+  const selectionTime = instant, selectionSite = site, selectionObject = object.id;
+  let context;
+  if (["Jupiter", "Saturn"].includes(object.id)) {
+    const zone = sites.get(site).zone;
+    const year = Number(observingDate(instant, zone).slice(0, 4));
+    if (planetaryEditions.has(`${site}/${year}`)) {
+      context = {
+        instant,
+        edition: { site, year, zone, path: year === active.year ? active.path : editionPath(site, year) },
+        isCurrent: () => instant === selectionTime && site === selectionSite && selected === selectionObject,
+      };
+    }
+  }
+  showObjectMedia(object, media, colourIndex, context);
   $("objType").textContent = [
     object.type,
     object.name !== object.id && object.kind !== "body" ? object.id : null,
@@ -804,6 +834,9 @@ try {
     ),
     readEditions(catalogueURL),
   ]);
+  for (const entry of availableEditions) {
+    if (entry.planetary) planetaryEditions.add(`${entry.site}/${entry.year}`);
+  }
   datePicker = createDatePicker(
     { year: $("date-year"), month: $("date-month"), day: $("date-day") },
     availableEditions,
