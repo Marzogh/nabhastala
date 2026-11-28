@@ -19,6 +19,7 @@ from paa.render.almanac_views import (
     build_month_guide,
     build_observing_instruments,
 )
+from paa.render.galactic_centre_planner import planner_available, prepare_planner_data
 from paa.render.sky_charts import (
     generate_interactive_sky_data,
     generate_monthly_sky_charts,
@@ -274,7 +275,9 @@ def _copy_static_assets(year_dir: Path, *, shared_sky_root: Path | None = None) 
     with resources.as_file(static) as static_path:
         shutil.copytree(
             static_path, year_dir / "assets", dirs_exist_ok=True,
-            ignore=shutil.ignore_patterns("sky", "sky.js"),
+            ignore=shutil.ignore_patterns(
+                "sky", "sky.js", *(("gc-*.js", "gc-planner.css") if shared_sky_root else ()),
+            ),
         )
         if shared_sky_root is not None:
             shutil.copytree(static_path / "sky", shared_sky_root, dirs_exist_ok=True)
@@ -502,6 +505,8 @@ def _render_data_library(
                 {"href": "../months/01.html", "label": "Months", "current": False},
                 {"href": "../sky/index.html", "label": "Sky", "current": False},
                 {"href": "index.html", "label": "Data", "current": True},
+                *(({"href": "../galactic-centre/index.html", "label": "Galactic Centre", "current": False},)
+                  if (year_dir / "galactic-centre/index.html").is_file() else ()),
                 {"href": "https://chipsncode.com/", "label": "Chips’nCode", "current": False},
             ),
         )
@@ -555,6 +560,8 @@ def _render_sky_tool(
                 {"href": "../months/01.html", "label": "Months", "current": False},
                 {"href": "index.html", "label": "Sky", "current": True},
                 {"href": "../data/index.html", "label": "Data", "current": False},
+                *(({"href": "../galactic-centre/index.html", "label": "Galactic Centre", "current": False},)
+                  if (year_dir / "galactic-centre/index.html").is_file() else ()),
                 {
                     "href": "https://chipsncode.com/",
                     "label": "Chips’nCode",
@@ -566,6 +573,34 @@ def _render_sky_tool(
     output = sky_dir / "index.html"
     output.write_text(page, encoding="utf-8")
     return output
+
+
+def _render_galactic_centre(
+    year_dir: Path, site_record: dict[str, object], year: int
+) -> None:
+    destination = year_dir / "galactic-centre"
+    print(f"[render] {site_record['id']} {year}: Galactic Centre planner", flush=True)
+    prepare_planner_data(year_dir / "data", destination, year, str(site_record["timezone"]))
+    page = _environment().get_template("galactic_centre.html").render(
+        **_identity_context(),
+        document_title=f"Galactic Centre: {site_record['name']}, {year}",
+        page_description=f"Galactic Centre observing planner for {site_record['name']}, {year}.",
+        site_id=site_record["id"],
+        site_name=site_record["name"],
+        year=year,
+        planner_sources=True,
+        asset_prefix="../../../assets/",
+        identity_href="../../../index.html",
+        nav_items=(
+            {"href": "../almanac.html", "label": "Annual", "current": False},
+            {"href": "../months/01.html", "label": "Months", "current": False},
+            {"href": "../sky/index.html", "label": "Sky", "current": False},
+            {"href": "../data/index.html", "label": "Data", "current": False},
+            {"href": "index.html", "label": "Galactic Centre", "current": True},
+            {"href": "https://chipsncode.com/", "label": "Chips’nCode", "current": False},
+        ),
+    )
+    (destination / "index.html").write_text(page, encoding="utf-8")
 
 
 def _copy_charts(source_year_dir: Path, year_dir: Path) -> list[dict[str, str]]:
@@ -582,7 +617,9 @@ def _copy_charts(source_year_dir: Path, year_dir: Path) -> list[dict[str, str]]:
     return charts
 
 
-def render_annual_html(year: int, site_id: str, output_dir: Path) -> Path:
+def render_annual_html(
+    year: int, site_id: str, output_dir: Path, *, reuse_sky: bool = False,
+) -> Path:
     print(f"[render] {site_id} {year}: assets and data", flush=True)
     year_dir = site_year_dir(output_dir, site_id, year)
     source_year_dir = resolve_site_year_dir(output_dir, site_id, year, required="data")
@@ -594,7 +631,17 @@ def render_annual_html(year: int, site_id: str, output_dir: Path) -> Path:
     site_record = next(site for site in SITE_CATALOG if site["id"] == site_id)
     sky_destination = year_dir / "charts" / "sky"
     source_root = output_dir / "_sources"
-    if (source_root / "occultations" / "hip_main.dat").exists():
+    if reuse_sky:
+        required = [
+            sky_destination / f"month-{month:02d}.svg" for month in range(1, 13)
+        ] + [
+            year_dir / "assets" / "data" / "sky-data.json",
+            output_dir / "assets" / "sky" / f"orientation-{year}.json",
+        ]
+        if missing := [str(path) for path in required if not path.is_file()]:
+            raise ValueError("Cannot reuse missing sky data: " + ", ".join(missing))
+        print(f"[render] {site_id} {year}: reuse existing sky data", flush=True)
+    elif (source_root / "occultations" / "hip_main.dat").exists():
         print(f"[render] {site_id} {year}: monthly and interactive sky charts", flush=True)
         generate_monthly_sky_charts(
             year=year,
@@ -670,6 +717,7 @@ def render_annual_html(year: int, site_id: str, output_dir: Path) -> Path:
     ]
     common = {
         "year": year,
+        "has_planner": planner_available(year_dir / "data"),
         "site_id": site_id,
         "site_name": SITE_NAMES.get(site_id, humanize_label(site_id)),
         "hero_slug": public_site_slug(site_id),
@@ -681,6 +729,10 @@ def render_annual_html(year: int, site_id: str, output_dir: Path) -> Path:
         **_identity_context(),
     }
     environment = _environment()
+    if common["has_planner"]:
+        _render_galactic_centre(year_dir, site_record, year)
+    elif (year_dir / "galactic-centre").exists():
+        shutil.rmtree(year_dir / "galactic-centre")
 
     for month in range(1, 13):
         if month in {1, 4, 7, 10}:
@@ -712,6 +764,8 @@ def render_annual_html(year: int, site_id: str, output_dir: Path) -> Path:
                 {"href": f"{month:02d}.html", "label": "Months", "current": True},
                 {"href": "../sky/index.html", "label": "Sky", "current": False},
                 {"href": "../data/index.html", "label": "Data", "current": False},
+                *(({"href": "../galactic-centre/index.html", "label": "Galactic Centre", "current": False},)
+                  if common["has_planner"] else ()),
                 {
                     "href": "https://chipsncode.com/",
                     "label": "Chips’nCode",
@@ -775,6 +829,8 @@ def render_annual_html(year: int, site_id: str, output_dir: Path) -> Path:
             {"href": "months/01.html", "label": "Months", "current": False},
             {"href": "sky/index.html", "label": "Sky", "current": False},
             {"href": "data/index.html", "label": "Data", "current": False},
+            *(({"href": "galactic-centre/index.html", "label": "Galactic Centre", "current": False},)
+              if common["has_planner"] else ()),
             {"href": "https://chipsncode.com/", "label": "Chips’nCode", "current": False},
         ),
     )

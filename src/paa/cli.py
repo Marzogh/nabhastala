@@ -496,7 +496,8 @@ def cmd_import_occult(args: argparse.Namespace) -> int:
 def cmd_render(args: argparse.Namespace) -> int:
     config_dir = Path(args.config_dir)
     if args.format == "html":
-        html_path = render_annual_html(args.year, args.site, Path("output"))
+        options = {"reuse_sky": True} if getattr(args, "reuse_sky", False) else {}
+        html_path = render_annual_html(args.year, args.site, Path("output"), **options)
         record_render(args.year, args.site, Path("output"), config_dir, "html")
         print(f"Rendered HTML: {html_path}")
         return 0
@@ -727,6 +728,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--year", type=int, required=True)
     p.add_argument("--site", required=True)
     p.add_argument("--format", default="html")
+    p.add_argument("--reuse-sky", action="store_true",
+                   help="Reuse existing sky data when refreshing HTML for a reviewed edition.")
     p.add_argument("--config-dir", default="config")
     p.set_defaults(func=cmd_render)
 

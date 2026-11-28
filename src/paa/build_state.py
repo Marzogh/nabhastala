@@ -297,6 +297,7 @@ class BuildState:
                 self.edition / "data/index.html",
                 *self.edition.glob("months/*.html"),
                 *self.edition.glob("sky/*.html"),
+                *self.edition.glob("galactic-centre/*"),
                 *self.edition.glob("charts/**/*"),
                 *self.edition.glob("assets/**/*"),
             ]

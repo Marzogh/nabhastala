@@ -63,6 +63,7 @@ let active,
   frame = 0,
   printing = false,
   hits = [];
+let boundaryYear;
 let playback, noticeTimer, recording = false, fixedEvents, searchIndex = -1;
 
 function format(time, short = false) {
@@ -208,6 +209,7 @@ function stateParams(fixed = !live) {
     const seconds = new Date(instant).toISOString().slice(17, 23);
     query.set("time", instant % minute ? `${time}:${seconds}` : time);
     query.set("offset", offset);
+    if (boundaryYear) query.set("edition", String(boundaryYear));
   }
   if (selected !== "Neptune") query.set("object", selected);
   for (const id of ["mag", "dsoMag", "step"]) {
@@ -243,8 +245,12 @@ function showUnavailable() {
 
 async function setTime(time, historyMethod) {
   instant = time;
-  const year = Number(updateClock().date.slice(0, 4));
-  const key = `${site}/${year}`;
+  const date = updateClock().date;
+  const year = Number(date.slice(0, 4));
+  const boundary = !live && boundaryYear === year - 1 &&
+    date.endsWith("-01-01") &&
+    $("time").value < "12:00";
+  const key = `${site}/${year}/${boundary}`;
   writeURL(historyMethod);
   if (targetEdition === key) {
     if (active) {
@@ -263,10 +269,10 @@ async function setTime(time, historyMethod) {
   $("sky").getContext("2d").clearRect(0, 0, $("sky").width, $("sky").height);
   $("skyState").textContent = "Loading sky data…";
   try {
-    const edition = await getEdition(site, year);
+    const edition = await getEdition(site, boundary ? boundaryYear : year);
     if (version !== loadVersion) return;
     active = edition;
-    updateLinks(year);
+    updateLinks(edition.year);
     loadEvents(edition);
     schedule();
   } catch {
@@ -412,6 +418,12 @@ function renderReadout(sun) {
 function draw() {
   if (!active || !catalogue) return;
   const { hits: markers, sun } = drawChart({
+    canvas: $("sky"),
+    options: {
+      ...Object.fromEntries(toggles.map((id) => [id, $(id).checked])),
+      magnitude: Number($("mag").value),
+      deepMagnitude: Number($("dsoMag").value),
+    },
     skyModel: active.model,
     site,
     time: instant,
@@ -514,6 +526,7 @@ function step(direction, method) {
 function resumeLive() {
   stopPlayback();
   live = true;
+  boundaryYear = undefined;
   setTime(Date.now(), "pushState");
 }
 
@@ -568,6 +581,9 @@ function loadURL() {
     ? choices[0]
     : choices.find((choice) => localTime(choice, zone).offset === offset);
   live = requested === undefined;
+  boundaryYear = !live && /^\d{4}$/.test(query.get("edition") || "")
+    ? Number(query.get("edition"))
+    : undefined;
   if (live && (query.has("date") || query.has("time") || query.has("offset"))) {
     toast("Invalid chart date or time. Showing the live sky.");
   }

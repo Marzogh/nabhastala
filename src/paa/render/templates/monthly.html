@@ -78,6 +78,7 @@
             <li class="tone-{{ rating_tone(session.rating) }}"><time datetime="{{ session.date }}">{{ format_local_date(session.date) }}</time><strong>{{ format_local_time(session.start_local) }}–{{ format_local_time(session.end_local) }}</strong><span>{{ format_duration_minutes(session.duration_minutes) }} · core to {{ session.max_altitude_deg|round|int }}°</span></li>
           {% endfor %}
         </ol>{% else %}<p class="empty-state">No Galactic Centre session available this month.</p>{% endif %}
+        {% if has_planner|default(false) %}<a class="context-link" href="../galactic-centre/index.html?date={{ "%04d-%02d-01"|format(guide.year, guide.month) }}">Open Galactic Centre planner →</a>{% endif %}
         <a class="context-link" href="../data/milky_way_windows.csv" download>Download Galactic Centre CSV →</a>
       </section>
 

@@ -119,3 +119,40 @@ the two sky positions with a 0.003° limit. It records raw azimuth differences
 as diagnostics for those samples. The independent check records
 when the bundled IERS table uses predictions and rejects dates outside the
 table. [Astropy horizontal coordinates](https://docs.astropy.org/en/stable/api/astropy.coordinates.AltAz.html)
+
+## Observing planner
+
+The planner’s annual render writes a compressed heatmap and twelve compressed
+monthly payloads under each applicable edition’s `galactic-centre/` directory.
+The annual payload holds ten-minute display samples, published session
+boundaries, refined altitude maxima, the effective policy and the hashes of
+the authoritative inputs. Monthly payloads hold the original one-minute values
+and refined events. The browser loads the selected month and caches it for
+further visits. Personal preferences can load the remaining months to update
+the year and recommendations. Default sessions use the published intervals.
+
+The annual foreground uses the evening date and a local clock axis. Nightly
+selection uses the UTC minute grid and converts each instant to the location’s
+local time, including both occurrences of a repeated hour. Exact-time sky
+links include the UTC offset. The planner address records the evening date
+and the selected instant in UTC, so it restores either occurrence of a repeated
+hour on reload. Browser history records changes of night. A planner link for the morning after 31 December
+can explicitly select the originating edition’s existing boundary samples.
+Live sky charts use the edition for the current local calendar year.
+
+The nightly chart’s twilight changes use the published refined events. For
+custom thresholds without a published crossing, the planner interpolates
+between adjacent samples and considers intervening refined extrema. In the
+2027 comparison across the three locations, sampled custom 35° crossings
+differed from the direct Skyfield altitude by at most 0.000071°. Sampled
+crossings at 27% lunar illumination differed by at most 0.00000001 in
+illuminated fraction. These checks describe the sampled thresholds and dates.
+
+The full sky chart and the three compact previews share the same JavaScript
+renderer, catalogue, orientation model and NASA texture. The planner’s page,
+its static presentation data and the source code are tracked by the HTML
+render and release manifests. To refresh the HTML in a validated checkout
+while keeping its existing sky data, use `astro-almanac render --year 2027
+--site se_qld --format html --reuse-sky` and the equivalent command for each
+location. The field PDF is rebuilt through its existing command when the
+release’s render freshness checks require it.
