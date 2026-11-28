@@ -5,6 +5,7 @@ does not use a language model and does not publish anything.
 
 ## Install on a Mac
 
+The Python distribution and terminal command are both named `nabhastala`.
 Run these commands once from the repository root. Use Python 3.11 or later.
 
 ```bash
@@ -18,6 +19,8 @@ nabhastala --help
 In a new terminal, run the same `source` command to activate the installation.
 You can build or view an edition from any directory after that. If the project
 code changes, run `python -m pip install --upgrade .` from the updated checkout.
+If that environment still has an earlier installation, run
+`python -m pip uninstall personal-astro-almanac` before installing `nabhastala`.
 
 ## January 2027 rebuild
 

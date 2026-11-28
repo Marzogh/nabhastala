@@ -6,8 +6,8 @@
 Local, reproducible annual astronomy and astrophotography almanac generator.
 
 Nabhastala is being developed as a static field almanac published independently
-and linked from Chips’nCode. The Python distribution retains the technical name
-`personal-astro-almanac`. See the
+and linked from Chips’nCode. The Python distribution and terminal command are
+both named `nabhastala`. See the
 [annual workflow](docs/ANNUAL_WORKFLOW.md) for build and review commands.
 
 ## What it does
