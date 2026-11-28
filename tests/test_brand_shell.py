@@ -166,10 +166,12 @@ def test_landing_page_lists_horizons_and_available_local_editions(tmp_path: Path
     html = landing.read_text(encoding="utf-8")
 
     assert landing == render_landing_html(tmp_path / "output")
-    assert "South East Queensland, Australia" in html
-    assert "Southern Tasmania, Australia" in html
-    assert "Malabar Coast, India" in html
+    assert 'href="se_qld/">South East Queensland</a>' in html
+    assert "Southern Tasmania" in html
+    assert "Malabar Coast" in html
     assert 'href="se_qld/2027/almanac.html"' in html
+    regional = landing.parent / "se_qld" / "index.html"
+    assert "The sky now" in regional.read_text(encoding="utf-8")
     for slug in ("se-qld", "southern-tasmania", "malabar-coast"):
         assert f'src="assets/art/heroes/{slug}-light.webp"' in html
         assert f'src="assets/art/heroes/{slug}-dark.webp"' in html

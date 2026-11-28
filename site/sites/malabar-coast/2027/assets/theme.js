@@ -19,7 +19,8 @@
       document.documentElement.dataset.theme = choice;
     }
     const next = choices[(choices.indexOf(choice) + 1) % choices.length];
-    button.textContent = icons[choice];
+    button.textContent = button.hasAttribute("data-theme-label")
+      ? choice[0].toUpperCase() + choice.slice(1) : icons[choice];
     button.setAttribute("aria-label", `Colour theme: ${choice}. Switch to ${next}.`);
     button.title = `Colour theme: ${choice}`;
     try {

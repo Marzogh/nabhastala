@@ -14,7 +14,8 @@
       {% for item in nav_items %}
         <a href="{{ item.href }}"{% if item.view|default %} data-view-link="{{ item.view }}"{% endif %}{% if item.current %} aria-current="page"{% endif %}>{{ item.label }}</a>
       {% endfor %}
-      <button class="theme-toggle js-only" type="button" data-theme-toggle aria-label="Change colour theme" title="Change colour theme">◐</button>
+      {% if today_href|default %}<a href="{{ today_href }}" data-view-link="today">Today</a>{% endif %}
+      <button class="theme-toggle js-only" type="button" data-theme-toggle{% if page_class|default %} data-theme-label{% endif %} aria-label="Change colour theme" title="Change colour theme">◐</button>
     </nav>
   </div>
 </header>

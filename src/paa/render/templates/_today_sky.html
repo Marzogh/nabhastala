@@ -1,0 +1,77 @@
+<div class="controls">
+<div class="modes" role="group" aria-label="Sky time">
+<button id="modeNow" aria-pressed="true">Now</button>
+<button id="modeNight" aria-pressed="false">Tonight</button>
+</div>
+<span class="status" id="status" role="status">
+</span>
+</div>
+<div class="time-control" id="nightTime" hidden>
+<label for="slider">Observing time</label>
+<input id="slider" type="range" disabled>
+<output id="sliderLabel">
+</output>
+</div>
+<div class="workbench">
+<div class="chart-col">
+<div class="chart-heading">
+<strong id="skyState">Sky data unavailable</strong>
+<span>North up · East left</span>
+</div>
+<div class="canvas-wrap">
+<canvas id="sky" width="800" height="800" aria-label="Interactive overhead sky chart. Find an object using the search field." tabindex="0">
+</canvas>
+</div>
+<p class="chartfoot">Select a star or planet to see its position.</p>
+</div>
+<aside class="side">
+<div class="searchfield">
+<div class="searchbox">
+<input id="search" type="search" aria-label="Find celestial object" placeholder="Find a star or planet" autocomplete="off" aria-autocomplete="list" aria-controls="results" aria-expanded="false" role="combobox">
+<button id="find">Find</button>
+</div>
+<div class="results" id="results" hidden role="listbox">
+</div>
+</div>
+<div class="obj-heading">
+<div class="object-icon">
+<svg id="mediaFallback" viewBox="0 0 480 270" role="img">
+</svg>
+<img id="mediaImage" hidden alt="">
+<img id="solarLive" hidden alt="Latest solar disk from NASA SDO">
+<img id="planetPortrait" hidden alt="">
+</div>
+<div>
+<h3 id="objName" aria-live="polite">
+</h3>
+<span class="sub" id="objType">
+</span>
+<span id="solarImageLabel" hidden>
+</span>
+<span id="planetImageLabel" hidden>
+</span>
+</div>
+</div>
+<div class="metrics">
+<div>
+<span>Altitude</span>
+<strong id="alt">
+</strong>
+</div>
+<div>
+<span>Azimuth</span>
+<strong id="az">
+</strong>
+</div>
+<div class="horizon">
+<strong id="vis">
+</strong>
+</div>
+</div>
+<div class="body-list">
+<h4>Above the horizon</h4>
+<div id="bodyList">
+</div>
+</div>
+<a class="full-link" id="expand" {% if sky_href %}href="{{ sky_href }}"{% else %}hidden{% endif %}>Open full sky chart →</a>{% include "_today_weather.html" %}</aside>
+</div>

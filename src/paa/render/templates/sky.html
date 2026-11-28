@@ -201,11 +201,7 @@
     <button type="submit">Close</button>
   </form>
 </dialog>
-<svg width="0" height="0" class="solar-filter" aria-hidden="true">
-  <filter id="solar-cutout" color-interpolation-filters="sRGB">
-    <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  6 0 0 0 -.1" />
-  </filter>
-</svg>
+{% include "_solar_filter.html" %}
 <div class="toast" id="toast" role="status" hidden></div>
 </div>
 {% endblock %}

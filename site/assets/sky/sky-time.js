@@ -55,3 +55,21 @@ export function localInstants(date, time, zone) {
       return local.date === date && local.time === time.slice(0, 5);
     }).sort((a, b) => a - b);
 }
+
+// Schedule from the wall clock, including after a sleeping or restored tab.
+export function watchVisibleMinutes(update) {
+  let timer;
+  const tick = () => {
+    clearTimeout(timer);
+    if (document.hidden) return;
+    const now = Date.now();
+    timer = setTimeout(tick, minute - now % minute);
+    update(now);
+  };
+  document.addEventListener("visibilitychange", tick);
+  globalThis.addEventListener("pageshow", (event) => {
+    if (event.persisted) tick();
+  });
+  globalThis.addEventListener("pagehide", () => clearTimeout(timer));
+  tick();
+}

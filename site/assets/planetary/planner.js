@@ -84,9 +84,17 @@ const moonIcons = Object.fromEntries(
     ],
   ),
 );
+const requestedDate = new URLSearchParams(location.search).get("date");
+const requestedIndex = /^\d{4}-\d{2}-\d{2}$/.test(requestedDate || "")
+  ? (Date.parse(requestedDate + "T00:00:00Z") - +dateOf(0)) / 86_400_000
+  : NaN;
+const initialNight = requestedIndex >= 0 && requestedIndex < TOTAL &&
+    iso(dateOf(requestedIndex)) === requestedDate
+  ? requestedIndex
+  : 40;
 let data = {},
   ready = false,
-  selected = 40,
+  selected = initialNight,
   planet = "Jupiter",
   mode = "alt",
   start = 0,

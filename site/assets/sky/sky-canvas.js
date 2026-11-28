@@ -147,7 +147,7 @@ export function drawChart(
   const sky = printing
     ? "#fff"
     : sun >= 0
-    ? "#d8e8ed"
+    ? options.darkField ? "#263c55" : "#d8e8ed"
     : sun >= -6
     ? "#526b83"
     : sun >= -12
@@ -157,7 +157,7 @@ export function drawChart(
     : "#060e1a";
   const textInk = (colour) => legibleInk(colour, sky, 4.5);
   const lineInk = (colour, opacity = 1) => legibleInk(colour, sky, 3, opacity);
-  const day = sun >= 0 && !printing,
+  const day = sun >= 0 && !printing && !options.darkField,
     ink = printing ? "#111" : color("ink"),
     field = printing ? "#777" : day ? "#5c6c75" : "#a1b4c8",
     bright = textInk(printing ? "#111" : day ? "#263c49" : "#f8efe0"),
@@ -546,7 +546,7 @@ export function drawChart(
   c.stroke();
   c.textAlign = "center";
   c.textBaseline = "middle";
-  for (let b = 0; !options.compact && b < 360; b += 5) {
+  for (let b = 0; b < 360; b += options.compact ? 15 : 5) {
     let a = rad(b),
       si = Math.sin(a),
       co = Math.cos(a),
@@ -564,11 +564,9 @@ export function drawChart(
       c.fillText(b + "°", C - rr * si, C - rr * co);
     }
   }
-  for (let i = 0; i < 8; i += options.compact ? 2 : 1) {
+  for (let i = 0; i < 8; i++) {
     let a = rad(i * 45), r = R + 49;
-    c.font = options.compact
-      ? "bold 30px Atkinson, system-ui"
-      : "bold 17px Atkinson, system-ui";
+    c.font = "bold 17px Atkinson, system-ui";
     c.fillStyle = ink;
     c.fillText(
       ["N", "NE", "E", "SE", "S", "SW", "W", "NW"][i],
