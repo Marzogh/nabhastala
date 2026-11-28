@@ -1,0 +1,1146 @@
+{
+  "axes": {
+    "east_arcsec": "positive left in north-up",
+    "north_arcsec": "positive up"
+  },
+  "cadence_seconds": 600,
+  "contact_bracket_seconds": 60,
+  "frame": "Topocentric apparent Earth equator and equinox of date, airless Horizons",
+  "geometry": {
+    "near_side": "south of projected equator when opening is positive",
+    "ring_major_pa": "(pole_position_angle_deg + 90) modulo 180",
+    "ring_opening": "signed observer_planetocentric_lat_deg"
+  },
+  "interpolation": "linear east/north; unwrap angles before interpolation",
+  "saturn_ring_radius_source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/satringfact.html",
+  "schema": 1,
+  "shadow_model": "Central ray from Jupiter moon away from Sun to visible oblate limb",
+  "site": "malabar_coast",
+  "systems": {
+    "jupiter": {
+      "months": [
+        "satellite-jupiter-01.json.gz",
+        "satellite-jupiter-02.json.gz",
+        "satellite-jupiter-03.json.gz",
+        "satellite-jupiter-04.json.gz",
+        "satellite-jupiter-05.json.gz",
+        "satellite-jupiter-06.json.gz",
+        "satellite-jupiter-07.json.gz",
+        "satellite-jupiter-08.json.gz",
+        "satellite-jupiter-09.json.gz",
+        "satellite-jupiter-10.json.gz",
+        "satellite-jupiter-11.json.gz",
+        "satellite-jupiter-12.json.gz"
+      ],
+      "moon_fields": [
+        "east_arcsec",
+        "north_arcsec",
+        "separation_arcsec",
+        "angular_diameter_arcsec",
+        "distance_au",
+        "magnitude",
+        "range_behind_planet_km",
+        "visibility_code"
+      ],
+      "moons": [
+        "Io",
+        "Europa",
+        "Ganymede",
+        "Callisto"
+      ],
+      "parent_fields": [
+        "ra_deg",
+        "dec_deg",
+        "azimuth_deg",
+        "altitude_deg",
+        "magnitude",
+        "illuminated_percent",
+        "equatorial_diameter_arcsec",
+        "observer_longitude_iii_west_deg",
+        "observer_planetodetic_lat_deg",
+        "sun_longitude_iii_west_deg",
+        "sun_planetodetic_lat_deg",
+        "sun_position_angle_deg",
+        "pole_position_angle_deg",
+        "distance_au",
+        "light_time_minutes",
+        "phase_angle_deg",
+        "polar_diameter_arcsec",
+        "observer_planetocentric_lat_deg",
+        "sun_planetocentric_lat_deg",
+        "sun_altitude_deg",
+        "twilight",
+        "above_horizon",
+        "meets_altitude_criteria"
+      ],
+      "quantity_6_max_error_arcsec": {
+        "Callisto": 0.0007147,
+        "Europa": 0.0007273,
+        "Ganymede": 0.0007135,
+        "Io": 0.0007648
+      },
+      "reference_radii_km": [
+        71492.0,
+        66854.0
+      ],
+      "sources": [
+        {
+          "models": [
+            "Target body name: Jupiter (599)                   {source: jup365_merged}",
+            "Center body name: Earth (399)                     {source: jup365_merged}",
+            "Target pole/equ : IAU_JUPITER                     {West-longitude positive}"
+          ],
+          "query": {
+            "ANG_FORMAT": "'DEG'",
+            "APPARENT": "'AIRLESS'",
+            "CENTER": "'coord@399'",
+            "COMMAND": "'599'",
+            "COORD_TYPE": "'GEODETIC'",
+            "CSV_FORMAT": "'YES'",
+            "EPHEM_TYPE": "'OBSERVER'",
+            "EXTRA_PREC": "'YES'",
+            "MAKE_EPHEM": "'YES'",
+            "OBJ_DATA": "'NO'",
+            "QUANTITIES": "'2,4,9,10,13,14,15,16,17,20,21,24'",
+            "SITE_COORD": "'75.7804,11.2588,0.005'",
+            "START_TIME": "'2027-01-01 06:20'",
+            "STEP_SIZE": "'10 m'",
+            "STOP_TIME": "'2028-01-01 06:40'",
+            "TIME_DIGITS": "'SECONDS'",
+            "format": "text"
+          },
+          "query_sha256": "e72a8acd7b94ee31040c36d52ec7fef991ddb711dcf38ec6437665d17edd427b",
+          "response_sha256": "b46f8a1effcef451484206b999bb162547ddfe9c48737d63604f1a8e7c0ed006"
+        },
+        {
+          "models": [
+            "Target body name: Io (501)                        {source: jup365_merged}",
+            "Center body name: Earth (399)                     {source: jup365_merged}",
+            "Target pole/equ : IAU_IO                          {West-longitude positive}"
+          ],
+          "query": {
+            "ANG_FORMAT": "'DEG'",
+            "APPARENT": "'AIRLESS'",
+            "CENTER": "'coord@399'",
+            "COMMAND": "'501'",
+            "COORD_TYPE": "'GEODETIC'",
+            "CSV_FORMAT": "'YES'",
+            "EPHEM_TYPE": "'OBSERVER'",
+            "EXTRA_PREC": "'YES'",
+            "MAKE_EPHEM": "'YES'",
+            "OBJ_DATA": "'NO'",
+            "QUANTITIES": "'2,6,9,12,13,20'",
+            "SITE_COORD": "'75.7804,11.2588,0.005'",
+            "START_TIME": "'2027-01-01 06:20'",
+            "STEP_SIZE": "'10 m'",
+            "STOP_TIME": "'2028-01-01 06:40'",
+            "TIME_DIGITS": "'SECONDS'",
+            "format": "text"
+          },
+          "query_sha256": "2c0efb8ef556c01f58fa679e76ca43ab5776dd31aaa4077d8616e8c71cd58934",
+          "response_sha256": "ef9a330111077b49a5d876b0d0a6c39932cce4c3e9e1f48256985ba1dbcd7bd9"
+        },
+        {
+          "contact_epochs": 10000,
+          "models": [
+            "Target body name: Io (501)                        {source: jup365_merged}",
+            "Center body name: Earth (399)                     {source: jup365_merged}",
+            "Target pole/equ : IAU_IO                          {West-longitude positive}"
+          ],
+          "query": {
+            "ANG_FORMAT": "'DEG'",
+            "APPARENT": "'AIRLESS'",
+            "CENTER": "'coord@399'",
+            "COMMAND": "'501'",
+            "COORD_TYPE": "'GEODETIC'",
+            "CSV_FORMAT": "'YES'",
+            "EPHEM_TYPE": "'OBSERVER'",
+            "EXTRA_PREC": "'YES'",
+            "MAKE_EPHEM": "'YES'",
+            "OBJ_DATA": "'NO'",
+            "QUANTITIES": "'12'",
+            "SITE_COORD": "'75.7804,11.2588,0.005'",
+            "TIME_DIGITS": "'SECONDS'",
+            "format": "text"
+          },
+          "query_sha256": "ad7187dd07f4712b043d5723f92f691128663591ecc0da6a5ca1cf482ddf761c",
+          "response_sha256": "786486a6a6dc0781b7aaee648632c7814da9405101867b17708f24079316c31b"
+        },
+        {
+          "contact_epochs": 10000,
+          "models": [
+            "Target body name: Io (501)                        {source: jup365_merged}",
+            "Center body name: Earth (399)                     {source: jup365_merged}",
+            "Target pole/equ : IAU_IO                          {West-longitude positive}"
+          ],
+          "query": {
+            "ANG_FORMAT": "'DEG'",
+            "APPARENT": "'AIRLESS'",
+            "CENTER": "'coord@399'",
+            "COMMAND": "'501'",
+            "COORD_TYPE": "'GEODETIC'",
+            "CSV_FORMAT": "'YES'",
+            "EPHEM_TYPE": "'OBSERVER'",
+            "EXTRA_PREC": "'YES'",
+            "MAKE_EPHEM": "'YES'",
+            "OBJ_DATA": "'NO'",
+            "QUANTITIES": "'12'",
+            "SITE_COORD": "'75.7804,11.2588,0.005'",
+            "TIME_DIGITS": "'SECONDS'",
+            "format": "text"
+          },
+          "query_sha256": "93c33bbf1d1701593287d804e88d9ee52959126c5411f6a96c99fbb3a6672838",
+          "response_sha256": "d0b4e00117ff100f42ca25a4e277f0a96d3b9ac7c6b5ca52f5b7947653eae439"
+        },
+        {
+          "contact_epochs": 10000,
+          "models": [
+            "Target body name: Io (501)                        {source: jup365_merged}",
+            "Center body name: Earth (399)                     {source: jup365_merged}",
+            "Target pole/equ : IAU_IO                          {West-longitude positive}"
+          ],
+          "query": {
+            "ANG_FORMAT": "'DEG'",
+            "APPARENT": "'AIRLESS'",
+            "CENTER": "'coord@399'",
+            "COMMAND": "'501'",
+            "COORD_TYPE": "'GEODETIC'",
+            "CSV_FORMAT": "'YES'",
+            "EPHEM_TYPE": "'OBSERVER'",
+            "EXTRA_PREC": "'YES'",
+            "MAKE_EPHEM": "'YES'",
+            "OBJ_DATA": "'NO'",
+            "QUANTITIES": "'12'",
+            "SITE_COORD": "'75.7804,11.2588,0.005'",
+            "TIME_DIGITS": "'SECONDS'",
+            "format": "text"
+          },
+          "query_sha256": "e9309643fad2facad80be91d8b6c6f5b43ddf9532ad4f9eea1fa8328b028029a",
+          "response_sha256": "aaef643bba369b0c45d6f091cb33a18a1d7af7881172129883a74736d4f09ba6"
+        },
+        {
+          "contact_epochs": 10000,
+          "models": [
+            "Target body name: Io (501)                        {source: jup365_merged}",
+            "Center body name: Earth (399)                     {source: jup365_merged}",
+            "Target pole/equ : IAU_IO                          {West-longitude positive}"
+          ],
+          "query": {
+            "ANG_FORMAT": "'DEG'",
+            "APPARENT": "'AIRLESS'",
+            "CENTER": "'coord@399'",
+            "COMMAND": "'501'",
+            "COORD_TYPE": "'GEODETIC'",
+            "CSV_FORMAT": "'YES'",
+            "EPHEM_TYPE": "'OBSERVER'",
+            "EXTRA_PREC": "'YES'",
+            "MAKE_EPHEM": "'YES'",
+            "OBJ_DATA": "'NO'",
+            "QUANTITIES": "'12'",
+            "SITE_COORD": "'75.7804,11.2588,0.005'",
+            "TIME_DIGITS": "'SECONDS'",
+            "format": "text"
+          },
+          "query_sha256": "50ce50253d8c21ded0b9c4ff0b27bbccf6628c89e232e557813dc67fb8345ed4",
+          "response_sha256": "59b410809332300194cb16c4514cbc327ae8ffc143e6442c18bf3c30fb376421"
+        },
+        {
+          "contact_epochs": 4775,
+          "models": [
+            "Target body name: Io (501)                        {source: jup365_merged}",
+            "Center body name: Earth (399)                     {source: jup365_merged}",
+            "Target pole/equ : IAU_IO                          {West-longitude positive}"
+          ],
+          "query": {
+            "ANG_FORMAT": "'DEG'",
+            "APPARENT": "'AIRLESS'",
+            "CENTER": "'coord@399'",
+            "COMMAND": "'501'",
+            "COORD_TYPE": "'GEODETIC'",
+            "CSV_FORMAT": "'YES'",
+            "EPHEM_TYPE": "'OBSERVER'",
+            "EXTRA_PREC": "'YES'",
+            "MAKE_EPHEM": "'YES'",
+            "OBJ_DATA": "'NO'",
+            "QUANTITIES": "'12'",
+            "SITE_COORD": "'75.7804,11.2588,0.005'",
+            "TIME_DIGITS": "'SECONDS'",
+            "format": "text"
+          },
+          "query_sha256": "bd0e707dbea613fb9c12a137181f7a9403fca05681ae402890e6b36749187f4f",
+          "response_sha256": "4b16416f92d22c67b4abf50bed2236f83c2d6732dbe6026581227dfa16643ef8"
+        },
+        {
+          "models": [
+            "Target body name: Europa (502)                    {source: jup365_merged}",
+            "Center body name: Earth (399)                     {source: jup365_merged}",
+            "Target pole/equ : IAU_EUROPA                      {West-longitude positive}"
+          ],
+          "query": {
+            "ANG_FORMAT": "'DEG'",
+            "APPARENT": "'AIRLESS'",
+            "CENTER": "'coord@399'",
+            "COMMAND": "'502'",
+            "COORD_TYPE": "'GEODETIC'",
+            "CSV_FORMAT": "'YES'",
+            "EPHEM_TYPE": "'OBSERVER'",
+            "EXTRA_PREC": "'YES'",
+            "MAKE_EPHEM": "'YES'",
+            "OBJ_DATA": "'NO'",
+            "QUANTITIES": "'2,6,9,12,13,20'",
+            "SITE_COORD": "'75.7804,11.2588,0.005'",
+            "START_TIME": "'2027-01-01 06:20'",
+            "STEP_SIZE": "'10 m'",
+            "STOP_TIME": "'2028-01-01 06:40'",
+            "TIME_DIGITS": "'SECONDS'",
+            "format": "text"
+          },
+          "query_sha256": "8f21bd18ccc244b70439c79b5e192395675ef18b65d970c3f33f836b42ca2a02",
+          "response_sha256": "1a485a6aee5bf209583db03c704b4af926b636b581010ebf92a2174d1245e182"
+        },
+        {
+          "contact_epochs": 10000,
+          "models": [
+            "Target body name: Europa (502)                    {source: jup365_merged}",
+            "Center body name: Earth (399)                     {source: jup365_merged}",
+            "Target pole/equ : IAU_EUROPA                      {West-longitude positive}"
+          ],
+          "query": {
+            "ANG_FORMAT": "'DEG'",
+            "APPARENT": "'AIRLESS'",
+            "CENTER": "'coord@399'",
+            "COMMAND": "'502'",
+            "COORD_TYPE": "'GEODETIC'",
+            "CSV_FORMAT": "'YES'",
+            "EPHEM_TYPE": "'OBSERVER'",
+            "EXTRA_PREC": "'YES'",
+            "MAKE_EPHEM": "'YES'",
+            "OBJ_DATA": "'NO'",
+            "QUANTITIES": "'12'",
+            "SITE_COORD": "'75.7804,11.2588,0.005'",
+            "TIME_DIGITS": "'SECONDS'",
+            "format": "text"
+          },
+          "query_sha256": "6a98c9094e980127d9bf1d65f6362d5a14f99cb3f018776fa7aa608cf90ae221",
+          "response_sha256": "c02ee170b22c0495e10d5130b8bc0df18b3d4f85d15e6f5715fff19063ce3e94"
+        },
+        {
+          "contact_epochs": 10000,
+          "models": [
+            "Target body name: Europa (502)                    {source: jup365_merged}",
+            "Center body name: Earth (399)                     {source: jup365_merged}",
+            "Target pole/equ : IAU_EUROPA                      {West-longitude positive}"
+          ],
+          "query": {
+            "ANG_FORMAT": "'DEG'",
+            "APPARENT": "'AIRLESS'",
+            "CENTER": "'coord@399'",
+            "COMMAND": "'502'",
+            "COORD_TYPE": "'GEODETIC'",
+            "CSV_FORMAT": "'YES'",
+            "EPHEM_TYPE": "'OBSERVER'",
+            "EXTRA_PREC": "'YES'",
+            "MAKE_EPHEM": "'YES'",
+            "OBJ_DATA": "'NO'",
+            "QUANTITIES": "'12'",
+            "SITE_COORD": "'75.7804,11.2588,0.005'",
+            "TIME_DIGITS": "'SECONDS'",
+            "format": "text"
+          },
+          "query_sha256": "4393490222ccae3bfda4f7fc469aabfe878d2e6767dff118771c2bdc78ecb69e",
+          "response_sha256": "4ad8fbd9a616873a877547031f0b5ff201df056bcf11a43a6297c3ba955a5a8d"
+        },
+        {
+          "contact_epochs": 2779,
+          "models": [
+            "Target body name: Europa (502)                    {source: jup365_merged}",
+            "Center body name: Earth (399)                     {source: jup365_merged}",
+            "Target pole/equ : IAU_EUROPA                      {West-longitude positive}"
+          ],
+          "query": {
+            "ANG_FORMAT": "'DEG'",
+            "APPARENT": "'AIRLESS'",
+            "CENTER": "'coord@399'",
+            "COMMAND": "'502'",
+            "COORD_TYPE": "'GEODETIC'",
+            "CSV_FORMAT": "'YES'",
+            "EPHEM_TYPE": "'OBSERVER'",
+            "EXTRA_PREC": "'YES'",
+            "MAKE_EPHEM": "'YES'",
+            "OBJ_DATA": "'NO'",
+            "QUANTITIES": "'12'",
+            "SITE_COORD": "'75.7804,11.2588,0.005'",
+            "TIME_DIGITS": "'SECONDS'",
+            "format": "text"
+          },
+          "query_sha256": "8eeb6b81005c5d405103ef322fdb603a214031a24c54a6c7383f4b000f661b05",
+          "response_sha256": "b6fff18adeb47f90aa71b18a1032b99e603b7f511d7f2d95622d27bf38790296"
+        },
+        {
+          "models": [
+            "Target body name: Ganymede (503)                  {source: jup365_merged}",
+            "Center body name: Earth (399)                     {source: jup365_merged}",
+            "Target pole/equ : IAU_GANYMEDE                    {West-longitude positive}"
+          ],
+          "query": {
+            "ANG_FORMAT": "'DEG'",
+            "APPARENT": "'AIRLESS'",
+            "CENTER": "'coord@399'",
+            "COMMAND": "'503'",
+            "COORD_TYPE": "'GEODETIC'",
+            "CSV_FORMAT": "'YES'",
+            "EPHEM_TYPE": "'OBSERVER'",
+            "EXTRA_PREC": "'YES'",
+            "MAKE_EPHEM": "'YES'",
+            "OBJ_DATA": "'NO'",
+            "QUANTITIES": "'2,6,9,12,13,20'",
+            "SITE_COORD": "'75.7804,11.2588,0.005'",
+            "START_TIME": "'2027-01-01 06:20'",
+            "STEP_SIZE": "'10 m'",
+            "STOP_TIME": "'2028-01-01 06:40'",
+            "TIME_DIGITS": "'SECONDS'",
+            "format": "text"
+          },
+          "query_sha256": "fb60b453d2260c469bbd65ac799b1628f40a3f1b9417673b6a7ba593ea350b93",
+          "response_sha256": "2fd3491043058713f4ecca90714b7a7ead227401bc7f4da71648ab4a66008650"
+        },
+        {
+          "contact_epochs": 10000,
+          "models": [
+            "Target body name: Ganymede (503)                  {source: jup365_merged}",
+            "Center body name: Earth (399)                     {source: jup365_merged}",
+            "Target pole/equ : IAU_GANYMEDE                    {West-longitude positive}"
+          ],
+          "query": {
+            "ANG_FORMAT": "'DEG'",
+            "APPARENT": "'AIRLESS'",
+            "CENTER": "'coord@399'",
+            "COMMAND": "'503'",
+            "COORD_TYPE": "'GEODETIC'",
+            "CSV_FORMAT": "'YES'",
+            "EPHEM_TYPE": "'OBSERVER'",
+            "EXTRA_PREC": "'YES'",
+            "MAKE_EPHEM": "'YES'",
+            "OBJ_DATA": "'NO'",
+            "QUANTITIES": "'12'",
+            "SITE_COORD": "'75.7804,11.2588,0.005'",
+            "TIME_DIGITS": "'SECONDS'",
+            "format": "text"
+          },
+          "query_sha256": "a625e8ba62f1cfe84dafb6b4971903200f945c1b9755c77d011020f051e26c66",
+          "response_sha256": "b1a36c6a18ca225ae7fda8edd564ad364ed2f001a46b3a51714e6ceecd2ace78"
+        },
+        {
+          "contact_epochs": 1511,
+          "models": [
+            "Target body name: Ganymede (503)                  {source: jup365_merged}",
+            "Center body name: Earth (399)                     {source: jup365_merged}",
+            "Target pole/equ : IAU_GANYMEDE                    {West-longitude positive}"
+          ],
+          "query": {
+            "ANG_FORMAT": "'DEG'",
+            "APPARENT": "'AIRLESS'",
+            "CENTER": "'coord@399'",
+            "COMMAND": "'503'",
+            "COORD_TYPE": "'GEODETIC'",
+            "CSV_FORMAT": "'YES'",
+            "EPHEM_TYPE": "'OBSERVER'",
+            "EXTRA_PREC": "'YES'",
+            "MAKE_EPHEM": "'YES'",
+            "OBJ_DATA": "'NO'",
+            "QUANTITIES": "'12'",
+            "SITE_COORD": "'75.7804,11.2588,0.005'",
+            "TIME_DIGITS": "'SECONDS'",
+            "format": "text"
+          },
+          "query_sha256": "060f6dd7c251bf61d04b9d74796a444a3781a2213bb633090734c8142274f78f",
+          "response_sha256": "9e09f538ea299f2562da568e880c175900b47e3bca35619d6ad0e06d7e052954"
+        },
+        {
+          "models": [
+            "Target body name: Callisto (504)                  {source: jup365_merged}",
+            "Center body name: Earth (399)                     {source: jup365_merged}",
+            "Target pole/equ : IAU_CALLISTO                    {West-longitude positive}"
+          ],
+          "query": {
+            "ANG_FORMAT": "'DEG'",
+            "APPARENT": "'AIRLESS'",
+            "CENTER": "'coord@399'",
+            "COMMAND": "'504'",
+            "COORD_TYPE": "'GEODETIC'",
+            "CSV_FORMAT": "'YES'",
+            "EPHEM_TYPE": "'OBSERVER'",
+            "EXTRA_PREC": "'YES'",
+            "MAKE_EPHEM": "'YES'",
+            "OBJ_DATA": "'NO'",
+            "QUANTITIES": "'2,6,9,12,13,20'",
+            "SITE_COORD": "'75.7804,11.2588,0.005'",
+            "START_TIME": "'2027-01-01 06:20'",
+            "STEP_SIZE": "'10 m'",
+            "STOP_TIME": "'2028-01-01 06:40'",
+            "TIME_DIGITS": "'SECONDS'",
+            "format": "text"
+          },
+          "query_sha256": "511efb88d52be36c7d37c0e5e236f6d94d9b66dd2908e2dece1c233661b8f6e6",
+          "response_sha256": "3c1b59f3737ec8628609d7b5c602d673e7a9d76bd75642668b13341cef0e61d6"
+        },
+        {
+          "contact_epochs": 5580,
+          "models": [
+            "Target body name: Callisto (504)                  {source: jup365_merged}",
+            "Center body name: Earth (399)                     {source: jup365_merged}",
+            "Target pole/equ : IAU_CALLISTO                    {West-longitude positive}"
+          ],
+          "query": {
+            "ANG_FORMAT": "'DEG'",
+            "APPARENT": "'AIRLESS'",
+            "CENTER": "'coord@399'",
+            "COMMAND": "'504'",
+            "COORD_TYPE": "'GEODETIC'",
+            "CSV_FORMAT": "'YES'",
+            "EPHEM_TYPE": "'OBSERVER'",
+            "EXTRA_PREC": "'YES'",
+            "MAKE_EPHEM": "'YES'",
+            "OBJ_DATA": "'NO'",
+            "QUANTITIES": "'12'",
+            "SITE_COORD": "'75.7804,11.2588,0.005'",
+            "TIME_DIGITS": "'SECONDS'",
+            "format": "text"
+          },
+          "query_sha256": "cdd5c889b85db09c31b724eba6072008fe1380d09e9e37778f319003a41783a6",
+          "response_sha256": "dd1087b44eee9ad923db99740551815235564557715b5fbc009b6f1f2540e655"
+        }
+      ]
+    },
+    "saturn": {
+      "months": [
+        "satellite-saturn-01.json.gz",
+        "satellite-saturn-02.json.gz",
+        "satellite-saturn-03.json.gz",
+        "satellite-saturn-04.json.gz",
+        "satellite-saturn-05.json.gz",
+        "satellite-saturn-06.json.gz",
+        "satellite-saturn-07.json.gz",
+        "satellite-saturn-08.json.gz",
+        "satellite-saturn-09.json.gz",
+        "satellite-saturn-10.json.gz",
+        "satellite-saturn-11.json.gz",
+        "satellite-saturn-12.json.gz"
+      ],
+      "moon_fields": [
+        "east_arcsec",
+        "north_arcsec",
+        "separation_arcsec",
+        "angular_diameter_arcsec",
+        "distance_au",
+        "magnitude",
+        "range_behind_planet_km",
+        "visibility_code"
+      ],
+      "moons": [
+        "Enceladus",
+        "Tethys",
+        "Dione",
+        "Rhea",
+        "Titan",
+        "Iapetus"
+      ],
+      "parent_fields": [
+        "ra_deg",
+        "dec_deg",
+        "azimuth_deg",
+        "altitude_deg",
+        "magnitude",
+        "illuminated_percent",
+        "equatorial_diameter_arcsec",
+        "observer_longitude_iii_west_deg",
+        "observer_planetodetic_lat_deg",
+        "sun_longitude_iii_west_deg",
+        "sun_planetodetic_lat_deg",
+        "sun_position_angle_deg",
+        "pole_position_angle_deg",
+        "distance_au",
+        "light_time_minutes",
+        "phase_angle_deg",
+        "polar_diameter_arcsec",
+        "observer_planetocentric_lat_deg",
+        "sun_planetocentric_lat_deg",
+        "sun_altitude_deg",
+        "twilight",
+        "above_horizon",
+        "meets_altitude_criteria"
+      ],
+      "quantity_6_max_error_arcsec": {
+        "Dione": 0.0007059,
+        "Enceladus": 0.0007058,
+        "Iapetus": 0.0007047,
+        "Rhea": 0.0007051,
+        "Tethys": 0.0007061,
+        "Titan": 0.0007078
+      },
+      "reference_radii_km": [
+        60268.0,
+        54364.0
+      ],
+      "rings_km": {
+        "A": [
+          122340,
+          136780
+        ],
+        "B": [
+          91975,
+          117507
+        ],
+        "C": [
+          74658,
+          91975
+        ]
+      },
+      "sources": [
+        {
+          "models": [
+            "Target body name: Saturn (699)                    {source: sat441l}",
+            "Center body name: Earth (399)                     {source: DE441}",
+            "Target pole/equ : IAU_SATURN                      {West-longitude positive}"
+          ],
+          "query": {
+            "ANG_FORMAT": "'DEG'",
+            "APPARENT": "'AIRLESS'",
+            "CENTER": "'coord@399'",
+            "COMMAND": "'699'",
+            "COORD_TYPE": "'GEODETIC'",
+            "CSV_FORMAT": "'YES'",
+            "EPHEM_TYPE": "'OBSERVER'",
+            "EXTRA_PREC": "'YES'",
+            "MAKE_EPHEM": "'YES'",
+            "OBJ_DATA": "'NO'",
+            "QUANTITIES": "'2,4,9,10,13,14,15,16,17,20,21,24'",
+            "SITE_COORD": "'75.7804,11.2588,0.005'",
+            "START_TIME": "'2027-01-01 06:20'",
+            "STEP_SIZE": "'10 m'",
+            "STOP_TIME": "'2028-01-01 06:40'",
+            "TIME_DIGITS": "'SECONDS'",
+            "format": "text"
+          },
+          "query_sha256": "5af4f38cbc8a432e037057a9a6cf9b54b6995c95a7532644e80a9e788c89acf2",
+          "response_sha256": "cb77c6eae08b35995c17c286b0808b8dcc00b611abe4c61dc083c1f3629ad5c2"
+        },
+        {
+          "models": [
+            "Target body name: Enceladus (602)                 {source: sat441l}",
+            "Center body name: Earth (399)                     {source: DE441}",
+            "Target pole/equ : IAU_ENCELADUS                   {West-longitude positive}"
+          ],
+          "query": {
+            "ANG_FORMAT": "'DEG'",
+            "APPARENT": "'AIRLESS'",
+            "CENTER": "'coord@399'",
+            "COMMAND": "'602'",
+            "COORD_TYPE": "'GEODETIC'",
+            "CSV_FORMAT": "'YES'",
+            "EPHEM_TYPE": "'OBSERVER'",
+            "EXTRA_PREC": "'YES'",
+            "MAKE_EPHEM": "'YES'",
+            "OBJ_DATA": "'NO'",
+            "QUANTITIES": "'2,6,9,12,13,20'",
+            "SITE_COORD": "'75.7804,11.2588,0.005'",
+            "START_TIME": "'2027-01-01 06:20'",
+            "STEP_SIZE": "'10 m'",
+            "STOP_TIME": "'2028-01-01 06:40'",
+            "TIME_DIGITS": "'SECONDS'",
+            "format": "text"
+          },
+          "query_sha256": "381660e2224af981e67eed41dbd67ff776202fc98d26ffb3bc17e8ce39fa6854",
+          "response_sha256": "0c85d43a41a456cbd30b5a11ceaf56470ee71ee4588b5fb25eb38f78099b5893"
+        },
+        {
+          "contact_epochs": 10000,
+          "models": [
+            "Target body name: Enceladus (602)                 {source: sat441l}",
+            "Center body name: Earth (399)                     {source: DE441}",
+            "Target pole/equ : IAU_ENCELADUS                   {West-longitude positive}"
+          ],
+          "query": {
+            "ANG_FORMAT": "'DEG'",
+            "APPARENT": "'AIRLESS'",
+            "CENTER": "'coord@399'",
+            "COMMAND": "'602'",
+            "COORD_TYPE": "'GEODETIC'",
+            "CSV_FORMAT": "'YES'",
+            "EPHEM_TYPE": "'OBSERVER'",
+            "EXTRA_PREC": "'YES'",
+            "MAKE_EPHEM": "'YES'",
+            "OBJ_DATA": "'NO'",
+            "QUANTITIES": "'12'",
+            "SITE_COORD": "'75.7804,11.2588,0.005'",
+            "TIME_DIGITS": "'SECONDS'",
+            "format": "text"
+          },
+          "query_sha256": "31baebe4833ea9fcc1ab1c6715c2ee8eb3757d56bb94b6fe77d91211904dfc49",
+          "response_sha256": "6b699560dc810323496f3d08ade6a4024fa0ee36510196b353ff86781fd9418e"
+        },
+        {
+          "contact_epochs": 10000,
+          "models": [
+            "Target body name: Enceladus (602)                 {source: sat441l}",
+            "Center body name: Earth (399)                     {source: DE441}",
+            "Target pole/equ : IAU_ENCELADUS                   {West-longitude positive}"
+          ],
+          "query": {
+            "ANG_FORMAT": "'DEG'",
+            "APPARENT": "'AIRLESS'",
+            "CENTER": "'coord@399'",
+            "COMMAND": "'602'",
+            "COORD_TYPE": "'GEODETIC'",
+            "CSV_FORMAT": "'YES'",
+            "EPHEM_TYPE": "'OBSERVER'",
+            "EXTRA_PREC": "'YES'",
+            "MAKE_EPHEM": "'YES'",
+            "OBJ_DATA": "'NO'",
+            "QUANTITIES": "'12'",
+            "SITE_COORD": "'75.7804,11.2588,0.005'",
+            "TIME_DIGITS": "'SECONDS'",
+            "format": "text"
+          },
+          "query_sha256": "82490bbee701d57a4bf1355a68d54548c212899493445d4f9c11c337215c3e96",
+          "response_sha256": "47320742a92cf4182d05f47a775030ae559e2be19756a7d9eef00edad2d0121d"
+        },
+        {
+          "contact_epochs": 10000,
+          "models": [
+            "Target body name: Enceladus (602)                 {source: sat441l}",
+            "Center body name: Earth (399)                     {source: DE441}",
+            "Target pole/equ : IAU_ENCELADUS                   {West-longitude positive}"
+          ],
+          "query": {
+            "ANG_FORMAT": "'DEG'",
+            "APPARENT": "'AIRLESS'",
+            "CENTER": "'coord@399'",
+            "COMMAND": "'602'",
+            "COORD_TYPE": "'GEODETIC'",
+            "CSV_FORMAT": "'YES'",
+            "EPHEM_TYPE": "'OBSERVER'",
+            "EXTRA_PREC": "'YES'",
+            "MAKE_EPHEM": "'YES'",
+            "OBJ_DATA": "'NO'",
+            "QUANTITIES": "'12'",
+            "SITE_COORD": "'75.7804,11.2588,0.005'",
+            "TIME_DIGITS": "'SECONDS'",
+            "format": "text"
+          },
+          "query_sha256": "d63b90105549381813a62e7afa44e11ec898b99c6d7e868e9353bcdf6f1fa04f",
+          "response_sha256": "1eaf4019c5bccc2e23bda43b1384a3f077bab20d6ee83566f2c2ab16423134a4"
+        },
+        {
+          "contact_epochs": 10000,
+          "models": [
+            "Target body name: Enceladus (602)                 {source: sat441l}",
+            "Center body name: Earth (399)                     {source: DE441}",
+            "Target pole/equ : IAU_ENCELADUS                   {West-longitude positive}"
+          ],
+          "query": {
+            "ANG_FORMAT": "'DEG'",
+            "APPARENT": "'AIRLESS'",
+            "CENTER": "'coord@399'",
+            "COMMAND": "'602'",
+            "COORD_TYPE": "'GEODETIC'",
+            "CSV_FORMAT": "'YES'",
+            "EPHEM_TYPE": "'OBSERVER'",
+            "EXTRA_PREC": "'YES'",
+            "MAKE_EPHEM": "'YES'",
+            "OBJ_DATA": "'NO'",
+            "QUANTITIES": "'12'",
+            "SITE_COORD": "'75.7804,11.2588,0.005'",
+            "TIME_DIGITS": "'SECONDS'",
+            "format": "text"
+          },
+          "query_sha256": "7587a7b52b91876037df3934232d683cdbec4d9a05c94b14e589bc445523be00",
+          "response_sha256": "8cf3c3711ce9966bbc788bdb499d2f35508529d1c33473ed5ea37f9e26705ebf"
+        },
+        {
+          "contact_epochs": 10000,
+          "models": [
+            "Target body name: Enceladus (602)                 {source: sat441l}",
+            "Center body name: Earth (399)                     {source: DE441}",
+            "Target pole/equ : IAU_ENCELADUS                   {West-longitude positive}"
+          ],
+          "query": {
+            "ANG_FORMAT": "'DEG'",
+            "APPARENT": "'AIRLESS'",
+            "CENTER": "'coord@399'",
+            "COMMAND": "'602'",
+            "COORD_TYPE": "'GEODETIC'",
+            "CSV_FORMAT": "'YES'",
+            "EPHEM_TYPE": "'OBSERVER'",
+            "EXTRA_PREC": "'YES'",
+            "MAKE_EPHEM": "'YES'",
+            "OBJ_DATA": "'NO'",
+            "QUANTITIES": "'12'",
+            "SITE_COORD": "'75.7804,11.2588,0.005'",
+            "TIME_DIGITS": "'SECONDS'",
+            "format": "text"
+          },
+          "query_sha256": "64938a2707a979c516092b9c7721a8a04c31535d663663aba77d1db2f64c37ab",
+          "response_sha256": "357e63001b616813a2932b90513d4b38a61f734f87c8fada2079a2d463d44a88"
+        },
+        {
+          "contact_epochs": 10000,
+          "models": [
+            "Target body name: Enceladus (602)                 {source: sat441l}",
+            "Center body name: Earth (399)                     {source: DE441}",
+            "Target pole/equ : IAU_ENCELADUS                   {West-longitude positive}"
+          ],
+          "query": {
+            "ANG_FORMAT": "'DEG'",
+            "APPARENT": "'AIRLESS'",
+            "CENTER": "'coord@399'",
+            "COMMAND": "'602'",
+            "COORD_TYPE": "'GEODETIC'",
+            "CSV_FORMAT": "'YES'",
+            "EPHEM_TYPE": "'OBSERVER'",
+            "EXTRA_PREC": "'YES'",
+            "MAKE_EPHEM": "'YES'",
+            "OBJ_DATA": "'NO'",
+            "QUANTITIES": "'12'",
+            "SITE_COORD": "'75.7804,11.2588,0.005'",
+            "TIME_DIGITS": "'SECONDS'",
+            "format": "text"
+          },
+          "query_sha256": "c44150139f0adf37b7e777b8b770d673f929d2b8c151f76579bca1ba3bbce3be",
+          "response_sha256": "c8facb67dba0767e842e2f3b6ba334b7120abd3a63a2c97799fdf8ffacb0e422"
+        },
+        {
+          "contact_epochs": 5664,
+          "models": [
+            "Target body name: Enceladus (602)                 {source: sat441l}",
+            "Center body name: Earth (399)                     {source: DE441}",
+            "Target pole/equ : IAU_ENCELADUS                   {West-longitude positive}"
+          ],
+          "query": {
+            "ANG_FORMAT": "'DEG'",
+            "APPARENT": "'AIRLESS'",
+            "CENTER": "'coord@399'",
+            "COMMAND": "'602'",
+            "COORD_TYPE": "'GEODETIC'",
+            "CSV_FORMAT": "'YES'",
+            "EPHEM_TYPE": "'OBSERVER'",
+            "EXTRA_PREC": "'YES'",
+            "MAKE_EPHEM": "'YES'",
+            "OBJ_DATA": "'NO'",
+            "QUANTITIES": "'12'",
+            "SITE_COORD": "'75.7804,11.2588,0.005'",
+            "TIME_DIGITS": "'SECONDS'",
+            "format": "text"
+          },
+          "query_sha256": "022cd8633b87f2961033618f9ab3ebad35c5a9ba2386a3da17385c612fd66901",
+          "response_sha256": "dec5f65828f4a0ef89a1bb10afd65c87c26ba9d07cec0a5346aaf121e454eac8"
+        },
+        {
+          "models": [
+            "Target body name: Tethys (603)                    {source: sat441l}",
+            "Center body name: Earth (399)                     {source: DE441}",
+            "Target pole/equ : IAU_TETHYS                      {West-longitude positive}"
+          ],
+          "query": {
+            "ANG_FORMAT": "'DEG'",
+            "APPARENT": "'AIRLESS'",
+            "CENTER": "'coord@399'",
+            "COMMAND": "'603'",
+            "COORD_TYPE": "'GEODETIC'",
+            "CSV_FORMAT": "'YES'",
+            "EPHEM_TYPE": "'OBSERVER'",
+            "EXTRA_PREC": "'YES'",
+            "MAKE_EPHEM": "'YES'",
+            "OBJ_DATA": "'NO'",
+            "QUANTITIES": "'2,6,9,12,13,20'",
+            "SITE_COORD": "'75.7804,11.2588,0.005'",
+            "START_TIME": "'2027-01-01 06:20'",
+            "STEP_SIZE": "'10 m'",
+            "STOP_TIME": "'2028-01-01 06:40'",
+            "TIME_DIGITS": "'SECONDS'",
+            "format": "text"
+          },
+          "query_sha256": "4e05c848b6b1acc957b5e5bd22c517c3ae9f1c4dc3088d61ac677b649f90b22e",
+          "response_sha256": "3b08f2dfb45fd289f95c0df9b93459fca419ef424b1e7f82b05f6c795675dc68"
+        },
+        {
+          "contact_epochs": 10000,
+          "models": [
+            "Target body name: Tethys (603)                    {source: sat441l}",
+            "Center body name: Earth (399)                     {source: DE441}",
+            "Target pole/equ : IAU_TETHYS                      {West-longitude positive}"
+          ],
+          "query": {
+            "ANG_FORMAT": "'DEG'",
+            "APPARENT": "'AIRLESS'",
+            "CENTER": "'coord@399'",
+            "COMMAND": "'603'",
+            "COORD_TYPE": "'GEODETIC'",
+            "CSV_FORMAT": "'YES'",
+            "EPHEM_TYPE": "'OBSERVER'",
+            "EXTRA_PREC": "'YES'",
+            "MAKE_EPHEM": "'YES'",
+            "OBJ_DATA": "'NO'",
+            "QUANTITIES": "'12'",
+            "SITE_COORD": "'75.7804,11.2588,0.005'",
+            "TIME_DIGITS": "'SECONDS'",
+            "format": "text"
+          },
+          "query_sha256": "76eff87b872b9dd1776b2b0aff3643e399ff8adcadd909e846a979eedf18375f",
+          "response_sha256": "7c2b74996c73e2a3f66af2107e5967b30c190dea7ef77b1d80d415c6e6eda031"
+        },
+        {
+          "contact_epochs": 10000,
+          "models": [
+            "Target body name: Tethys (603)                    {source: sat441l}",
+            "Center body name: Earth (399)                     {source: DE441}",
+            "Target pole/equ : IAU_TETHYS                      {West-longitude positive}"
+          ],
+          "query": {
+            "ANG_FORMAT": "'DEG'",
+            "APPARENT": "'AIRLESS'",
+            "CENTER": "'coord@399'",
+            "COMMAND": "'603'",
+            "COORD_TYPE": "'GEODETIC'",
+            "CSV_FORMAT": "'YES'",
+            "EPHEM_TYPE": "'OBSERVER'",
+            "EXTRA_PREC": "'YES'",
+            "MAKE_EPHEM": "'YES'",
+            "OBJ_DATA": "'NO'",
+            "QUANTITIES": "'12'",
+            "SITE_COORD": "'75.7804,11.2588,0.005'",
+            "TIME_DIGITS": "'SECONDS'",
+            "format": "text"
+          },
+          "query_sha256": "11b2ca9ce8d70544e5380347b5197d5c9379378d1a08bad4929e7382c24737d9",
+          "response_sha256": "c126fe7424eaa6e38f900b2b64cc3903b7f9ae8f68db6dd24cfeac601882a0cf"
+        },
+        {
+          "contact_epochs": 10000,
+          "models": [
+            "Target body name: Tethys (603)                    {source: sat441l}",
+            "Center body name: Earth (399)                     {source: DE441}",
+            "Target pole/equ : IAU_TETHYS                      {West-longitude positive}"
+          ],
+          "query": {
+            "ANG_FORMAT": "'DEG'",
+            "APPARENT": "'AIRLESS'",
+            "CENTER": "'coord@399'",
+            "COMMAND": "'603'",
+            "COORD_TYPE": "'GEODETIC'",
+            "CSV_FORMAT": "'YES'",
+            "EPHEM_TYPE": "'OBSERVER'",
+            "EXTRA_PREC": "'YES'",
+            "MAKE_EPHEM": "'YES'",
+            "OBJ_DATA": "'NO'",
+            "QUANTITIES": "'12'",
+            "SITE_COORD": "'75.7804,11.2588,0.005'",
+            "TIME_DIGITS": "'SECONDS'",
+            "format": "text"
+          },
+          "query_sha256": "d5d47dc23f0bee0fca6e3fb488f0c4c0aa93fdc99f56febfcc841437439493a9",
+          "response_sha256": "68fd6550ee7b717b69503d7e300c96b1506fe3dcfc03eae3b2776d7a3de07940"
+        },
+        {
+          "contact_epochs": 6441,
+          "models": [
+            "Target body name: Tethys (603)                    {source: sat441l}",
+            "Center body name: Earth (399)                     {source: DE441}",
+            "Target pole/equ : IAU_TETHYS                      {West-longitude positive}"
+          ],
+          "query": {
+            "ANG_FORMAT": "'DEG'",
+            "APPARENT": "'AIRLESS'",
+            "CENTER": "'coord@399'",
+            "COMMAND": "'603'",
+            "COORD_TYPE": "'GEODETIC'",
+            "CSV_FORMAT": "'YES'",
+            "EPHEM_TYPE": "'OBSERVER'",
+            "EXTRA_PREC": "'YES'",
+            "MAKE_EPHEM": "'YES'",
+            "OBJ_DATA": "'NO'",
+            "QUANTITIES": "'12'",
+            "SITE_COORD": "'75.7804,11.2588,0.005'",
+            "TIME_DIGITS": "'SECONDS'",
+            "format": "text"
+          },
+          "query_sha256": "809691d34fe60478054ab5c30444fa1f95b1ca5dfbaad8cfe87e0bced28f644d",
+          "response_sha256": "ae44e7c098ad59ab141aa8bc98b6326445eeb62ff4facacf4f51420c1ce0161c"
+        },
+        {
+          "models": [
+            "Target body name: Dione (604)                     {source: sat441l}",
+            "Center body name: Earth (399)                     {source: DE441}",
+            "Target pole/equ : IAU_DIONE                       {West-longitude positive}"
+          ],
+          "query": {
+            "ANG_FORMAT": "'DEG'",
+            "APPARENT": "'AIRLESS'",
+            "CENTER": "'coord@399'",
+            "COMMAND": "'604'",
+            "COORD_TYPE": "'GEODETIC'",
+            "CSV_FORMAT": "'YES'",
+            "EPHEM_TYPE": "'OBSERVER'",
+            "EXTRA_PREC": "'YES'",
+            "MAKE_EPHEM": "'YES'",
+            "OBJ_DATA": "'NO'",
+            "QUANTITIES": "'2,6,9,12,13,20'",
+            "SITE_COORD": "'75.7804,11.2588,0.005'",
+            "START_TIME": "'2027-01-01 06:20'",
+            "STEP_SIZE": "'10 m'",
+            "STOP_TIME": "'2028-01-01 06:40'",
+            "TIME_DIGITS": "'SECONDS'",
+            "format": "text"
+          },
+          "query_sha256": "c5eaa8f0c5021f95bb338fbbfe850d70673349011bea99bd9671d5e99668431f",
+          "response_sha256": "949e0b0a1a4a9f5dffe23bb2bf96c3aada08f1a4584477e17f98416961886f38"
+        },
+        {
+          "contact_epochs": 7785,
+          "models": [
+            "Target body name: Dione (604)                     {source: sat441l}",
+            "Center body name: Earth (399)                     {source: DE441}",
+            "Target pole/equ : IAU_DIONE                       {West-longitude positive}"
+          ],
+          "query": {
+            "ANG_FORMAT": "'DEG'",
+            "APPARENT": "'AIRLESS'",
+            "CENTER": "'coord@399'",
+            "COMMAND": "'604'",
+            "COORD_TYPE": "'GEODETIC'",
+            "CSV_FORMAT": "'YES'",
+            "EPHEM_TYPE": "'OBSERVER'",
+            "EXTRA_PREC": "'YES'",
+            "MAKE_EPHEM": "'YES'",
+            "OBJ_DATA": "'NO'",
+            "QUANTITIES": "'12'",
+            "SITE_COORD": "'75.7804,11.2588,0.005'",
+            "TIME_DIGITS": "'SECONDS'",
+            "format": "text"
+          },
+          "query_sha256": "bc85fddafcff6dd437b580b0171efbb6e61de66c2d841b33450cb76a9e814fe3",
+          "response_sha256": "1b164facde5dc636d1ed615fcfca55767c760b07d6008e3e0c0da009b93818a9"
+        },
+        {
+          "models": [
+            "Target body name: Rhea (605)                      {source: sat441l}",
+            "Center body name: Earth (399)                     {source: DE441}",
+            "Target pole/equ : IAU_RHEA                        {West-longitude positive}"
+          ],
+          "query": {
+            "ANG_FORMAT": "'DEG'",
+            "APPARENT": "'AIRLESS'",
+            "CENTER": "'coord@399'",
+            "COMMAND": "'605'",
+            "COORD_TYPE": "'GEODETIC'",
+            "CSV_FORMAT": "'YES'",
+            "EPHEM_TYPE": "'OBSERVER'",
+            "EXTRA_PREC": "'YES'",
+            "MAKE_EPHEM": "'YES'",
+            "OBJ_DATA": "'NO'",
+            "QUANTITIES": "'2,6,9,12,13,20'",
+            "SITE_COORD": "'75.7804,11.2588,0.005'",
+            "START_TIME": "'2027-01-01 06:20'",
+            "STEP_SIZE": "'10 m'",
+            "STOP_TIME": "'2028-01-01 06:40'",
+            "TIME_DIGITS": "'SECONDS'",
+            "format": "text"
+          },
+          "query_sha256": "56666b07e2ab3ee4ed2f947183a6bd63d7daefef9fb09b57a57271c8e9efcafc",
+          "response_sha256": "4a71f95a6b8de97ede09dbbf8748840251657d5468d1370692c500a5e083bb10"
+        },
+        {
+          "contact_epochs": 1422,
+          "models": [
+            "Target body name: Rhea (605)                      {source: sat441l}",
+            "Center body name: Earth (399)                     {source: DE441}",
+            "Target pole/equ : IAU_RHEA                        {West-longitude positive}"
+          ],
+          "query": {
+            "ANG_FORMAT": "'DEG'",
+            "APPARENT": "'AIRLESS'",
+            "CENTER": "'coord@399'",
+            "COMMAND": "'605'",
+            "COORD_TYPE": "'GEODETIC'",
+            "CSV_FORMAT": "'YES'",
+            "EPHEM_TYPE": "'OBSERVER'",
+            "EXTRA_PREC": "'YES'",
+            "MAKE_EPHEM": "'YES'",
+            "OBJ_DATA": "'NO'",
+            "QUANTITIES": "'12'",
+            "SITE_COORD": "'75.7804,11.2588,0.005'",
+            "TIME_DIGITS": "'SECONDS'",
+            "format": "text"
+          },
+          "query_sha256": "c18c901497cd01147c2f78c09728746e3cf75cd83d4f62cc877f9305c699d219",
+          "response_sha256": "904535e7b5d9fbff9b0cd507d688368bdcb9211fe6c902a1cc28703476ad86ac"
+        },
+        {
+          "models": [
+            "Target body name: Titan (606)                     {source: sat441l}",
+            "Center body name: Earth (399)                     {source: DE441}",
+            "Target pole/equ : IAU_TITAN                       {West-longitude positive}"
+          ],
+          "query": {
+            "ANG_FORMAT": "'DEG'",
+            "APPARENT": "'AIRLESS'",
+            "CENTER": "'coord@399'",
+            "COMMAND": "'606'",
+            "COORD_TYPE": "'GEODETIC'",
+            "CSV_FORMAT": "'YES'",
+            "EPHEM_TYPE": "'OBSERVER'",
+            "EXTRA_PREC": "'YES'",
+            "MAKE_EPHEM": "'YES'",
+            "OBJ_DATA": "'NO'",
+            "QUANTITIES": "'2,6,9,12,13,20'",
+            "SITE_COORD": "'75.7804,11.2588,0.005'",
+            "START_TIME": "'2027-01-01 06:20'",
+            "STEP_SIZE": "'10 m'",
+            "STOP_TIME": "'2028-01-01 06:40'",
+            "TIME_DIGITS": "'SECONDS'",
+            "format": "text"
+          },
+          "query_sha256": "ec441bf898be8f7f0e64e3b4cbe08aba582204aed1397450920a88c170cc04b7",
+          "response_sha256": "dce0da0e6ea47ca5ba91438f154c796868967790ceb15dfc0e612d067cd340e0"
+        },
+        {
+          "models": [
+            "Target body name: Iapetus (608)                   {source: sat441l}",
+            "Center body name: Earth (399)                     {source: DE441}",
+            "Target pole/equ : IAU_IAPETUS                     {West-longitude positive}"
+          ],
+          "query": {
+            "ANG_FORMAT": "'DEG'",
+            "APPARENT": "'AIRLESS'",
+            "CENTER": "'coord@399'",
+            "COMMAND": "'608'",
+            "COORD_TYPE": "'GEODETIC'",
+            "CSV_FORMAT": "'YES'",
+            "EPHEM_TYPE": "'OBSERVER'",
+            "EXTRA_PREC": "'YES'",
+            "MAKE_EPHEM": "'YES'",
+            "OBJ_DATA": "'NO'",
+            "QUANTITIES": "'2,6,9,12,13,20'",
+            "SITE_COORD": "'75.7804,11.2588,0.005'",
+            "START_TIME": "'2027-01-01 06:20'",
+            "STEP_SIZE": "'10 m'",
+            "STOP_TIME": "'2028-01-01 06:40'",
+            "TIME_DIGITS": "'SECONDS'",
+            "format": "text"
+          },
+          "query_sha256": "2af9093c7e8fbeaab3d3c00410b813b54b86a453d7f40fbaf4fe2fe11c1bc1b4",
+          "response_sha256": "0eebb927cf106b6794b8c3f53430212e009bd0a2231f253d0df4117718158dfe"
+        }
+      ]
+    }
+  },
+  "timezone": "Asia/Kolkata",
+  "unsupported": {
+    "callisto_shadow_transit": "Independent April timing differs by almost six minutes.",
+    "jupiter_shadow_finite_limb": "Only visible shadow-axis crossings are calculated.",
+    "moon_moon_mutual_events": "Only contacts with a parent planet are calculated.",
+    "ring_occultation": "Disc contacts exclude Saturn\u2019s rings; ring contacts are unvalidated.",
+    "saturn_shadow_transit": "No independent validation of Saturn shadow contacts."
+  },
+  "year": 2027
+}

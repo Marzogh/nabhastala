@@ -11,7 +11,6 @@ import {
 } from "./astronomy.js";
 import { legibleInk } from "./sky-colour.js";
 import { stellarColour } from "./sky-media.js";
-const $ = (id) => document.getElementById(id);
 const planetColors = {
   Sun: "#e9b64c",
   Moon: "#c8c7b9",
@@ -49,10 +48,11 @@ let mwSurvey = null,
   mwCacheKey = "",
   mwCanvas = document.createElement("canvas");
 mwCanvas.width = mwCanvas.height = 480;
-function renderMilky(c, C, R, sun, printing, time, site, frame) {
+function renderMilky(c, C, R, sun, printing, time, site, frame, size) {
   if (printing || sun >= -6 || !mwSurvey) return;
-  let key = [time, site, sun].join("|");
+  let key = [time, site, sun, size].join("|");
   if (mwCacheKey !== key) {
+    if (mwCanvas.width !== size) mwCanvas.width = mwCanvas.height = size;
     let mc = mwCanvas.getContext("2d"),
       n = mwCanvas.width,
       im = mc.createImageData(n, n),
@@ -110,6 +110,8 @@ function renderMilky(c, C, R, sun, printing, time, site, frame) {
 }
 export function drawChart(
   {
+    canvas,
+    options,
     skyModel,
     site,
     time,
@@ -123,12 +125,18 @@ export function drawChart(
     colourIndex,
   },
 ) {
-  let canvas = $("sky"),
-    w = Math.max(280, canvas.getBoundingClientRect().width),
+  const w = Math.max(
+      options.compact ? 1 : 280,
+      options.width ?? canvas.getBoundingClientRect().width,
+    ),
     dpr = printing ? 2 : Math.min(3, globalThis.devicePixelRatio || 1);
-  canvas.width = Math.round(w * dpr);
-  canvas.height = canvas.width;
+  const pixels = Math.round(w * dpr);
+  if (canvas.width !== pixels || canvas.height !== pixels) {
+    canvas.width = pixels;
+    canvas.height = pixels;
+  }
   let c = canvas.getContext("2d");
+  c.save();
   c.setTransform(canvas.width / 800, 0, 0, canvas.height / 800, 0, 0);
   const position = skyModel.position, frame = skyModel.frame(time);
   let C = 400,
@@ -228,10 +236,20 @@ export function drawChart(
     }
     c.stroke();
   }
-  if ($("milky").checked) {
-    renderMilky(c, C, R, sun, printing, time, site, frame);
+  if (options.milky) {
+    renderMilky(
+      c,
+      C,
+      R,
+      sun,
+      printing,
+      time,
+      site,
+      frame,
+      options.compact ? 240 : 480,
+    );
   }
-  if ($("grid").checked) {
+  if (options.grid) {
     c.strokeStyle = grid;
     c.lineWidth = .9;
     c.setLineDash([2, 5]);
@@ -242,14 +260,14 @@ export function drawChart(
     }
     c.setLineDash([]);
   }
-  if ($("equator").checked) {
+  if (options.equator) {
     c.strokeStyle = lineInk(printing ? "#666" : day ? "#407b85" : "#75aab6");
     c.lineWidth = 1.2;
     c.setLineDash([5, 4]);
     curve((a) => ({ ra: a, dec: 0 }), 1);
     c.setLineDash([]);
   }
-  if ($("ecliptic").checked) {
+  if (options.ecliptic) {
     c.strokeStyle = lineInk(printing ? "#444" : day ? "#a36528" : "#e5ba68");
     c.lineWidth = 1.25;
     c.setLineDash([6, 4]);
@@ -278,7 +296,7 @@ export function drawChart(
     for (let [a, b] of pairs) {
       let A = coords.get(a), B = coords.get(b);
       if (!A || !B || a === b) continue;
-      if ($("lines").checked) segment(A, B);
+      if (options.lines) segment(A, B);
       for (let [id, v] of [[a, A], [b, B]]) {
         if (v.alt >= 3 && !seen.has(id)) {
           seen.add(id);
@@ -294,7 +312,7 @@ export function drawChart(
   }
   c.globalAlpha = 1;
   let labels = [], hits = [], markBounds = [];
-  let mag = +$("mag").value;
+  let mag = options.magnitude;
   const size = (m) => clamp(4.7 * Math.pow(10, -.17 * m), .55, 8);
   function dot(x, y, r, col) {
     c.beginPath();
@@ -327,7 +345,7 @@ export function drawChart(
       });
     }
     hits.push({ ...q, r, o: s, p });
-    if ($("stars").checked && s.named && s.mag <= 1.8) {
+    if (options.stars && s.named && s.mag <= 1.8) {
       labels.push({
         ...q,
         text: s.name,
@@ -338,11 +356,11 @@ export function drawChart(
       });
     }
   }
-  if ($("deep").checked) {
+  if (options.deep) {
     for (let o of deep) {
       if (
         o.id !== selected &&
-        (!Number.isFinite(o.mag) || o.mag > +$("dsoMag").value)
+        (!Number.isFinite(o.mag) || o.mag > options.deepMagnitude)
       ) continue;
       let p = position(o, time);
       if (p.alt < 0) continue;
@@ -371,7 +389,7 @@ export function drawChart(
     }
   }
   for (let name of planets) {
-    if (!$("planets").checked && !["Sun", "Moon"].includes(name)) continue;
+    if (!options.planets && !["Sun", "Moon"].includes(name)) continue;
     let o = objects.find((x) => x.id === name), p = position(o, time);
     if (p.alt < 0) continue;
     let q = project(p, C, R),
@@ -398,26 +416,28 @@ export function drawChart(
       w: 2 * r + 4,
       h: 2 * r + 4,
     });
-    labels.push({
-      ...q,
-      text: name,
-      color: textInk(
-        printing ? "#111" : !day ? planetColors[name] : ({
-          Sun: "#996900",
-          Moon: "#555b5b",
-          Mercury: "#665e55",
-          Venus: "#89601e",
-          Mars: "#9d3e2d",
-          Jupiter: "#835333",
-          Saturn: "#88631e",
-          Uranus: "#236c74",
-          Neptune: "#315d9e",
-        }[name]),
-      ),
-      font: "600 13px Atkinson, system-ui",
-      priority: 80,
-      r,
-    });
+    if (!options.compact) {
+      labels.push({
+        ...q,
+        text: name,
+        color: textInk(
+          printing ? "#111" : !day ? planetColors[name] : ({
+            Sun: "#996900",
+            Moon: "#555b5b",
+            Mercury: "#665e55",
+            Venus: "#89601e",
+            Mars: "#9d3e2d",
+            Jupiter: "#835333",
+            Saturn: "#88631e",
+            Uranus: "#236c74",
+            Neptune: "#315d9e",
+          }[name]),
+        ),
+        font: "600 13px Atkinson, system-ui",
+        priority: 80,
+        r,
+      });
+    }
   }
   let selectedHit = hits.find((h) => h.o.id === selected);
   if (selectedHit) {
@@ -440,7 +460,7 @@ export function drawChart(
   }
   // deterministic collision management, including grid annotations and large star markers
   let used = [...markBounds];
-  if ($("grid").checked) {
+  if (options.grid) {
     for (let [r, l] of [[R / 3, "60°"], [R * 2 / 3, "30°"]]) {
       c.font = "10px Atkinson, system-ui";
       c.fillStyle = gridLabel;
@@ -461,7 +481,7 @@ export function drawChart(
     c.stroke();
     used.push({ x: C - 5, y: C - 5, w: 10, h: 10 });
   }
-  if ($("names").checked) {
+  if (options.names) {
     for (let l of constellationLabels) {
       labels.push({
         ...l,
@@ -526,7 +546,7 @@ export function drawChart(
   c.stroke();
   c.textAlign = "center";
   c.textBaseline = "middle";
-  for (let b = 0; b < 360; b += 5) {
+  for (let b = 0; !options.compact && b < 360; b += 5) {
     let a = rad(b),
       si = Math.sin(a),
       co = Math.cos(a),
@@ -544,9 +564,11 @@ export function drawChart(
       c.fillText(b + "°", C - rr * si, C - rr * co);
     }
   }
-  for (let i = 0; i < 8; i++) {
+  for (let i = 0; i < 8; i += options.compact ? 2 : 1) {
     let a = rad(i * 45), r = R + 49;
-    c.font = "bold 17px Atkinson, system-ui";
+    c.font = options.compact
+      ? "bold 30px Atkinson, system-ui"
+      : "bold 17px Atkinson, system-ui";
     c.fillStyle = ink;
     c.fillText(
       ["N", "NE", "E", "SE", "S", "SW", "W", "NW"][i],
@@ -554,6 +576,7 @@ export function drawChart(
       C - r * Math.cos(a),
     );
   }
+  c.restore();
   return { hits, sun };
 }
 export async function loadMilky() {

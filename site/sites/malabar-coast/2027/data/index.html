@@ -37,6 +37,7 @@
     <script defer src="../assets/theme.js?v=stage-4a"></script>
     <script defer src="../assets/charts.js?v=ui-refine-1"></script>
     <script defer src="../assets/conditions.js?v=stage-5c"></script>
+    <script type="module" src="../assets/edition-nav.js"></script>
     <link rel="canonical" href="https://chipsncode.com/nabhastala/sites/malabar-coast/2027/data/">
   </head>
   <body>
@@ -58,6 +59,7 @@
         <a href="../months/01.html">Months</a>
         <a href="../sky/index.html">Sky</a>
         <a href="index.html" aria-current="page">Data</a>
+        <a href="../galactic-centre/index.html">Galactic Centre</a>
         <a href="https://chipsncode.com/">Chips’nCode</a>
       <button class="theme-toggle js-only" type="button" data-theme-toggle aria-label="Change colour theme" title="Change colour theme">◐</button>
     </nav>
@@ -67,25 +69,14 @@
     <a class="back-link" href="../index.html">← Annual almanac</a>
 <header class="page-header editorial-hero">
   <div class="editorial-hero__copy">
-    <p class="eyebrow">Complete reference files</p>
     <h1>Data and downloads</h1>
-    <dl class="page-meta">
-      <div class="horizon-meta">
-        <dt>Observing horizon</dt>
-        <dd>
-          <details class="horizon-switcher">
-            <summary>Malabar Coast, India</summary>
-            <ul>
-                <li><a href="../../../se-qld/2027/data/index.html">South East Queensland, Australia</a></li>
-                <li><a href="../../../southern-tasmania/2027/data/index.html">Southern Tasmania, Australia</a></li>
-                <li><a href="index.html" aria-current="location">Malabar Coast, India</a></li>
-            </ul>
-          </details>
-        </dd>
-      </div>
-      <div><dt>Site ID</dt><dd>MALABAR_COAST</dd></div>
-      <div><dt>Year</dt><dd>2027</dd></div>
-    </dl>
+    <div class="edition-controls" data-edition-catalog="../../../../edition-catalog.json"
+         data-site="malabar_coast" data-year="2027" data-month=""
+         data-view="data">
+      <select aria-label="Edition year" data-edition-year disabled><option>2027</option></select>
+      <select aria-label="Location" data-edition-site disabled><option>Malabar Coast, India</option></select>
+      <a class="edition-fallback" href="../../../../index.html">All editions</a>
+    </div>
   </div>
   <figure class="editorial-hero__art" aria-hidden="true">
     <img class="theme-art theme-art--light" src="../assets/art/heroes/malabar-coast-light.webp" width="1440" height="480" alt="" fetchpriority="high">
@@ -93,7 +84,7 @@
   </figure>
 </header>
     <nav class="dataset-group-nav" aria-label="Dataset groups">
-<a href="#data-night-planning">Night planning</a><a href="#data-deep-sky">Deep sky</a><a href="#data-planets-and-satellites">Planets and satellites</a><a href="#data-events-and-targets">Events and targets</a>    </nav>
+<a href="#data-night-planning">Night planning</a><a href="#data-deep-sky">Deep sky</a><a href="#data-planets-and-satellites">Planets and satellites</a><a href="#data-events-and-targets">Events and targets</a><a href="#data-supporting-and-provenance">Supporting and provenance</a>    </nav>
 
     <div class="dataset-catalogue" id="dataset-catalogue">
         <section class="dataset-library dataset-group-row" id="data-night-planning" aria-labelledby="data-group-1">
@@ -225,6 +216,44 @@
                 <p class="row-count">6 records</p>
                 <div><h3>Minor planet opportunities</h3><p>Ranked minor-planet opportunities.</p><details><summary>File details</summary><dl><div><dt>Filename</dt><dd><code>minor_planets.csv</code></dd></div><div><dt>Columns</dt><dd>Target, Best datetime utc, Best datetime local, Best altitude deg, Best apmag, Solar elong deg, Score, Rating</dd></div></dl></details></div>
                 <a class="download-link" href="minor_planets.csv" download>Download CSV <span aria-hidden="true">↓</span></a>
+              </article>
+          </div>
+        </section>
+        <section class="dataset-library dataset-group-row" id="data-supporting-and-provenance" aria-labelledby="data-group-5">
+          <header class="dataset-group-heading">
+            <span class="dataset-group-art" aria-hidden="true"><img class="theme-art theme-art--light" src="../assets/art/document-light.webp" alt=""><img class="theme-art theme-art--dark" src="../assets/art/document-dark.webp" alt=""></span>
+            <div><h2 id="data-group-5">Supporting and provenance</h2></div>
+          </header>
+          <div class="dataset-row-list">
+              <article class="dataset-row">
+                <p class="row-count">365 records</p>
+                <div><h3>Jupiter grs events</h3><p>Supporting data with 11 columns.</p><details><summary>File details</summary><dl><div><dt>Filename</dt><dd><code>jupiter_grs_events.csv</code></dd></div><div><dt>Columns</dt><dd>Event, Observing date, Timestamp utc, Timestamp local, System ii meridian deg, Spot longitude deg, Jupiter altitude deg, Jupiter azimuth deg, Sun altitude deg, Twilight, Meets altitude criteria</dd></div></dl></details></div>
+                <a class="download-link" href="jupiter_grs_events.csv" download>Download CSV <span aria-hidden="true">↓</span></a>
+              </article>
+              <article class="dataset-row">
+                <p class="row-count">1013 records</p>
+                <div><h3>Jupiter grs intervals</h3><p>Supporting data with 7 columns.</p><details><summary>File details</summary><dl><div><dt>Filename</dt><dd><code>jupiter_grs_intervals.csv</code></dd></div><div><dt>Columns</dt><dd>Type, Observing date, Start utc, Start local, End utc, End local, Duration seconds</dd></div></dl></details></div>
+                <a class="download-link" href="jupiter_grs_intervals.csv" download>Download CSV <span aria-hidden="true">↓</span></a>
+              </article>
+              <article class="dataset-row">
+                <p class="row-count">10234 records</p>
+                <div><h3>Planet observing events</h3><p>Supporting data with 13 columns.</p><details><summary>File details</summary><dl><div><dt>Filename</dt><dd><code>planet_observing_events.csv</code></dd></div><div><dt>Columns</dt><dd>Timestamp utc, Timestamp local, Observing date, Planet, Event, Altitude deg, Azimuth deg, Solar elongation deg, Magnitude, Moon separation deg, Sun altitude deg, Moon altitude deg, Moon illumination</dd></div></dl></details></div>
+                <a class="download-link" href="planet_observing_events.csv" download>Download CSV <span aria-hidden="true">↓</span></a>
+              </article>
+              <article class="dataset-row">
+                <p class="row-count">6739 records</p>
+                <div><h3>Planet observing intervals</h3><p>Supporting data with 8 columns.</p><details><summary>File details</summary><dl><div><dt>Filename</dt><dd><code>planet_observing_intervals.csv</code></dd></div><div><dt>Columns</dt><dd>Observing date, Planet, Type, Start utc, Start local, End utc, End local, Duration seconds</dd></div></dl></details></div>
+                <a class="download-link" href="planet_observing_intervals.csv" download>Download CSV <span aria-hidden="true">↓</span></a>
+              </article>
+              <article class="dataset-row">
+                <p class="row-count">2555 records</p>
+                <div><h3>Planet observing nights</h3><p>Supporting data with 16 columns.</p><details><summary>File details</summary><dl><div><dt>Filename</dt><dd><code>planet_observing_nights.csv</code></dd></div><div><dt>Columns</dt><dd>Observing date, Planet, Above horizon seconds, Criteria seconds, Maximum time utc, Maximum time local, Maximum altitude deg, Best time utc, Best time local, Best altitude deg, Sun altitude deg, Twilight, Solar elongation deg, Magnitude, Airmass, Altitude rating</dd></div></dl></details></div>
+                <a class="download-link" href="planet_observing_nights.csv" download>Download CSV <span aria-hidden="true">↓</span></a>
+              </article>
+              <article class="dataset-row">
+                <p class="row-count">3363 records</p>
+                <div><h3>Satellite events</h3><p>Supporting data with 19 columns.</p><details><summary>File details</summary><dl><div><dt>Filename</dt><dd><code>satellite_events.csv</code></dd></div><div><dt>Columns</dt><dd>System, Moon, Event, Method, Start utc, Start local, End utc, End local, Start earliest utc, Start latest utc, End earliest utc, End latest utc, Start boundary, End boundary, Midpoint altitude deg, Midpoint azimuth deg, Midpoint sun altitude deg, Midpoint twilight, Midpoint meets altitude criteria</dd></div></dl></details></div>
+                <a class="download-link" href="satellite_events.csv" download>Download CSV <span aria-hidden="true">↓</span></a>
               </article>
           </div>
         </section>

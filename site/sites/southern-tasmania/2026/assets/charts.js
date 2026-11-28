@@ -129,7 +129,7 @@
     render();
   });
 
-  document.querySelectorAll("[data-moon-system]").forEach(async (instrument) => {
+  async function loadMoonInstrument(instrument) {
     const input = instrument.querySelector("[data-moon-date]");
     const chart = instrument.querySelector("[data-moon-chart]");
     const status = instrument.querySelector("[data-moon-status]");
@@ -193,5 +193,19 @@
     };
     input.addEventListener("change", render);
     render();
-  });
+  }
+  const moonInstruments = document.querySelectorAll("[data-moon-system]");
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          observer.unobserve(entry.target);
+          loadMoonInstrument(entry.target);
+        }
+      }
+    }, { rootMargin: "200px" });
+    moonInstruments.forEach((instrument) => observer.observe(instrument));
+  } else {
+    moonInstruments.forEach(loadMoonInstrument);
+  }
 })();

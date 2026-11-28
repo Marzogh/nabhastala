@@ -37,8 +37,9 @@
     <script defer src="../../../../assets/theme.js?v=stage-4a"></script>
     <script defer src="../../../../assets/charts.js?v=ui-refine-1"></script>
     <script defer src="../../../../assets/conditions.js?v=stage-5c"></script>
+    <script type="module" src="../../../../assets/edition-nav.js"></script>
   <link rel="stylesheet" href="../../../../assets/sky/sky.css">
-  <script type="module" src="../../../../assets/sky/sky.js"></script>
+  <script type="module" src="../../../../assets/sky/sky-editions.js"></script>
     <link rel="canonical" href="https://chipsncode.com/nabhastala/sites/southern-tasmania/2026/sky/">
   </head>
   <body>
@@ -60,24 +61,21 @@
         <a href="../months/01.html">Months</a>
         <a href="index.html" aria-current="page">Sky</a>
         <a href="../data/index.html">Data</a>
+        <a href="../galactic-centre/index.html">Galactic Centre</a>
         <a href="https://chipsncode.com/">Chips’nCode</a>
       <button class="theme-toggle js-only" type="button" data-theme-toggle aria-label="Change colour theme" title="Change colour theme">◐</button>
     </nav>
   </div>
 </header>    <main id="main-content" tabindex="-1">
-<div class="sky-instrument" id="sky-instrument" data-site="southern_tasmania">
+<div class="sky-instrument" id="sky-instrument" data-site="southern_tasmania" data-year="2026" data-edition-catalog="../../../../edition-catalog.json">
 <section class="hero">
   <div>
     <a class="back" id="backLink" href="../index.html">‹ Annual almanac</a>
-    <p class="kicker">Date and time finder</p>
     <h1>Night sky chart</h1>
-    <div class="meta">
-      <div><label class="label" for="site">Observing horizon</label>
-        <select id="site">
-<option value="se_qld" data-timezone="Australia/Brisbane" data-slug="se-qld">South East Queensland, Australia</option><option value="southern_tasmania" data-timezone="Australia/Hobart" data-slug="southern-tasmania" selected>Southern Tasmania, Australia</option><option value="malabar_coast" data-timezone="Asia/Kolkata" data-slug="malabar-coast">Malabar Coast, India</option>        </select>
-      </div>
-      <div><span class="label">Site ID</span><span id="siteId">SOUTHERN_TASMANIA</span></div>
-      <div><span class="label">Year</span><span id="chartYear">2026</span></div>
+    <div class="sky-edition-controls">
+      <label for="site" class="visually-hidden">Location</label>
+      <select id="site" disabled>
+<option value="se_qld" data-timezone="Australia/Brisbane" data-slug="se-qld">South East Queensland, Australia</option><option value="southern_tasmania" data-timezone="Australia/Hobart" data-slug="southern-tasmania" selected>Southern Tasmania, Australia</option><option value="malabar_coast" data-timezone="Asia/Kolkata" data-slug="malabar-coast">Malabar Coast, India</option>      </select>
     </div>
   </div>
   <figure class="hero-figure">
@@ -86,10 +84,12 @@
 </section>
 <section id="instrument">
 <div class="controlbar">
-<label class="field">
-<span>Date</span>
-<input id="date" data-sky-date type="date">
-</label>
+<fieldset class="chart-date">
+  <legend>Date</legend>
+  <select id="date-year" aria-label="Year" disabled><option>2026</option></select>
+  <select id="date-month" aria-label="Month" disabled></select>
+  <select id="date-day" aria-label="Day" disabled></select>
+</fieldset>
 <label class="field">
 <span id="timeLabel">Local time</span>
 <input id="time" data-sky-time type="time" step="60">

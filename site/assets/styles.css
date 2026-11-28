@@ -1142,7 +1142,7 @@ tbody tr:hover {
   cursor: help;
 }
 
-.milky-window--poor { background: #a96752; }
+.milky-window--limited { background: #a96752; }
 .milky-window--fair { background: #b38a4e; }
 .milky-window--good { background: #71805a; }
 .milky-window--excellent { background: var(--sage); }

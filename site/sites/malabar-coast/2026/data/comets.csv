@@ -21,6 +21,7 @@ target,best_datetime_utc,best_datetime_local,best_altitude_deg,best_apmag,solar_
 49P,2026-02-28T00:00:00,2026-02-28T05:30:00+05:30,82.66,19.445,108.564,4,good,False,computed_catalog,visible,JPL Horizons total magnitude; comet brightness remains uncertain.
 4P,2026-08-11T12:00:00,2026-08-11T17:30:00+05:30,63.74,21.812,90.313,4,good,False,computed_catalog,visible,JPL Horizons total magnitude; comet brightness remains uncertain.
 53P,2026-12-29T00:00:00,2026-12-29T05:30:00+05:30,83.32,20.579,105.222,4,good,False,computed_catalog,visible,JPL Horizons total magnitude; comet brightness remains uncertain.
+57P,2026-05-14T12:00:00,2026-05-14T17:30:00+05:30,72.42,21.887,90.467,4,good,False,computed_catalog,visible,JPL Horizons total magnitude; comet brightness remains uncertain.
 5D,2026-05-19T00:00:00,2026-05-19T05:30:00+05:30,52.39,19.482,109.146,4,good,False,computed_catalog,visible,JPL Horizons total magnitude; comet brightness remains uncertain.
 7P,2026-12-30T00:00:00,2026-12-30T05:30:00+05:30,75.71,19.781,110.149,4,good,False,computed_catalog,visible,JPL Horizons total magnitude; comet brightness remains uncertain.
 9P,2026-12-03T00:00:00,2026-12-03T05:30:00+05:30,77.47,20.26,107.987,4,good,False,computed_catalog,visible,JPL Horizons total magnitude; comet brightness remains uncertain.
@@ -50,6 +51,7 @@ C/2023 A3,2026-04-19T00:00:00,2026-04-19T05:30:00+05:30,82.42,17.82,98.796,4,goo
 45P,,,,,,0,not_useful,False,computed_catalog,not_visible,Predicted magnitude; uncertain.
 46P,,,,,,0,not_useful,False,computed_catalog,not_visible,Predicted magnitude; uncertain.
 50P,,,,,,0,not_useful,False,computed_catalog,not_visible,Predicted magnitude; uncertain.
+51P,,,,,,0,not_useful,False,computed_catalog,not_visible,Predicted magnitude; uncertain.
 51P-A,,,,,,0,not_useful,False,computed_catalog,not_visible,Predicted magnitude; uncertain.
 51P-D,,,,,,0,not_useful,False,computed_catalog,not_visible,Predicted magnitude; uncertain.
 52P,,,,,,0,not_useful,False,computed_catalog,not_visible,Predicted magnitude; uncertain.
@@ -58,5 +60,3 @@ C/2023 A3,2026-04-19T00:00:00,2026-04-19T05:30:00+05:30,82.42,17.82,98.796,4,goo
 57P-A,,,,,,0,not_useful,False,computed_catalog,not_visible,Predicted magnitude; uncertain.
 6P,,,,,,0,not_useful,False,computed_catalog,not_visible,Predicted magnitude; uncertain.
 8P,,,,,,0,not_useful,False,computed_catalog,not_visible,Predicted magnitude; uncertain.
-51P,,,,,,0,query_failed,False,computed_catalog,query_failed,Predicted magnitude; uncertain.
-57P,,,,,,0,query_failed,False,computed_catalog,query_failed,Predicted magnitude; uncertain.

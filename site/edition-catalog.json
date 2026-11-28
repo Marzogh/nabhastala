@@ -1,0 +1,164 @@
+[
+  {
+    "site": "se_qld",
+    "name": "South East Queensland, Australia",
+    "year": 2026,
+    "annual": "sites/se-qld/2026/index.html",
+    "months": {
+      "01": "sites/se-qld/2026/months/01.html",
+      "02": "sites/se-qld/2026/months/02.html",
+      "03": "sites/se-qld/2026/months/03.html",
+      "04": "sites/se-qld/2026/months/04.html",
+      "05": "sites/se-qld/2026/months/05.html",
+      "06": "sites/se-qld/2026/months/06.html",
+      "07": "sites/se-qld/2026/months/07.html",
+      "08": "sites/se-qld/2026/months/08.html",
+      "09": "sites/se-qld/2026/months/09.html",
+      "10": "sites/se-qld/2026/months/10.html",
+      "11": "sites/se-qld/2026/months/11.html",
+      "12": "sites/se-qld/2026/months/12.html"
+    },
+    "data": "sites/se-qld/2026/data/index.html",
+    "sky": {
+      "url": "sites/se-qld/2026/sky/index.html",
+      "start": "2025-12-31T14:00:00+00:00",
+      "stop": "2026-12-31T14:00:00+00:00",
+      "paddingStop": "2027-01-04T00:00:00+00:00"
+    }
+  },
+  {
+    "site": "se_qld",
+    "name": "South East Queensland, Australia",
+    "year": 2027,
+    "annual": "sites/se-qld/2027/index.html",
+    "months": {
+      "01": "sites/se-qld/2027/months/01.html",
+      "02": "sites/se-qld/2027/months/02.html",
+      "03": "sites/se-qld/2027/months/03.html",
+      "04": "sites/se-qld/2027/months/04.html",
+      "05": "sites/se-qld/2027/months/05.html",
+      "06": "sites/se-qld/2027/months/06.html",
+      "07": "sites/se-qld/2027/months/07.html",
+      "08": "sites/se-qld/2027/months/08.html",
+      "09": "sites/se-qld/2027/months/09.html",
+      "10": "sites/se-qld/2027/months/10.html",
+      "11": "sites/se-qld/2027/months/11.html",
+      "12": "sites/se-qld/2027/months/12.html"
+    },
+    "data": "sites/se-qld/2027/data/index.html",
+    "sky": {
+      "url": "sites/se-qld/2027/sky/index.html",
+      "start": "2026-12-31T14:00:00+00:00",
+      "stop": "2027-12-31T14:00:00+00:00",
+      "paddingStop": "2028-01-04T00:00:00+00:00"
+    }
+  },
+  {
+    "site": "southern_tasmania",
+    "name": "Southern Tasmania, Australia",
+    "year": 2026,
+    "annual": "sites/southern-tasmania/2026/index.html",
+    "months": {
+      "01": "sites/southern-tasmania/2026/months/01.html",
+      "02": "sites/southern-tasmania/2026/months/02.html",
+      "03": "sites/southern-tasmania/2026/months/03.html",
+      "04": "sites/southern-tasmania/2026/months/04.html",
+      "05": "sites/southern-tasmania/2026/months/05.html",
+      "06": "sites/southern-tasmania/2026/months/06.html",
+      "07": "sites/southern-tasmania/2026/months/07.html",
+      "08": "sites/southern-tasmania/2026/months/08.html",
+      "09": "sites/southern-tasmania/2026/months/09.html",
+      "10": "sites/southern-tasmania/2026/months/10.html",
+      "11": "sites/southern-tasmania/2026/months/11.html",
+      "12": "sites/southern-tasmania/2026/months/12.html"
+    },
+    "data": "sites/southern-tasmania/2026/data/index.html",
+    "sky": {
+      "url": "sites/southern-tasmania/2026/sky/index.html",
+      "start": "2025-12-31T13:00:00+00:00",
+      "stop": "2026-12-31T13:00:00+00:00",
+      "paddingStop": "2027-01-04T00:00:00+00:00"
+    }
+  },
+  {
+    "site": "southern_tasmania",
+    "name": "Southern Tasmania, Australia",
+    "year": 2027,
+    "annual": "sites/southern-tasmania/2027/index.html",
+    "months": {
+      "01": "sites/southern-tasmania/2027/months/01.html",
+      "02": "sites/southern-tasmania/2027/months/02.html",
+      "03": "sites/southern-tasmania/2027/months/03.html",
+      "04": "sites/southern-tasmania/2027/months/04.html",
+      "05": "sites/southern-tasmania/2027/months/05.html",
+      "06": "sites/southern-tasmania/2027/months/06.html",
+      "07": "sites/southern-tasmania/2027/months/07.html",
+      "08": "sites/southern-tasmania/2027/months/08.html",
+      "09": "sites/southern-tasmania/2027/months/09.html",
+      "10": "sites/southern-tasmania/2027/months/10.html",
+      "11": "sites/southern-tasmania/2027/months/11.html",
+      "12": "sites/southern-tasmania/2027/months/12.html"
+    },
+    "data": "sites/southern-tasmania/2027/data/index.html",
+    "sky": {
+      "url": "sites/southern-tasmania/2027/sky/index.html",
+      "start": "2026-12-31T13:00:00+00:00",
+      "stop": "2027-12-31T13:00:00+00:00",
+      "paddingStop": "2028-01-04T00:00:00+00:00"
+    }
+  },
+  {
+    "site": "malabar_coast",
+    "name": "Malabar Coast, India",
+    "year": 2026,
+    "annual": "sites/malabar-coast/2026/index.html",
+    "months": {
+      "01": "sites/malabar-coast/2026/months/01.html",
+      "02": "sites/malabar-coast/2026/months/02.html",
+      "03": "sites/malabar-coast/2026/months/03.html",
+      "04": "sites/malabar-coast/2026/months/04.html",
+      "05": "sites/malabar-coast/2026/months/05.html",
+      "06": "sites/malabar-coast/2026/months/06.html",
+      "07": "sites/malabar-coast/2026/months/07.html",
+      "08": "sites/malabar-coast/2026/months/08.html",
+      "09": "sites/malabar-coast/2026/months/09.html",
+      "10": "sites/malabar-coast/2026/months/10.html",
+      "11": "sites/malabar-coast/2026/months/11.html",
+      "12": "sites/malabar-coast/2026/months/12.html"
+    },
+    "data": "sites/malabar-coast/2026/data/index.html",
+    "sky": {
+      "url": "sites/malabar-coast/2026/sky/index.html",
+      "start": "2025-12-31T18:30:00+00:00",
+      "stop": "2026-12-31T18:30:00+00:00",
+      "paddingStop": "2027-01-04T00:00:00+00:00"
+    }
+  },
+  {
+    "site": "malabar_coast",
+    "name": "Malabar Coast, India",
+    "year": 2027,
+    "annual": "sites/malabar-coast/2027/index.html",
+    "months": {
+      "01": "sites/malabar-coast/2027/months/01.html",
+      "02": "sites/malabar-coast/2027/months/02.html",
+      "03": "sites/malabar-coast/2027/months/03.html",
+      "04": "sites/malabar-coast/2027/months/04.html",
+      "05": "sites/malabar-coast/2027/months/05.html",
+      "06": "sites/malabar-coast/2027/months/06.html",
+      "07": "sites/malabar-coast/2027/months/07.html",
+      "08": "sites/malabar-coast/2027/months/08.html",
+      "09": "sites/malabar-coast/2027/months/09.html",
+      "10": "sites/malabar-coast/2027/months/10.html",
+      "11": "sites/malabar-coast/2027/months/11.html",
+      "12": "sites/malabar-coast/2027/months/12.html"
+    },
+    "data": "sites/malabar-coast/2027/data/index.html",
+    "sky": {
+      "url": "sites/malabar-coast/2027/sky/index.html",
+      "start": "2026-12-31T18:30:00+00:00",
+      "stop": "2027-12-31T18:30:00+00:00",
+      "paddingStop": "2028-01-04T00:00:00+00:00"
+    }
+  }
+]

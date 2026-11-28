@@ -968,3 +968,25 @@ body { background-image: var(--paper-wash); }
   .monthly-sky-disclosure summary { display: none !important; }
   .monthly-sky-disclosure:not([open]) > .monthly-sky-chart { display: block !important; }
 }
+
+.edition-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .65rem;
+  margin-top: 1rem;
+}
+
+.edition-controls select {
+  max-width: 100%;
+  padding: .45rem .65rem;
+  font: inherit;
+  color: inherit;
+  background: var(--surface, Canvas);
+  border: 1px solid currentColor;
+  border-radius: 0;
+}
+
+.edition-controls select:disabled {
+  opacity: 1;
+}
