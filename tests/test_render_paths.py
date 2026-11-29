@@ -57,7 +57,7 @@ def test_renderer_reads_legacy_data_but_only_writes_canonical_tree(tmp_path: Pat
         rendered.parent / "months" / "01.html"
     ).read_text(encoding="utf-8")
     assert 'id="year-overview" data-year-overview' in html
-    assert 'src="../../assets/almanac-editorial.js"' in html
+    assert 'src="../../assets/almanac-editorial.js?v=annual-highlight-chevron"' in html
     assert "Monthly observing guides" in html
     assert "Browse the data library" in html
     assert html.count('class="pcell ') == 84

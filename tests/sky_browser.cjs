@@ -43,11 +43,12 @@ async function screenshot(page, name) {
     const unsupportedRequests = [];
     page.on("pageerror", (error) => errors.push(error.message));
     page.on("response", (response) => {
+      const url = new URL(response.url());
       if (
         response.status() < 400 ||
-        !new URL(response.url()).pathname.startsWith(root.pathname)
+        url.origin !== root.origin ||
+        !url.pathname.startsWith(root.pathname)
       ) return;
-      const url = new URL(response.url());
       const missing = /\/2030\/|orientation-2030\.json/.test(url.pathname) ||
         (process.env.SKY_2027 !== "1" &&
           /\/2027\/|orientation-2027\.json/.test(url.pathname));
