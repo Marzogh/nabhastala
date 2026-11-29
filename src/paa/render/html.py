@@ -835,14 +835,6 @@ def render_annual_html(
         matrix=planet_matrix(data_dir, year),
         has_planets=has_planets,
         tools=_almanac_tools("", "sky/index.html?now=1", gc=common["has_planner"], planets=has_planets),
-        edition_downloads=[
-            (label, filename) for label, filename in (
-                ("Twilight", "sun_twilight.csv"), ("Moon phases", "moon_phase.csv"),
-                ("Low-Moon windows", "moon_dark_windows.csv"), ("Galactic Centre", "milky_way_windows.csv"),
-                ("Planet visibility", "planet_visibility_monthly_summary.csv"),
-                ("Astronomical events", "astronomical_phenomena.csv"),
-            ) if (data_dir / filename).is_file()
-        ],
         month_links=month_links,
         active_month=None,
         annual_href="almanac.html",
