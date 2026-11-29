@@ -26,6 +26,7 @@ from paa.render.view_models import (
     PlanetGroupView,
     PlanetMonthView,
     PlanetSeasonView,
+    opportunity_is_eligible,
     rank_opportunities,
 )
 
@@ -531,7 +532,7 @@ def _candidate_rows(data_dir: Path) -> list[OpportunityView]:
                 source_order=source_order,
                 observable=visible,
                 complete=bool(row.get("datetime_local") and event),
-                include_when_poor=False,
+                event_type=event,
             )
         )
         source_order += 1
@@ -627,9 +628,98 @@ def _planet_seasons(data_dir: Path) -> tuple[PlanetSeasonView, ...]:
     return tuple(sorted(seasons, key=lambda item: item.planet.casefold()))
 
 
+def _annual_conjunctions(year: int, data_dir: Path) -> list[OpportunityView]:
+    """Take one well-rated observing sample per continuous encounter."""
+    pairs: dict[tuple[str, str], list[tuple[date, dict[str, str]]]] = defaultdict(list)
+    for row in _read_rows(data_dir, "conjunctions.csv"):
+        if row.get("event_type") not in {"moon_planet_conjunction", "planet_planet_conjunction"}:
+            continue
+        try:
+            night = date.fromisoformat(row.get("date_local", ""))
+            stamp = datetime.fromisoformat(row.get("event_time_local", ""))
+        except ValueError:
+            continue
+        if stamp.year != year:
+            continue
+        bodies = tuple(sorted((row.get("primary_body", ""), row.get("secondary_body", ""))))
+        if all(bodies):
+            pairs[bodies].append((night, row))
+
+    results = []
+    for pair, samples in pairs.items():
+        encounters: list[list[dict[str, str]]] = []
+        last_night = None
+        for night, row in sorted(samples, key=lambda sample: sample[0]):
+            if last_night is None or (night - last_night).days > 1:
+                encounters.append([])
+            encounters[-1].append(row)
+            last_night = night
+        for encounter in encounters:
+            eligible = [
+                row for row in encounter
+                if row.get("visibility_rating") in {"good", "excellent"}
+                and _number(row.get("separation_deg")) is not None
+                and all((_number(row.get(field)) or 0) > 0
+                        for field in ("alt_primary_deg", "alt_secondary_deg"))
+                and (_number(row.get("sun_altitude_deg")) or 0) <= -6
+            ]
+            if not eligible:
+                continue
+            best = min(eligible, key=lambda row: (
+                -(_number(row.get("score")) or 0),
+                float(row["separation_deg"]), row["event_time_local"],
+            ))
+            results.append(OpportunityView(
+                key=f"encounter-{len(results)}",
+                category="Conjunctions",
+                title=f"{pair[0]} and {pair[1]} close pairing",
+                date_local=best["event_time_local"],
+                rating=best["visibility_rating"],
+                reason=f"{best['separation_deg']}° apart at {_short_time(best['event_time_local'])}.",
+            ))
+    return results
+
+
+def _annual_highlights(
+    year: int, data_dir: Path, candidates: list[OpportunityView],
+) -> tuple[OpportunityView, ...]:
+    """Include significant events, then representative seasonal opportunities.
+
+    Use the source eclipse visibility at maximum and retain meteor peaks with
+    a radiant above the horizon at peak or predawn. Include greatest elongation
+    as a geometric milestone, with the published morning/evening circumstance.
+    Keep one best example per recurring opportunity category so nightly windows
+    and monthly altitude samples do not dominate the event calendar.
+    """
+    visible_meteors = {
+        f"meteor-{row.get('id', '')}"
+        for row in _read_rows(data_dir, "meteor_showers.csv")
+        if any((_number(row.get(field)) or 0) > 0
+               for field in ("radiant_alt_peak_deg", "radiant_alt_predawn_deg"))
+    }
+    edition = [
+        item for item in candidates
+        if item.date_local.startswith(f"{year}-") and opportunity_is_eligible(item)
+    ]
+    events = [
+        item for item in edition
+        if item.category == "Eclipses"
+        or item.event_type == "Opposition"
+        or item.event_type in {"Greatest eastern elongation", "Greatest western elongation"}
+        or item.key in visible_meteors
+    ]
+    recurring = {"Planets", "Milky Way", "Comets", "Minor planets", "Occultations"}
+    representatives: dict[str, OpportunityView] = {}
+    for item in rank_opportunities(edition, limit=len(edition)):
+        if item.category in recurring:
+            representatives.setdefault(item.category, item)
+    highlights = [*events, *representatives.values(), *_annual_conjunctions(year, data_dir)]
+    return tuple(sorted(highlights, key=lambda item: (item.date_local, item.title.casefold())))
+
+
 def build_annual_overview(year: int, site_id: str, data_dir: Path) -> AnnualOverviewView:
     candidates = _candidate_rows(data_dir)
-    highlights = rank_diverse_opportunities(candidates, limit=6)
+    highlights = _annual_highlights(year, data_dir, candidates)
 
     moon_by_month: dict[int, dict[str, str]] = {}
     for row in _read_rows(data_dir, "moon_phase.csv"):

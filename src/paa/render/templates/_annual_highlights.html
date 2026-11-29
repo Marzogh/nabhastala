@@ -1,0 +1,14 @@
+{% macro event_rows(items) %}
+  {% for item in items %}
+  <li class="event-row"><time datetime="{{ item.date_local }}">{{ format_local_date(item.date_local) }}</time><div><h3>{{ item.title }}</h3><p>{{ item.reason }}</p></div><a aria-label="Open observing guide for {{ format_local_date(item.date_local) }}" href="months/{{ item.date_local[5:7] }}.html">→</a></li>
+  {% else %}<li>No published highlights.</li>{% endfor %}
+{% endmacro %}
+<section class="band" id="events">
+  <div class="section-head"><h2>Observing highlights</h2><p class="muted small">Selected events · local dates</p></div>
+  {% set highlights = overview.highlights %}
+  <ol class="list annual-events">{{ event_rows(highlights[:6]) }}</ol>
+  {% if highlights|length > 6 %}
+  <ol id="additional-highlights" class="list annual-events" start="7">{{ event_rows(highlights[6:]) }}</ol>
+  <button type="button" class="annual-events-disclosure" aria-label="Expand observing highlights" aria-controls="additional-highlights" aria-expanded="false" hidden></button>
+  {% endif %}
+</section>

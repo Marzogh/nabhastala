@@ -729,6 +729,30 @@
   grid-template-columns: 1fr 1fr;
   column-gap: 34px;
 }
+#events [hidden] { display: none; }
+.annual-events-disclosure {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  margin-inline: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.annual-events-disclosure::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
+.annual-events-disclosure[aria-expanded="true"]::after {
+  transform: translateY(2px) rotate(225deg);
+}
 .almanac-annual main .annual-events .event-row {
   grid-template-columns: 65px 1fr 24px;
   align-items: start;

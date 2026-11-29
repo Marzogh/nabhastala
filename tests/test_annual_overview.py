@@ -224,3 +224,48 @@ def test_occultation_contacts_form_one_ranked_observing_event(tmp_path: Path) ->
     assert len(occultations) == 1
     assert occultations[0].rating == "fair"
     assert "1:58 am to 3:01 am" in occultations[0].reason
+
+
+def test_annual_calendar_includes_published_events_without_a_total_cap(tmp_path: Path) -> None:
+    data = tmp_path / "data"
+    planets = ["Jupiter", "Mars", "Neptune", "Saturn", "Uranus"]
+
+    def phenomenon(day, target, event, visibility, value=""):
+        return {
+            "datetime_local": f"{day}T00:18:00+05:30",
+            "target": target, "event": event, "visibility": visibility, "value": value,
+        }
+
+    _write_csv(data, "astronomical_phenomena.csv", [
+        *(phenomenon(f"2027-{month:02}-01", planet, "Opposition", "Best annual placement")
+          for month, planet in enumerate(planets, start=2)),
+        phenomenon("2027-01-01", "Venus", "Greatest western elongation", "Morning sky", "46°"),
+        phenomenon("2027-08-01", "Moon", "Total lunar eclipse", "Visible at maximum"),
+        phenomenon("2027-09-01", "Sun", "Partial solar eclipse", "Below horizon"),
+        phenomenon("2027-10-01", "Mars", "Stationary point", "Date applies worldwide"),
+        phenomenon("2028-01-01", "Saturn", "Opposition", "Best annual placement"),
+    ])
+
+    def conjunction(day, separation, score, altitude=35):
+        return {
+            "date_local": day, "event_time_local": f"{day}T21:00:00+05:30",
+            "event_type": "moon_planet_conjunction", "primary_body": "Moon",
+            "secondary_body": "Venus", "separation_deg": separation,
+            "alt_primary_deg": altitude, "alt_secondary_deg": 37,
+            "sun_altitude_deg": -12, "visibility_rating": "good", "score": score,
+        }
+
+    _write_csv(data, "conjunctions.csv", [
+        conjunction("2027-01-05", 0.8, 7),
+        conjunction("2027-01-06", 0.5, 8),
+        conjunction("2027-02-05", 0.3, 8, altitude=-1),
+    ])
+    events = build_annual_overview(2027, "malabar_coast", data).highlights
+    assert len(events) == 8
+    assert [item.title for item in events if item.event_type == "Opposition"] == [
+        f"{planet} opposition" for planet in planets
+    ]
+    assert [item.date_local for item in events] == sorted(item.date_local for item in events)
+    assert events[1].date_local == "2027-01-06T21:00:00+05:30"
+    assert events[1].category == "Conjunctions"
+    assert events[-1].title == "Total lunar eclipse"

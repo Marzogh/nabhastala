@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% block page_head %}
 <link rel="stylesheet" href="{{ shared_assets }}entry.css">
-<link rel="stylesheet" href="{{ shared_assets }}almanac-editorial.css">
-<script type="module" src="{{ shared_assets }}almanac-editorial.js"></script>
+<link rel="stylesheet" href="{{ shared_assets }}almanac-editorial.css{{ almanac_asset_version|default('') }}">
+<script type="module" src="{{ shared_assets }}almanac-editorial.js{{ almanac_asset_version|default('') }}"></script>
 {% endblock %}
 {% block after_footer %}
 <dialog id="sources-disclaimers" aria-labelledby="almanac-sources-title">

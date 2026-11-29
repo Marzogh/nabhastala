@@ -1,4 +1,5 @@
 {% extends "_almanac_layout.html" %}
+{% set almanac_asset_version = "?v=annual-highlight-chevron" %}
 {% block content %}
 {% include "_almanac_hero.html" %}
 {% include "_almanac_month_strip.html" %}
@@ -53,14 +54,7 @@
     {% endfor %}
   </div>
 </section>
-<section class="band" id="events">
-  <div class="section-head"><h2>Observing highlights</h2><p class="muted small">Selected events · local dates</p></div>
-  <ol class="list annual-events">
-    {% for item in overview.highlights|sort(attribute='date_local') %}
-    <li class="event-row"><time>{{ format_local_date(item.date_local) }}</time><div><h3>{{ item.title }}</h3><p>{{ item.reason }}</p></div><a aria-label="Open observing guide for {{ format_local_date(item.date_local) }}" href="months/{{ item.date_local[5:7] }}.html">→</a></li>
-    {% else %}<li>No published highlights.</li>{% endfor %}
-  </ol>
-</section>
+{% include "_annual_highlights.html" %}
 <section class="band" id="planets">
   <div class="section-head">
     <div><h2>Planet visibility by month</h2><p class="muted small">Best altitude with the Sun at least 4° below the horizon.</p></div>

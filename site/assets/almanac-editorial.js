@@ -397,6 +397,34 @@ function library(root) {
   filter();
 }
 
+function annualHighlights(button) {
+  const remaining = $(button.getAttribute("aria-controls"));
+  remaining.hidden = true;
+  button.hidden = false;
+
+  button.addEventListener("click", (event) => {
+    const expand = remaining.hidden;
+    remaining.hidden = !expand;
+    button.setAttribute("aria-expanded", String(expand));
+    button.setAttribute("aria-label", expand ? "Collapse observing highlights" : "Expand observing highlights");
+
+    if (expand) {
+      if (event.detail === 0) remaining.querySelector("a")?.focus();
+      return;
+    }
+
+    button.focus({ preventScroll: true });
+    const bounds = button.getBoundingClientRect();
+    const headerBottom = document.querySelector(".site-header").getBoundingClientRect().bottom;
+    if (bounds.top < Math.max(0, headerBottom) || bounds.bottom > window.innerHeight) {
+      button.scrollIntoView({ block: "center", behavior: "instant" });
+    }
+  });
+}
+
+const highlightsToggle = document.querySelector(".annual-events-disclosure");
+if (highlightsToggle) annualHighlights(highlightsToggle);
+
 const dialog = $("sources-disclaimers");
 for (
   const trigger of document.querySelectorAll('a[href="#sources-disclaimers"]')

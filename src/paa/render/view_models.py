@@ -46,6 +46,7 @@ class OpportunityView:
     observable: bool = True
     complete: bool = True
     include_when_poor: bool = False
+    event_type: str = ""
 
 
 @dataclass(frozen=True)
@@ -81,8 +82,6 @@ class AnnualOverviewView:
     def __post_init__(self) -> None:
         if tuple(month.month for month in self.months) != tuple(range(1, 13)):
             raise ValueError("An annual overview requires months 1 through 12 in order")
-        if len(self.highlights) > 6:
-            raise ValueError("An annual overview can contain at most six highlights")
 
 
 @dataclass(frozen=True)
