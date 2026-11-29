@@ -111,3 +111,74 @@ figcaption { margin-top: 1.5mm; font-size: 7pt; color: #55524c; }
 .source-list { padding-left: 5mm; }
 .source-list li { margin-bottom: 2mm; }
 .web-pointer { margin-top: 9mm; border: 0.45mm solid #25231f; padding: 3mm; font-family: monospace; }
+.edition-build { margin: 3mm 0 0; font-size: 8pt; color: #232323; }
+.field-feature { width: 17mm; height: 17mm; margin-left: auto; margin-right: 4mm; object-fit: contain; }
+.field-equipment, .field-object { width: 6mm; height: 5mm; object-fit: contain; vertical-align: middle; }
+.field-equipment { margin-left: 1mm; }
+.field-binoculars { width: 5mm; height: 4.5mm; }
+.field-object { margin-right: 1mm; }
+.field-pointing-table { font-size: 10pt; }
+.field-pointing-table th { font-size: 8pt; }
+.field-pointing-table:not(.field-timed-table) th:nth-child(1) { width: 24%; }
+.field-pointing-table:not(.field-timed-table) th:nth-child(2) { width: 23%; }
+.field-pointing-table:not(.field-timed-table) th:nth-child(3) { width: 16%; }
+.field-pointing-table:not(.field-timed-table) th:nth-child(4) { width: 14%; }
+.field-pointing-table:not(.field-timed-table) th:nth-child(5) { width: 8%; }
+.field-detail { display: block; font-size: 9pt; }
+.field-number { white-space: nowrap; }
+.field-event-target, .field-event-window { width: 22%; }
+.field-event-instant { width: 13%; }
+.field-event-ra, .field-event-dec, .field-event-bearing { width: 12%; }
+.field-event-alt { width: 7%; }
+.field-timed-table th.field-coordinate-group { text-align: center; }
+.field-timed-table th.field-coordinate-group,
+.field-timed-table .field-coordinate-start { border-left: 0.3mm solid #77736b; }
+.field-timed-table td.field-coordinate-instant { font-size: 7pt; color: #191919; }
+.month-page { min-height: 0; }
+
+@page field-instructions {
+  margin: 14mm 16mm 15mm;
+}
+.field-instructions {
+  page: field-instructions;
+  position: relative;
+  height: 267mm;
+  min-height: 0;
+  background: white;
+  color: #191919;
+  font-size: 11pt;
+  line-height: 1.35;
+}
+.field-instructions .running-head {
+  align-items: center;
+  margin-bottom: 8mm;
+  padding-bottom: 2.6mm;
+  font-size: 8pt;
+}
+.field-instructions-wordmark {
+  font-size: 10pt;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: #191919;
+}
+.field-instructions h1 { font-size: 32pt; margin: 0 0 7mm; line-height: 1.08; }
+.field-instructions h2 { border: 0; margin: 4mm 0 1.2mm; padding: 0; font-size: 14pt; line-height: 1.1; }
+.field-instructions p { margin: 0 0 1.8mm; }
+.field-instructions .methods { margin: 0 0 1.8mm; padding-left: 5mm; }
+.field-instructions .methods li { margin: 0 0 1.3mm; padding-left: .7mm; }
+.field-instructions .equipment-line { margin-bottom: .8mm; }
+.field-instructions .field-equipment { margin: 0 1.1mm 0 0; }
+.field-instructions .limits {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  border: .3mm solid #333;
+  padding: 3mm 3.7mm;
+  font-size: 8.75pt;
+  line-height: 1.32;
+}
+.field-instructions .limits h2 { margin: 0 0 1.3mm; font-size: 10.5pt; }
+.field-instructions .limits p { margin: 0 0 1.1mm; }
+.field-instructions .limits p:last-child { margin: 1.5mm 0 0; font-size: 8pt; }
+.field-instructions a { color: inherit; text-decoration: underline; }

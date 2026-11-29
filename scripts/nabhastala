@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+checkout=$(cd "$(dirname "$0")/.." && pwd)
+cd "$checkout"
+
+python="$checkout/.venv/bin/python"
+if [[ ! -x "$python" ]]; then
+    shared_git_dir=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null || true)
+    if [[ -n "$shared_git_dir" ]]; then
+        python="$(dirname "$shared_git_dir")/.venv/bin/python"
+    fi
+fi
+if [[ ! -x "$python" ]]; then
+    python="$HOME/.venvs/nabhastala/bin/python"
+fi
+if [[ ! -x "$python" ]]; then
+    echo "Nabhastala's Python environment is missing. Follow docs/ANNUAL_WORKFLOW.md#install-on-a-mac once." >&2
+    exit 1
+fi
+
+export PYTHONPATH="$checkout/src${PYTHONPATH:+:$PYTHONPATH}"
+exec "$python" -u -m paa.cli "$@"

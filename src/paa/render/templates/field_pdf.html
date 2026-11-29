@@ -6,6 +6,7 @@
   <link rel="stylesheet" href="{{ css_uri }}">
 </head>
 <body>
+  {% from "_field_pointing_table.html" import equipment, table %}
   <section class="cover page">
     <header class="identity">
       <div class="identity-primary">
@@ -47,11 +48,13 @@
     <div class="cover-note">Monthly sheets give local dates and times. CSV tables: {{ data_page }}.</div>
   </section>
 
+  {% include "_field_instructions.html" %}
+
   <section class="page annual-page">
     <header class="running-head"><span>{{ year }} FIELD EDITION</span><span>{{ site_name }}</span></header>
     <p class="eyebrow">ANNUAL INDEX</p>
     <h1>Annual summary</h1>
-    <p class="intro">The principal observing lead, darkest low-Moon interval and darkest lunar date for each month.</p>
+    <p class="intro">Each row shows one month. Use it to find the main target and the best dark period.</p>
 
     <table class="technical-table year-table">
       <thead><tr><th>Month</th><th>Event or target</th><th>Best low-Moon darkness</th><th>Darkest Moon</th><th>Rating</th></tr></thead>
@@ -74,7 +77,7 @@
     <header class="running-head"><span>{{ year }} FIELD EDITION</span><span>{{ site_name }}</span></header>
     <p class="eyebrow">ANNUAL NIGHT CHART</p>
     <h1>Galactic Centre observing time</h1>
-    <p class="intro">Each vertical trace is a usable core-viewing interval. Dates run left to right; local night time runs downward from 6 pm to 6 am.</p>
+    <p class="intro">Each vertical line shows when you can see the Galactic Centre. Read the dates from left to right. Read the times from top to bottom.</p>
 
     <figure class="chart-block technical-chart">
       <svg viewBox="0 0 760 350" role="img" aria-label="Usable Galactic Centre intervals through the year">
@@ -96,7 +99,9 @@
           <rect x="{{ x }}" y="{{ y }}" width="1.7" height="{{ h }}" fill="{% if window.rating == 'excellent' %}#273b2b{% else %}#52674b{% endif %}"/>
         {% endfor %}
       </svg>
-      <figcaption>Each interval meets the edition’s Sun, Moon and core-altitude limits.</figcaption>
+      <figcaption>The Sun is at or below {{ "%g"|format(milky_instrument.darkness_altitude) }}°.
+        The Moon is below the horizon{% if milky_instrument.allow_faint_moon %} or at most {{ "%g"|format(milky_instrument.moon_cutoff_percent) }}% illuminated{% endif %}.
+        The Galactic Centre is at least {{ "%g"|format(milky_instrument.minimum_altitude) }}° above the horizon.</figcaption>
     </figure>
 
     <h2>Best session by month</h2>
@@ -112,6 +117,7 @@
   </section>
 
   {% for guide in guides %}
+  {% set entries = pointing_months[guide.month] %}
   <section class="page month-page">
     <header class="running-head"><span>{{ year }} FIELD EDITION</span><span>{{ site_name }}</span></header>
     <div class="month-title">
@@ -119,6 +125,7 @@
         <p class="eyebrow">MONTH {{ "%02d"|format(guide.month) }}</p>
         <h1>{{ guide.month_name }} {{ year }}</h1>
       </div>
+      {% if entries.featured %}<img class="field-feature" src="{{ art_uri }}/{{ entries.featured }}" alt="">{% endif %}
       <div class="month-rating">{{ guide.rating|upper }}</div>
     </div>
     <p class="verdict">{{ guide.verdict }}</p>
@@ -132,7 +139,7 @@
 
     <div class="two-column">
       <div>
-        <h2>Best low-Moon dark periods</h2>
+        <h2>Low-Moon darkness</h2>
         <table class="technical-table compact">
           <thead><tr><th>Date</th><th>Local interval</th><th>Duration</th><th>Moon</th></tr></thead>
           <tbody>
@@ -142,6 +149,8 @@
           </tbody>
         </table>
 
+      </div>
+      <div>
         <h2>Galactic Centre sessions</h2>
         <table class="technical-table compact">
           <thead><tr><th>Date</th><th>Local interval</th><th>Duration</th><th>Max alt.</th><th>Rating</th></tr></thead>
@@ -153,64 +162,48 @@
         </table>
       </div>
 
-      <div>
-        <h2>Planet visibility</h2>
-        <table class="technical-table compact planets">
-          <thead><tr><th>Period</th><th>Planet</th><th>Date / time</th><th>Alt.</th><th>Rating</th></tr></thead>
-          <tbody>
-          {% for group in guide.planet_groups %}
-            {% for planet in group.planets %}
-            <tr><td>{{ group.period }}</td><td><strong>{{ planet.planet }}</strong></td><td>{{ format_local_date(planet.best_date) }}<br>{{ format_local_time(planet.best_time_local) }}</td><td>{{ "%.0f°"|format(planet.altitude_deg) }}</td><td class="rating">{{ planet.rating|upper }}</td></tr>
-            {% endfor %}
-          {% else %}<tr><td colspan="5">No planet summary is listed.</td></tr>{% endfor %}
-          </tbody>
-        </table>
-      </div>
     </div>
 
-    <h2>Events and observing leads</h2>
+    {% if entries.planets %}
+    <h2>Best times to observe the planets</h2>
+    {{ table(entries.planets, art_uri) }}
+    {% endif %}
+  </section>
+  {% if entries.satellites %}
+  <section class="page">
+    <header class="running-head"><span>{{ guide.month_name }} {{ year }}</span><span>{{ site_name }}</span></header>
+    <h1>At the telescope</h1>
+    {% for planet, rows in entries.satellites|groupby('target') %}
+    <h2>Point at {{ planet }}{{ equipment('telescope', art_uri) }}</h2>
+    {{ table(rows, art_uri, 'Watch for', 'Event time', timed=true) }}
+    {% endfor %}
+  </section>
+  {% endif %}
+  {% if entries.other or entries.leads %}
+  <section class="page">
+    <header class="running-head"><span>{{ guide.month_name }} {{ year }}</span><span>{{ site_name }}</span></header>
+    <h1>Selected targets and events</h1>
+    {% if entries.other %}
+    {{ table(entries.other, art_uri, 'Target or event') }}
+    {% if entries.other|selectattr('target', 'equalto', 'Moon')|list %}
+    <p class="field-detail">Keep binoculars and telescopes away from the Sun.</p>
+    {% endif %}
+    {% endif %}
+
+    {% if entries.leads %}
+    <h2>Other observing leads</h2>
     <table class="technical-table compact events">
       <thead><tr><th>Date</th><th>Category</th><th>Target or event</th><th>Field note</th><th>Rating</th></tr></thead>
       <tbody>
-      {% for item in guide.other_opportunities %}
+      {% for item in entries.leads %}
         <tr><td>{{ format_local_date(item.date_local, include_year=True) }}</td><td>{{ item.category }}</td><td><strong>{{ item.title }}</strong></td><td>{{ item.reason }}</td><td class="rating">{{ item.rating|upper }}</td></tr>
       {% else %}<tr><td colspan="5">No additional high-priority event is listed for this month.</td></tr>{% endfor %}
       </tbody>
     </table>
+    {% endif %}
   </section>
+  {% endif %}
   {% endfor %}
 
-  <section class="page notes-page">
-    <header class="running-head"><span>{{ year }} FIELD EDITION</span><span>{{ site_name }}</span></header>
-    <p class="eyebrow">REFERENCE</p>
-    <h1>Using this field edition</h1>
-    <div class="notes-grid">
-      <div>
-        <h2>Time and place</h2>
-        <p>All displayed dates and times are local to {{ site_name }}. Overnight intervals begin on the printed date and may end after midnight on the following civil date.</p>
-      </div>
-      <div>
-        <h2>Ratings</h2>
-        <p>Text labels repeat every colour-coded rating for monochrome printing.</p>
-      </div>
-      <div>
-        <h2>Low-Moon darkness</h2>
-        <p>Dark periods require the Sun at or below {{ "%g"|format(milky_instrument.darkness_altitude) }}°. The Moon must be below the horizon{% if milky_instrument.allow_faint_moon %} or at most {{ "%g"|format(milky_instrument.moon_cutoff_percent) }}% illuminated{% endif %}. Galactic Centre sessions also require the core to reach {{ "%g"|format(milky_instrument.minimum_altitude) }}°.</p>
-      </div>
-      <div>
-        <h2>CSV tables</h2>
-        <p>Full CSV tables for twilight, Moon, Galactic Centre, planets, satellites, minor planets, comets and events are available from the web data index.</p>
-      </div>
-    </div>
-
-    <h2>Sources and scope</h2>
-    <ul class="source-list">
-      <li>Solar, lunar, planetary and Galactic Centre circumstances are calculated for the named observing horizon.</li>
-      <li>Jupiter and Saturn satellite positions use NASA JPL Horizons.</li>
-      <li>Meteor and event sources are listed in the downloadable tables.</li>
-      <li>This PDF does not include live weather, cloud, smoke, local obstruction or artificial sky brightness.</li>
-    </ul>
-    <p class="web-pointer">Web data index: <strong>{{ data_page }}</strong></p>
-  </section>
 </body>
 </html>

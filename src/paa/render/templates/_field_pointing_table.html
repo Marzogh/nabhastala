@@ -1,0 +1,42 @@
+{% macro equipment(name, art_uri) -%}
+  {% if name == 'telescope' %}<img class="field-equipment" src="{{ art_uri }}/art/telescope-light.webp" alt="Telescope">
+  {% elif name == 'binoculars' %}<img class="field-equipment field-binoculars" src="{{ art_uri }}/art/binoculars-print.webp" alt="Binoculars">{% endif %}
+{%- endmacro %}
+{% macro event_coordinates(target_heading, time_heading) -%}
+  <colgroup><col class="field-event-target"><col class="field-event-window"></colgroup>
+  <colgroup>
+    <col class="field-event-instant"><col class="field-event-ra"><col class="field-event-dec">
+    <col class="field-event-alt"><col class="field-event-bearing">
+  </colgroup>
+  <thead>
+    <tr><th scope="col" rowspan="2">{{ target_heading }}</th><th scope="col" rowspan="2">{{ time_heading }}</th>
+      <th scope="colgroup" colspan="5" class="field-coordinate-group">Coordinates</th></tr>
+    <tr><th scope="col" class="field-coordinate-start">At</th><th scope="col">RA</th><th scope="col">Dec</th>
+      <th scope="col">Alt.</th><th scope="col">Bearing</th></tr>
+  </thead>
+{%- endmacro %}
+{% macro table(rows, art_uri, target_heading='Point at', time_heading='Local time', timed=false) -%}
+<table class="technical-table field-pointing-table{% if timed %} field-timed-table{% endif %}">
+  {% if timed %}{{ event_coordinates(target_heading, time_heading) }}
+  {% else %}<thead><tr><th>{{ target_heading }}</th><th>{{ time_heading }}</th><th>RA</th><th>Dec</th><th>Alt.</th><th>Bearing</th></tr></thead>{% endif %}
+  <tbody>
+  {% for row in rows %}
+    <tr>
+      <td>{% if row.image is defined %}<img class="field-object" src="{{ art_uri }}/{{ row.image }}" alt="">{% endif %}<strong>{{ row.label|default(row.target) }}</strong>{{ equipment(row.equipment|default(''), art_uri) }}
+        {% if row.target == 'Moon' %}<span class="field-detail">Point at the Moon.</span>{% endif %}
+        {% if row.detail %}<span class="field-detail">{{ row.detail }}</span>{% endif %}
+      </td>
+      <td>{{ row.window|default(row.time) }}
+        {% if row.visible_window|default('') %}<span class="field-detail">Watch from {{ row.visible_window }}.</span>{% endif %}
+        {% if row.pointing_hint is defined %}<span class="field-detail">{{ row.pointing_hint }}</span>{% endif %}
+      </td>
+      {% if timed %}<td class="field-coordinate-instant field-coordinate-start">{{ row.coordinate_time|default(row.time) }}</td>{% endif %}
+      <td class="field-number">{{ row.position.ra }}</td>
+      <td class="field-number">{{ row.position.dec }}</td>
+      <td class="field-number">{{ row.position.alt }}</td>
+      <td class="field-number">{{ row.position.bearing }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{%- endmacro %}

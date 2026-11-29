@@ -5,6 +5,8 @@ import csv
 import fcntl
 import hashlib
 import json
+import os
+import subprocess
 from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
@@ -52,11 +54,13 @@ from paa.compute.sun_moon import (
 )
 from paa.compute.ui_notes import NOTE_GROUPS, edition_notes, group_edition_notes
 from paa.config import get_site, load_sites
+from paa.io.field_database import field_database_url
 from paa.io.postgres import ensure_schema, replace_rows, resolve_database_url, upsert_run
 from paa.io.provenance import write_run_manifest
 from paa.logging_config import configure_logging
 from paa.paths import occult_cache_dir, resolve_site_year_dir, site_year_dir
 from paa.release import assemble_release, validate_release_tree
+from paa.render.field_guide import field_guide_data
 from paa.render.html import render_annual_html
 from paa.render.pdf import render_field_pdf
 from paa.sources.occult_import import import_latest_occult_cache
@@ -486,6 +490,8 @@ def _build_edition(args: argparse.Namespace) -> int:
         replace_rows(database_url, "meteor_showers", run_id, meteor_rows)
         replace_rows(database_url, "conjunctions", run_id, conjunction_rows)
         replace_rows(database_url, "ui_notes", run_id, ui_notes)
+        if args.sections.strip().lower() == "all":
+            field_guide_data(args.year, args.site, Path("output"), config_dir, database_url=database_url)
 
     report = generate_validation_report(args.year, args.site, Path("output"))
     manifest = write_run_manifest(
@@ -510,6 +516,31 @@ def cmd_import_occult(args: argparse.Namespace) -> int:
     return 0
 
 
+def _optional_database_url(args: argparse.Namespace) -> str | None:
+    return getattr(args, "database_url", None) or os.getenv("PAA_DATABASE_URL") or os.getenv("DATABASE_URL")
+
+
+def cmd_field_guides(args: argparse.Namespace) -> int:
+    config = Path(args.config_dir)
+    sites = _release_site_ids(args.sites, config)
+    for site_id in sites:
+        directory = resolve_site_year_dir(Path("output"), site_id, args.year, required="data") / "data"
+        if not directory.is_dir():
+            raise SystemExit(f"Missing built edition data: {directory}")
+    print("[field guide] Check PostgreSQL.", flush=True)
+    try:
+        database = field_database_url(_optional_database_url(args), config.resolve().parent / "docker-compose.yml")
+    except (RuntimeError, OSError, subprocess.SubprocessError) as error:
+        raise SystemExit(f"Field guide database setup failed: {error}") from error
+    for site_id in sites:
+        print(f"[field guide] Prepare and render {site_id} ({args.year})", flush=True)
+        path = render_field_pdf(args.year, site_id, Path("output"),
+                                config_dir=config, database_url=database)
+        record_render(args.year, site_id, Path("output"), config, "pdf")
+        print(f"[field guide] Local PDF: {path}", flush=True)
+    return 0
+
+
 def cmd_render(args: argparse.Namespace) -> int:
     config_dir = Path(args.config_dir)
     if args.format == "html":
@@ -519,7 +550,8 @@ def cmd_render(args: argparse.Namespace) -> int:
         print(f"Rendered HTML: {html_path}")
         return 0
     if args.format == "pdf":
-        pdf_path = render_field_pdf(args.year, args.site, Path("output"))
+        pdf_path = render_field_pdf(args.year, args.site, Path("output"),
+                                    config_dir=config_dir, database_url=_optional_database_url(args))
         record_render(args.year, args.site, Path("output"), config_dir, "pdf")
         print(f"Rendered PDF: {pdf_path}")
         return 0
@@ -573,7 +605,8 @@ def cmd_annual_release(args: argparse.Namespace) -> int:
                 f"Validation failed for {site_id}: {', '.join(failures)}. See {report}"
             )
         print(f"[annual-release] render field PDF for {site_id} ({args.year})", flush=True)
-        pdf_path = render_field_pdf(args.year, site_id, Path("output"))
+        pdf_path = render_field_pdf(args.year, site_id, Path("output"),
+                                    config_dir=config_dir, database_url=_optional_database_url(args))
         record_render(args.year, site_id, Path("output"), config_dir, "pdf")
         html_path = render_annual_html(args.year, site_id, Path("output"))
         record_render(args.year, site_id, Path("output"), config_dir, "html")
@@ -733,7 +766,15 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--reuse-sky", action="store_true",
                    help="Reuse existing sky data when refreshing HTML for a reviewed edition.")
     p.add_argument("--config-dir", default="config")
+    p.add_argument("--database-url", help="Read and save PDF pointing data in PostgreSQL")
     p.set_defaults(func=cmd_render)
+
+    p = sub.add_parser("field-guides", help="Generate pointing data and rebuild field PDFs only")
+    p.add_argument("--year", type=int, required=True)
+    p.add_argument("--sites", default="all", help="'all' or comma-separated site IDs")
+    p.add_argument("--config-dir", default="config")
+    p.add_argument("--database-url", help="Use a configured PostgreSQL URL instead of the local service")
+    p.set_defaults(func=cmd_field_guides)
 
     p = sub.add_parser("validate")
     p.add_argument("--config-dir", default="config")
@@ -750,6 +791,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--config-dir", default="config")
     p.add_argument("--sections", default="all")
     p.add_argument("--force", action="store_true")
+    p.add_argument("--database-url", help="Read and save field-guide pointings in PostgreSQL")
     p.set_defaults(func=cmd_annual_release)
 
     p = sub.add_parser(

@@ -6,6 +6,8 @@ import json
 import math
 from collections import defaultdict
 from datetime import date, datetime, timedelta
+from io import StringIO
+from os import fstat
 from pathlib import Path
 
 from paa.compute.milky_way import observing_rating as _milky_window_rating
@@ -39,10 +41,15 @@ MINOR_PLANET_NAMES = {
 
 def _read_rows(data_dir: Path, filename: str) -> list[dict[str, str]]:
     path = data_dir / filename
-    if not path.exists() or path.stat().st_size == 0:
+    try:
+        with path.open("rb") as handle:
+            expected_size = fstat(handle.fileno()).st_size
+            content = handle.read()
+    except FileNotFoundError:
         return []
-    with path.open("r", encoding="utf-8", newline="") as handle:
-        return list(csv.DictReader(handle))
+    if len(content) != expected_size:
+        raise OSError(f"Could not read all of {path}: {len(content)} of {expected_size} bytes")
+    return list(csv.DictReader(StringIO(content.decode("utf-8"), newline="")))
 
 
 def _number(value: str | None) -> float | None:

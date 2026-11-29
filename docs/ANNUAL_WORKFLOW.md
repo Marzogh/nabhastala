@@ -133,6 +133,30 @@ nabhastala build --year 2028 --site se_qld --skip-db --sections planets,moons --
 nabhastala render --year 2028 --site se_qld --format html
 ```
 
+To rebuild only the field guides from existing local edition data, run from the
+repository root:
+
+```bash
+./scripts/nabhastala field-guides --year 2026 --sites all
+./scripts/nabhastala field-guides --year 2027 --sites all
+```
+
+The checkout launcher uses an installed Nabhastala Python environment. It
+works in a Git worktree that shares the main checkout's environment. If
+PostgreSQL is stopped, the field-guide command starts the repository's
+local Docker service and waits for it to be ready. Set `PAA_DATABASE_URL`
+or use `--database-url` if you use a different PostgreSQL server.
+
+Use `--sites se_qld` for a single region. This command writes PDFs to
+`output/pdf/`; it does not regenerate astronomy tables, HTML or the published
+site. It saves selected pointings in `paa.field_pointings` and writes each
+edition's `cache/field-guide/pointings.json`. Positions are in degrees, with
+astrometric RA and Dec in ICRF and UTC instants. The first run calculates
+missing planet and Moon pointings locally and makes targeted Horizons requests
+for the selected small bodies. Later runs reuse matching records. The annual
+build uses the same preparation when PostgreSQL is configured. PDF rendering
+can also reuse the local copy without a database connection.
+
 Galactic Centre calculations use Skyfield and cached JPL DE440s data. Planet
 visibility uses Astropy with the local IERS Earth-orientation table. The Jupiter and Saturn
 satellite series use JPL Horizons as an upstream ephemeris source. The annual

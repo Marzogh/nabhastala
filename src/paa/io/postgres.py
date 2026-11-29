@@ -215,6 +215,20 @@ def ensure_schema(database_url: str) -> None:
                       safety_note TEXT NULL
                     )
                 """,
+                "field_pointings": """
+                    CREATE TABLE IF NOT EXISTS paa.field_pointings (
+                      run_id BIGINT NOT NULL REFERENCES paa.runs(run_id) ON DELETE CASCADE,
+                      target TEXT NOT NULL,
+                      instant_utc TIMESTAMPTZ NOT NULL,
+                      source_key TEXT NOT NULL,
+                      source TEXT NOT NULL,
+                      ra_deg DOUBLE PRECISION NOT NULL,
+                      dec_deg DOUBLE PRECISION NOT NULL,
+                      altitude_deg DOUBLE PRECISION NOT NULL,
+                      azimuth_deg DOUBLE PRECISION NOT NULL,
+                      PRIMARY KEY (run_id, target, instant_utc, source_key)
+                    )
+                """,
                 "ui_notes": """
                     CREATE TABLE IF NOT EXISTS paa.ui_notes (
                       run_id BIGINT NOT NULL REFERENCES paa.runs(run_id) ON DELETE CASCADE,
@@ -375,3 +389,37 @@ def replace_rows(database_url: str, table: str, run_id: int, rows: list[dict[str
                     )
                 else:
                     raise ValueError(f"Unknown table: {table}")
+
+
+def read_field_pointings(database_url: str, year: int, site_id: str) -> list[dict]:
+    psycopg = _imports()
+    from psycopg.rows import dict_row
+
+    with psycopg.connect(database_url, row_factory=dict_row) as conn:
+        return conn.execute(
+            """
+            SELECT target, instant_utc, source_key, source, ra_deg, dec_deg, altitude_deg, azimuth_deg
+            FROM paa.field_pointings JOIN paa.runs USING (run_id)
+            WHERE year = %s AND site_id = %s
+            """,
+            (year, site_id),
+        ).fetchall()
+
+
+def save_field_pointings(database_url: str, year: int, site_id: str, rows: list[dict]) -> None:
+    psycopg = _imports()
+    with psycopg.connect(database_url) as conn, conn.cursor() as cur:
+        cur.execute(
+            "INSERT INTO paa.runs (year, site_id) VALUES (%s, %s) ON CONFLICT DO NOTHING",
+            (year, site_id),
+        )
+        cur.executemany(
+            """
+            INSERT INTO paa.field_pointings
+            SELECT run_id, %(target)s, %(instant_utc)s, %(source_key)s, %(source)s,
+                   %(ra_deg)s, %(dec_deg)s, %(altitude_deg)s, %(azimuth_deg)s
+            FROM paa.runs WHERE year = %(year)s AND site_id = %(site_id)s
+            ON CONFLICT DO NOTHING
+            """,
+            ({**row, "year": year, "site_id": site_id} for row in rows),
+        )
