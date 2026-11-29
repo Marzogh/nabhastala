@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block page_head %}
 <link rel="stylesheet" href="{{ shared_assets }}entry.css">
-<link rel="stylesheet" href="{{ shared_assets }}almanac-editorial.css{{ almanac_asset_version|default('') }}">
+<link rel="stylesheet" href="{{ shared_assets }}almanac-editorial.css?v=field-download-layout">
 <script type="module" src="{{ shared_assets }}almanac-editorial.js{{ almanac_asset_version|default('') }}"></script>
 {% endblock %}
 {% block after_footer %}

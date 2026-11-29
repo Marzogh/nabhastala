@@ -1,7 +1,6 @@
 {% if pdf_href or photo_pdf_href %}
 <span class="field-edition-links">
   {% if pdf_href %}<a class="open" href="{{ pdf_href }}">Polar atlas cover (PDF)</a>{% endif %}
-  {% if pdf_href and photo_pdf_href %}<span aria-hidden="true">·</span>{% endif %}
   {% if photo_pdf_href %}<a class="open" href="{{ photo_pdf_href }}">Photographic cover (PDF)</a>{% endif %}
 </span>
 {% endif %}

@@ -1,0 +1,15 @@
+<div class="band" id="downloads">
+  {% if pdf_href or photo_pdf_href %}
+  <section aria-labelledby="field-editions-title">
+    <div class="section-head"><h2 id="field-editions-title">Field editions</h2></div>
+    {% include "_field_downloads.html" %}
+  </section>
+  {% endif %}
+  <section class="field-data" aria-labelledby="field-data-title">
+    <div class="section-head"><h2 id="field-data-title">Data library</h2></div>
+    <a href="data/index.html">Browse the data library →</a>
+    {% if edition_downloads %}
+    <div class="downloads">{% for label, filename in edition_downloads %}<a href="data/{{ filename }}" download>{{ label }} CSV ↓</a>{% endfor %}</div>
+    {% endif %}
+  </section>
+</div>
