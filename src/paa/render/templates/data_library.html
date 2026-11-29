@@ -3,7 +3,7 @@
 {% include "_almanac_hero.html" %}
 <section class="library-intro">
   <p>Published astronomical calculations for {{ region.short_name }}. Download tabular data for analysis or use the structured files that power the observing tools.</p>
-  {% if pdf_href %}<a class="open" href="{{ pdf_href }}">Field edition PDF ↓</a>{% endif %}
+  {% include "_field_downloads.html" %}
 </section>
 <section class="band library" id="catalogue" data-library>
   <span id="dataset-catalogue"></span>

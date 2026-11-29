@@ -2,35 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="author" content="Prajwal Bhattaram">
   <title>{{ document_title }}</title>
   <link rel="stylesheet" href="{{ css_uri }}">
 </head>
 <body>
   {% from "_field_pointing_table.html" import equipment, table %}
-  <section class="cover page">
-    <header class="identity">
-      <div class="identity-primary">
-        <div class="devanagari">{{ identity_devanagari }}</div>
-        <div class="sanskrit">{{ motto_sanskrit }}</div>
-      </div>
-      <div class="identity-translation">
-        <strong>{{ identity_english }}</strong>
-        <span>{{ motto_english }}</span>
-      </div>
-    </header>
-
-    <div class="rule"></div>
-    <p class="eyebrow">FIELD EDITION / {{ site_id|upper }} / {{ year }}</p>
-    <h1>{{ year }} observing almanac</h1>
-
-    <dl class="edition-grid">
-      <div><dt>Horizon</dt><dd>{{ site_name }}</dd></div>
-      <div><dt>Edition</dt><dd>{{ year }}</dd></div>
-      <div><dt>Scope</dt><dd>Night planning, Moon, Galactic Centre, planets and events</dd></div>
-    </dl>
-
-    <div class="cover-note">Monthly sheets give local dates and times. CSV tables: {{ data_page }}.</div>
-  </section>
+  {% include "_field_cover.html" %}
 
   {% include "_field_instructions.html" %}
 

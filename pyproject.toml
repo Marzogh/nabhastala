@@ -21,6 +21,7 @@ dependencies = [
   "astral",
   "matplotlib",
   "jinja2",
+  "qrcode>=8,<9",
   "typer>=0.12",
   "psycopg[binary]>=3.2",
   "fastapi>=0.111",
@@ -37,7 +38,7 @@ dev = [
   "ruff",
   "mypy",
 ]
-pdf = ["weasyprint"]
+pdf = ["weasyprint", "pypdf>=5"]
 
 [tool.ruff]
 line-length = 100
@@ -56,4 +57,4 @@ where = ["src"]
 "share/nabhastala/config" = ["config/*.yaml"]
 
 [tool.setuptools.package-data]
-"paa.render" = ["templates/*.html", "static/*.css", "static/*.js", "static/fonts/*", "static/art/*", "static/art/heroes/*", "static/art/tools/*", "static/brand/*", "static/social/*", "static/sky/*", "static/sky/bodies/*", "static/planetary/*", "static/planetary/moons/*"]
+"paa.render" = ["templates/*.html", "static/*.css", "static/*.js", "static/fonts/*", "static/covers/*", "static/art/*", "static/art/heroes/*", "static/art/tools/*", "static/brand/*", "static/social/*", "static/sky/*", "static/sky/bodies/*", "static/planetary/*", "static/planetary/moons/*"]

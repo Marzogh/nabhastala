@@ -40,23 +40,10 @@
 body { margin: 0; }
 .page { break-after: page; min-height: 268mm; }
 .page:last-child { break-after: auto; }
-.cover { padding-top: 2mm; }
-.identity { display: flex; align-items: flex-start; gap: 8mm; }
-.identity-primary { border-right: 0.35mm solid #9c9990; padding-right: 8mm; }
-.devanagari { font-family: "Noto Devanagari", sans-serif; font-size: 25pt; line-height: 1; color: #9e3f30; }
-.sanskrit { font-family: "Noto Devanagari", "Atkinson", sans-serif; font-size: 6.8pt; margin-top: 1.2mm; }
-.identity-translation { display: flex; flex-direction: column; padding-top: 1mm; }
-.identity-translation strong { font-size: 10pt; }
-.identity-translation span { font-size: 7.5pt; color: #55524c; }
-.rule { border-top: 0.5mm solid #25231f; margin: 12mm 0 17mm; }
 .eyebrow, .micro { color: #9e3f30; font-size: 7pt; font-weight: 700; letter-spacing: 0.12em; }
 h1 { font-size: 28pt; line-height: 1; margin: 2mm 0 4mm; letter-spacing: -0.02em; }
 h2 { font-size: 12pt; margin: 7mm 0 2.2mm; padding-top: 2mm; border-top: 0.35mm solid #77736b; }
 .dek { font-size: 12pt; max-width: 145mm; margin: 0 0 13mm; color: #45423c; }
-.edition-grid { display: grid; grid-template-columns: 1.2fr 0.55fr 1.65fr; margin: 0 0 13mm; border-top: 0.35mm solid #aaa69e; border-bottom: 0.35mm solid #aaa69e; }
-.edition-grid div { padding: 4mm 5mm 4mm 0; }
-.edition-grid dt { font-size: 6.8pt; font-weight: 700; letter-spacing: 0.1em; color: #9e3f30; text-transform: uppercase; }
-.edition-grid dd { margin: 1.2mm 0 0; font-size: 9pt; }
 .technical-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .technical-table thead { display: table-header-group; }
 .technical-table th { background: #ece9e1; border-top: 0.45mm solid #25231f; border-bottom: 0.35mm solid #77736b; padding: 1.7mm 1.5mm; text-align: left; font-size: 6.5pt; letter-spacing: 0.07em; text-transform: uppercase; }
@@ -67,7 +54,6 @@ h2 { font-size: 12pt; margin: 7mm 0 2.2mm; padding-top: 2mm; border-top: 0.35mm 
 .highlights th:nth-child(3), .highlights td:nth-child(3) { width: 16%; }
 .highlights th:nth-child(5), .highlights td:nth-child(5) { width: 12%; }
 .rating { font-size: 7pt; font-weight: 700; letter-spacing: 0.06em; }
-.cover-note { border-left: 0.7mm solid #53654a; margin-top: 11mm; padding: 3mm 4mm; background: #f0efe9; }
 .running-head { display: flex; justify-content: space-between; border-bottom: 0.35mm solid #77736b; padding-bottom: 2mm; margin-bottom: 8mm; font-size: 6.5pt; letter-spacing: 0.08em; color: #55524c; }
 .intro { margin: 0 0 4mm; color: #55524c; }
 .year-table { font-size: 7.8pt; }
@@ -182,3 +168,82 @@ figcaption { margin-top: 1.5mm; font-size: 7pt; color: #55524c; }
 .field-instructions .limits p { margin: 0 0 1.1mm; }
 .field-instructions .limits p:last-child { margin: 1.5mm 0 0; font-size: 8pt; }
 .field-instructions a { color: inherit; text-decoration: underline; }
+
+@font-face {
+  font-family: "Cover Serif";
+  src: url("covers/NotoSerif.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Cover Devanagari";
+  src: url("covers/NotoSerifDevanagari.ttf") format("truetype");
+}
+@page field-cover {
+  size: A4;
+  margin: 0;
+  @bottom-left { content: none; }
+  @bottom-right { content: none; }
+}
+.field-cover {
+  page: field-cover;
+  position: relative;
+  width: 210mm;
+  height: 296.9mm;
+  break-after: page;
+  background: #fffefa;
+  color: #252820;
+}
+.cover-mast, .cover-edition { position: absolute; left: 14mm; right: 14mm; }
+.cover-mast { top: 10mm; }
+.cover-sanskrit {
+  color: #913e2d;
+  font: 500 26pt/1.14 "Cover Devanagari", "Noto Devanagari", serif;
+}
+.cover-name {
+  margin-top: 2mm;
+  font: 400 74pt/.96 "Cover Serif", serif;
+  letter-spacing: -1.2pt;
+}
+.cover-description {
+  margin-top: 1.5mm;
+  font-size: 12pt;
+  letter-spacing: 2.7pt;
+  text-transform: uppercase;
+  color: #50564a;
+}
+.cover-artwork {
+  position: absolute;
+  left: 16mm;
+  top: 58mm;
+  width: 178mm;
+  height: 178mm;
+  object-fit: contain;
+}
+.cover-edition { top: 238mm; }
+.cover-year {
+  font: 400 104pt/.88 "Cover Serif", serif;
+  font-variant-numeric: lining-nums;
+  letter-spacing: 1.2pt;
+}
+.cover-region { margin-top: 1mm; font-size: 18pt; line-height: 1.1; }
+.cover-field {
+  margin-top: 2mm;
+  color: #50564a;
+  font-size: 12pt;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+.cover-qr { position: absolute; right: 0; bottom: 0; }
+.cover-qr img { display: block; width: 19mm; height: 19mm; }
+.field-cover-photo { background: #182129; color: #f4f0e6; }
+.field-cover-photo .cover-sanskrit { color: #e4d9c0; }
+.field-cover-photo .cover-description, .field-cover-photo .cover-field { color: #d8cfba; }
+.field-cover-photo .cover-artwork { height: 175mm; }
+.cover-credit {
+  position: absolute;
+  left: 16mm;
+  right: 16mm;
+  top: 234.5mm;
+  color: #f4f0e6;
+  font-size: 9pt;
+  line-height: 1.1;
+}

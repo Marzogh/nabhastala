@@ -17,5 +17,8 @@ tmp/
 # Scientific build products remain local until assembled into a reviewed release.
 output/
 
+# Local assignments for private cover photographs.
+/config/cover_photos.yaml
+
 # Reviewed GitHub Pages artifacts are intentionally committed.
 !site/

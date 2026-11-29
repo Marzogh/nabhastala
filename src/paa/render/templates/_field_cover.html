@@ -1,0 +1,15 @@
+<section class="field-cover{% if cover.photo %} field-cover-photo{% endif %}">
+  <header class="cover-mast">
+    <div class="cover-sanskrit" lang="sa-Deva">नभस्तल</div>
+    <div class="cover-name">Nabhastala</div>
+    <div class="cover-description">Observing almanac</div>
+  </header>
+  <img class="cover-artwork" src="{{ cover.artwork }}" alt="{{ cover.description }}">
+  {% if cover.photo %}<div class="cover-credit">{{ cover.photo.subject }} · {{ cover.photo.credit }}</div>{% endif %}
+  <div class="cover-edition">
+    <div class="cover-year">{{ year }}</div>
+    <div class="cover-region">{{ reference_region }}</div>
+    <div class="cover-field">Field edition</div>
+    <a class="cover-qr" href="{{ cover.url }}" aria-label="Open the online annual almanac"><img src="{{ cover.qr }}" alt="QR code for the online annual almanac"></a>
+  </div>
+</section>

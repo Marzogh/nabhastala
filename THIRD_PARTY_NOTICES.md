@@ -40,3 +40,15 @@ The complete licence is included at
   when selected. The bundled substitute is NASA/SDO observation
   [PIA18167](https://science.nasa.gov/photojournal/magnificent-outburst/),
   captured on 31 August 2012 at 19:48:07 UTC. Its background is transparent.
+
+## Field edition covers
+
+- Noto Serif and Noto Serif Devanagari are distributed under the SIL Open Font
+  License 1.1. The original font files and licence texts are in
+  `src/paa/render/static/covers/`.
+- The polar atlas constellation boundaries are from D3-Celestial’s
+  `constellations.bounds.json`, with the same BSD 3-Clause notice as the
+  interactive chart. The data derive from Davenhall and Leggett, CDS VI/49.
+  The atlas reuses the catalogues and NASA Galactic image credited above.
+- Supplied astrophotographs are credited **Arcturus Photography (Prajwal
+  Bhattaram)**. The software licence does not apply to these photographs.

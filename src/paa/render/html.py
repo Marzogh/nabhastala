@@ -18,12 +18,13 @@ from jinja2 import Environment, PackageLoader, StrictUndefined, select_autoescap
 from paa.compute.ephemeris import write_compact_sky_events
 from paa.config import load_sites
 from paa.edition_catalog import write_catalog
-from paa.paths import public_site_slug, resolve_site_year_dir, site_year_dir
+from paa.paths import field_pdf_filename, public_site_slug, resolve_site_year_dir, site_year_dir
 from paa.render.almanac_views import (
     build_annual_overview,
     build_month_guide,
     build_observing_instruments,
 )
+from paa.render.field_covers import PHOTO_CREDIT
 from paa.render.editorial_data import (
     annual_measures,
     data_catalogue,
@@ -254,7 +255,7 @@ def _copy_static_assets(year_dir: Path, *, shared_sky_root: Path | None = None) 
         ) if shared_sky_root else ()
         shutil.copytree(
             static_path, year_dir / "assets", dirs_exist_ok=True,
-            ignore=shutil.ignore_patterns("sky", "sky.js", *common_only),
+            ignore=shutil.ignore_patterns("sky", "sky.js", "covers", *common_only),
         )
         if shared_sky_root is not None:
             shutil.copytree(static_path / "sky", shared_sky_root, dirs_exist_ok=True)
@@ -407,6 +408,7 @@ def _almanac_tools(prefix: str, sky: str, *, gc: bool, planets: bool) -> list[di
 
 def _render_data_library(
     *, year_dir: Path, site_record: dict, year: int, pdf_href: str | None,
+    photo_pdf_href: str | None = None,
 ) -> Path:
     data_dir = year_dir / "data"
     site_id, site_name = site_record["id"], site_record["name"]
@@ -421,6 +423,8 @@ def _render_data_library(
             page_title="Data library",
             page_kicker=f"{year} edition",
             pdf_href="../" + pdf_href if pdf_href else None,
+            photo_pdf_href="../" + photo_pdf_href if photo_pdf_href else None,
+            photo_credit=PHOTO_CREDIT,
             dataset_count=sum(len(group["datasets"]) for group in groups),
             edition_view="data",
             page_description=f"CSV astronomy data for {site_name}, {year}.",
@@ -743,8 +747,10 @@ def render_annual_html(
         for month in overview.months if month.lead_category == "Planet opposition"
         for planet, stamp in oppositions.items() if month.verdict.startswith(f"{planet} reaches opposition")
     }
-    pdf_name = f"nabhastala-{year}-{public_site_slug(site_id)}-field-edition.pdf"
+    pdf_name = field_pdf_filename(year, site_id)
+    photo_name = field_pdf_filename(year, site_id, photographic=True)
     pdf_href = f"../../pdf/{pdf_name}" if (output_dir / "pdf" / pdf_name).is_file() else None
+    photo_pdf_href = f"../../pdf/{photo_name}" if (output_dir / "pdf" / photo_name).is_file() else None
     for month in range(1, 13):
         if month in {1, 4, 7, 10}:
             print(f"[render] {site_id} {year}: month {month}/12", flush=True)
@@ -823,6 +829,8 @@ def render_annual_html(
         page_kicker="Field almanac",
         page_description=f"{year} astronomy data and observing times for {common['site_name']}.",
         pdf_href=pdf_href,
+        photo_pdf_href=photo_pdf_href,
+        photo_credit=PHOTO_CREDIT,
         overview=overview,
         opposition_by_month=opposition_by_month,
         measures=measures,
@@ -861,6 +869,7 @@ def render_annual_html(
     write_night_summaries(year_dir, ZoneInfo(str(site_record["timezone"])))
     _render_data_library(
         year_dir=year_dir, site_record=site_record, year=year, pdf_href=pdf_href,
+        photo_pdf_href=photo_pdf_href,
     )
     render_landing_html(output_dir)
     print(f"[render] {site_id} {year}: complete", flush=True)
