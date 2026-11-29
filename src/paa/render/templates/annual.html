@@ -84,7 +84,7 @@
 {% include "_almanac_tools.html" %}
 <section class="band" id="downloads">
   <div class="section-head"><h2>Field edition and data</h2></div>
-  <div class="download-line">{% if pdf_href %}<a class="open" href="{{ pdf_href }}">Download A4 field edition (PDF) ↓</a>{% endif %}<a href="data/index.html">Browse the data library →</a></div>
+  <div class="download-line">{% include "_field_downloads.html" %}<a href="data/index.html">Browse the data library →</a></div>
   <div class="downloads">{% for label, filename in edition_downloads %}<a href="data/{{ filename }}" download>{{ label }} CSV ↓</a>{% endfor %}</div>
 </section>
 {% endblock %}

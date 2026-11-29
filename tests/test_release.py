@@ -32,6 +32,7 @@ def _release_fixture(tmp_path: Path) -> Path:
         '<html><head>  </head><body><a href="../../index.html">Home</a>'
         '<a href="months/01.html">January</a>'
         '<a href="../../pdf/nabhastala-2026-se-qld-field-edition.pdf">PDF</a>'
+        '<a href="../../pdf/nabhastala-2026-se-qld-field-edition-photo.pdf">Photo PDF</a>'
         '<script src="assets/site.js"></script></body></html>',
     )
     _write(
@@ -48,6 +49,7 @@ def _release_fixture(tmp_path: Path) -> Path:
     _write(edition / "cache" / "private-source.txt", "must not publish")
     _write(edition / "logs" / "run.log", "must not publish")
     _write(output / "pdf" / "nabhastala-2026-se-qld-field-edition.pdf", "%PDF")
+    _write(output / "pdf" / "nabhastala-2026-se-qld-field-edition-photo.pdf", "%PDF-photo")
     return output
 
 
@@ -73,6 +75,10 @@ def test_release_assembles_stable_routes_without_private_build_files(
     assert '../../../downloads/nabhastala-2026-se-qld-field-edition.pdf' in annual.read_text(
         encoding="utf-8"
     )
+    assert "../../../downloads/nabhastala-2026-se-qld-field-edition-photo.pdf" in annual.read_text(
+        encoding="utf-8"
+    )
+    assert (destination / "downloads/nabhastala-2026-se-qld-field-edition-photo.pdf").read_text() == "%PDF-photo"
     assert '../index.html' in month.read_text(encoding="utf-8")
     assert 'href="sites/se-qld/2026/"' in (
         destination / "index.html"
@@ -129,7 +135,8 @@ def test_rebuilding_one_edition_preserves_other_reviewed_years(
 
     shutil.copytree(output / "se_qld/2026", output / "se_qld/2027")
     edition = output / "se_qld/2027/almanac.html"
-    edition.write_text(edition.read_text().replace("2026-", "2027-"))
+    photo_link = '<a href="../../pdf/nabhastala-2026-se-qld-field-edition-photo.pdf">Photo PDF</a>'
+    edition.write_text(edition.read_text().replace(photo_link, "").replace("2026-", "2027-"))
     _write(output / "pdf/nabhastala-2027-se-qld-field-edition.pdf", "%PDF")
     assemble_release(
         years=(2027,), site_ids=("se_qld",), output_dir=output, destination=stage, retain=stage,

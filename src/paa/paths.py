@@ -53,6 +53,11 @@ def public_site_year_path(site_id: str, year: int) -> PurePosixPath:
     )
 
 
+def field_pdf_filename(year: int, site_id: str, *, photographic: bool = False) -> str:
+    suffix = "-photo" if photographic else ""
+    return f"nabhastala-{_validate_public_year(year)}-{public_site_slug(site_id)}-field-edition{suffix}.pdf"
+
+
 def public_month_path(site_id: str, year: int, month: int) -> PurePosixPath:
     """Return the stable published path for one monthly field guide."""
     if not 1 <= month <= 12:

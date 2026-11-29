@@ -304,8 +304,13 @@ class BuildState:
             *sorted((RENDER / "templates").glob("*.html")),
             *sorted((RENDER / "static").rglob("*")),
         ]
+        from paa.render.field_covers import photograph_for
+
+        photo = photograph_for(self.year, self.site.id, self.config_dir)
         return fingerprint(
             {
+                "photo_cover": {"image": self.hash(photo.image), "subject": photo.subject,
+                                "credit": photo.credit} if photo else None,
                 "data": {path.name: self.hash(path) for path in files},
                 "science": self.hash(self.edition / "logs/section_manifest.json"),
                 "render": {
@@ -317,14 +322,14 @@ class BuildState:
         )
 
     def rendered_outputs(self, kind: str) -> dict:
-        from paa.paths import public_site_slug
+        from paa.paths import field_pdf_filename
 
         if kind == "pdf":
-            files = [
-                self.output
-                / "pdf"
-                / f"nabhastala-{self.year}-{public_site_slug(self.site.id)}-field-edition.pdf"
-            ]
+            directory = self.output / "pdf"
+            files = [directory / field_pdf_filename(self.year, self.site.id)]
+            photo = directory / field_pdf_filename(self.year, self.site.id, photographic=True)
+            if photo.exists():
+                files.append(photo)
         else:
             files = [
                 self.edition / "almanac.html",

@@ -11,7 +11,7 @@ from pathlib import Path, PurePosixPath
 from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit, urlunsplit
 
-from paa.paths import public_site_slug, site_year_dir
+from paa.paths import field_pdf_filename, public_site_slug, site_year_dir
 
 PUBLIC_BASE_URL = "https://chipsncode.com/nabhastala"
 PUBLISH_DIRECTORIES = ("assets", "charts", "data", "months", "sky")
@@ -348,9 +348,7 @@ def assemble_release(
                     f"Rendered directories are missing for {site_id} {year}: "
                     + ", ".join(missing_directories)
                 )
-            pdf = output_dir / "pdf" / (
-                f"nabhastala-{year}-{public_site_slug(site_id)}-field-edition.pdf"
-            )
+            pdf = output_dir / "pdf" / field_pdf_filename(year, site_id)
             if not pdf.is_file():
                 raise ValueError(f"Field PDF is missing for {site_id} {year}: {pdf}")
 
@@ -412,11 +410,16 @@ def assemble_release(
                 site_ids=site_ids,
                 base_url=base_url,
             )
-            pdf_name = (
-                f"nabhastala-{year}-{public_site_slug(site_id)}-field-edition.pdf"
-            )
-            (staging / "downloads").mkdir(exist_ok=True)
-            shutil.copy2(output_dir / "pdf" / pdf_name, staging / "downloads" / pdf_name)
+            downloads = staging / "downloads"
+            downloads.mkdir(exist_ok=True)
+            pdf_name = field_pdf_filename(year, site_id)
+            shutil.copy2(output_dir / "pdf" / pdf_name, downloads / pdf_name)
+            photo_name = field_pdf_filename(year, site_id, photographic=True)
+            photo = output_dir / "pdf" / photo_name
+            if photo.is_file():
+                shutil.copy2(photo, downloads / photo_name)
+            else:
+                (downloads / photo_name).unlink(missing_ok=True)
 
     editions, entry_pages = render_regional_entries(staging, public=True, config_dir=config_dir)
     catalog_years = tuple(sorted({entry["year"] for entry in editions}))

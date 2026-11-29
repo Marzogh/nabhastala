@@ -8,19 +8,30 @@ from pathlib import Path
 
 from paa import __version__
 from paa.config import get_site, load_sites
-from paa.paths import public_data_path, public_site_slug, resolve_site_year_dir
+from paa.paths import field_pdf_filename, public_data_path, public_site_slug, resolve_site_year_dir
 from paa.release import PUBLIC_BASE_URL
 from paa.render.almanac_views import (
     build_annual_overview,
     build_month_guide,
     build_observing_instruments,
 )
+from paa.render.field_covers import cover_view, photograph_for
 from paa.render.field_guide import field_guide_data
 from paa.render.html import SITE_NAMES, _environment
 
 
-def _pdf_filename(year: int, site_id: str) -> str:
-    return f"nabhastala-{year}-{public_site_slug(site_id)}-field-edition.pdf"
+def _with_replaced_cover(atlas: Path, cover: Path, destination: Path) -> None:
+    from pypdf import PdfReader, PdfWriter
+
+    cover_pages = PdfReader(cover).pages
+    if len(cover_pages) != 1:
+        raise ValueError("The photographic cover must fit on one A4 page.")
+    document = PdfWriter(clone_from=atlas)
+    del document.pages[0]
+    document.insert_page(cover_pages[0], 0)
+    document.add_metadata({"/Author": "Prajwal Bhattaram"})
+    with destination.open("wb") as stream:
+        document.write(stream)
 
 
 def render_pdf_from_html(html_path: Path, pdf_path: Path) -> Path:
@@ -77,14 +88,12 @@ def render_field_pdf(
     css_path = Path(__file__).with_name("static") / "field_pdf.css"
 
     generated_at = datetime.now(UTC)
-    page = _environment().get_template("field_pdf.html").render(
+    environment = _environment()
+    page = environment.get_template("field_pdf.html").render(
+        cover=cover_view(year, site_id, site.latitude_deg),
         nabhastala_version=__version__,
         generated_at=generated_at,
         document_title=f"Nabhastala {year} field edition",
-        identity_devanagari="नभस्तल",
-        identity_english="Nabhastala",
-        motto_sanskrit="त्रिषु दिगन्तेष्वेकं नभः (Triṣu diganteṣv ekaṃ nabhaḥ)",
-        motto_english="One sky at three horizons.",
         year=year,
         site_id=site_id,
         site_slug=public_site_slug(site_id),
@@ -101,9 +110,26 @@ def render_field_pdf(
         art_uri=css_path.parent.resolve().as_uri(),
         milky_instrument=instruments["milky_way"],
         css_uri=css_path.resolve().as_uri(),
-        data_page="data/index.html",
     )
     html_path.write_text(page, encoding="utf-8")
 
-    pdf_path = output_dir / "pdf" / _pdf_filename(year, site_id)
-    return render_pdf_from_html(html_path, pdf_path)
+    pdf_path = output_dir / "pdf" / field_pdf_filename(year, site_id)
+    render_pdf_from_html(html_path, pdf_path)
+    photo_path = pdf_path.with_name(field_pdf_filename(year, site_id, photographic=True))
+    photo = photograph_for(year, site_id, config_dir)
+    if photo:
+        photo_html = html_path.with_name(f"{html_path.stem}-photo.html")
+        photo_html.write_text(environment.get_template("field_cover_only.html").render(
+            cover=cover_view(year, site_id, site.latitude_deg, photo),
+            document_title=f"Nabhastala {year} field edition",
+            year=year,
+            reference_region=site.name.rsplit(", ", 1)[0],
+            css_uri=css_path.resolve().as_uri(),
+        ), encoding="utf-8")
+        cover_path = photo_html.with_suffix(".pdf")
+        render_pdf_from_html(photo_html, cover_path)
+        _with_replaced_cover(pdf_path, cover_path, photo_path)
+        print(f"[field guide] Photographic PDF: {photo_path}", flush=True)
+    else:
+        photo_path.unlink(missing_ok=True)
+    return pdf_path
