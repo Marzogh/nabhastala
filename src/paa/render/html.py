@@ -4,6 +4,7 @@ import calendar
 import csv
 import gzip
 import json
+import math
 import posixpath
 import re
 import shutil
@@ -22,6 +23,13 @@ from paa.render.almanac_views import (
     build_annual_overview,
     build_month_guide,
     build_observing_instruments,
+)
+from paa.render.editorial_data import (
+    annual_measures,
+    data_catalogue,
+    month_nights,
+    opposition_dates,
+    planet_matrix,
 )
 from paa.render.galactic_centre_planner import planner_available, prepare_planner_data
 from paa.render.sky_charts import (
@@ -132,44 +140,27 @@ DATASET_DESCRIPTIONS = {
 }
 
 DATASET_GROUPS = {
-    "daily_ephemeris.csv.gz": "Night planning",
-    "sun_twilight.csv": "Night planning",
-    "moon_phase.csv": "Night planning",
-    "moonrise_moonset.csv": "Night planning",
-    "moon_dark_windows.csv": "Night planning",
-    "solar_dark_windows.csv": "Night planning",
-    "galactic_centre_events.csv": "Deep sky",
-    "galactic_centre_samples.csv.gz": "Deep sky",
-    "milky_way_windows.csv": "Deep sky",
-    "milky_way_monthly_summary.csv": "Deep sky",
-    "planet_visibility_daily.csv": "Planets and satellites",
-    "planet_visibility_monthly_summary.csv": "Planets and satellites",
-    "jupiter_moons.csv": "Planets and satellites",
-    "saturn_moons.csv": "Planets and satellites",
-    "minor_planets.csv": "Events and targets",
-    "comets.csv": "Events and targets",
-    "lunar_occultations.csv": "Events and targets",
-    "astronomical_phenomena.csv": "Events and targets",
-    "meteor_showers.csv": "Events and targets",
-    "conjunctions.csv": "Events and targets",
+    "daily_ephemeris.csv.gz": "night-planning",
+    "sun_twilight.csv": "night-planning",
+    "moon_phase.csv": "night-planning",
+    "moonrise_moonset.csv": "night-planning",
+    "moon_dark_windows.csv": "night-planning",
+    "solar_dark_windows.csv": "night-planning",
+    "galactic_centre_events.csv": "galactic-centre",
+    "galactic_centre_samples.csv.gz": "galactic-centre",
+    "milky_way_windows.csv": "galactic-centre",
+    "milky_way_monthly_summary.csv": "galactic-centre",
+    "planet_visibility_daily.csv": "planets-and-satellites",
+    "planet_visibility_monthly_summary.csv": "planets-and-satellites",
+    "jupiter_moons.csv": "planets-and-satellites",
+    "saturn_moons.csv": "planets-and-satellites",
+    "minor_planets.csv": "events-and-targets",
+    "comets.csv": "events-and-targets",
+    "lunar_occultations.csv": "events-and-targets",
+    "astronomical_phenomena.csv": "events-and-targets",
+    "meteor_showers.csv": "events-and-targets",
+    "conjunctions.csv": "events-and-targets",
 }
-
-DATASET_GROUP_ORDER = (
-    "Night planning",
-    "Deep sky",
-    "Planets and satellites",
-    "Events and targets",
-    "Supporting and provenance",
-)
-
-DATASET_GROUP_ART = {
-    "Night planning": "sun",
-    "Deep sky": "galaxy",
-    "Planets and satellites": "planet",
-    "Events and targets": "comet",
-    "Supporting and provenance": "document",
-}
-
 
 @dataclass(frozen=True)
 class TableView:
@@ -181,17 +172,6 @@ class TableView:
     truncated: bool
 
 
-@dataclass(frozen=True)
-class DatasetView:
-    title: str
-    filename: str
-    description: str
-    record_count: int
-    columns: tuple[str, ...]
-    category: str
-    download_label: str
-
-
 def _read_csv(path: Path) -> tuple[list[str], list[list[str]]]:
     if not path.exists():
         return [], []
@@ -200,16 +180,6 @@ def _read_csv(path: Path) -> tuple[list[str], list[list[str]]]:
     if not rows:
         return [], []
     return rows[0], rows[1:]
-
-
-def _csv_metadata(path: Path) -> tuple[list[str], int]:
-    if not path.exists():
-        return [], 0
-    opener = gzip.open if path.suffix == ".gz" else open
-    with opener(path, "rt", encoding="utf-8", newline="") as handle:
-        reader = csv.reader(handle)
-        headers = next(reader, [])
-        return headers, sum(1 for _row in reader)
 
 
 def _month_filter(headers: list[str], rows: list[list[str]], month: int) -> list[list[str]]:
@@ -280,7 +250,7 @@ def _copy_static_assets(year_dir: Path, *, shared_sky_root: Path | None = None) 
     with resources.as_file(static) as static_path:
         common_only = (
             "planetary", "gc-*.js", "gc-planner.css",
-            "entry.css", "homepage.js", "today*.js", "today.css", "tools",
+            "entry.css", "almanac-editorial.*", "homepage.js", "today*.js", "today.css", "tools",
         ) if shared_sky_root else ()
         shutil.copytree(
             static_path, year_dir / "assets", dirs_exist_ok=True,
@@ -410,62 +380,48 @@ def render_landing_html(output_dir: Path) -> Path:
     return pages[0]
 
 
+def _editorial_context(site: dict, *, page: str, nested: bool) -> dict:
+    return {
+        "region": {**site, "short_name": site["name"].rsplit(", ", 1)[0]},
+        "site_timezone": site["timezone"],
+        "page_class": f"nabhastala-entry almanac-editorial almanac-{page}",
+        "main_class": "shell",
+        "planner_sources": True,
+        "shared_assets": "../../../assets/" if nested else "../../assets/",
+    }
+
+
+def _almanac_tools(prefix: str, sky: str, *, gc: bool, planets: bool) -> list[dict]:
+    rows = [
+        ("sky-chart", "Monthly reference sky" if prefix else "Interactive sky chart",
+         sky, "Explore the sky at a chosen date and time."),
+        ("galactic-centre", "Galactic Centre planner",
+         prefix + "galactic-centre/index.html" if gc else None, "Inspect Milky Way observing windows."),
+        ("planetary-observing", "Planetary observing",
+         prefix + "planetary-observing/index.html" if planets else None, "Explore visibility and satellite systems."),
+        ("data-library", "Data library", prefix + "data/index.html", "Published astronomical datasets."),
+    ]
+    return [{"art": art, "title": title, "href": href, "description": description}
+            for art, title, href, description in rows if href]
+
+
 def _render_data_library(
-    *,
-    year_dir: Path,
-    site_id: str,
-    site_name: str,
-    year: int,
+    *, year_dir: Path, site_record: dict, year: int, pdf_href: str | None,
 ) -> Path:
     data_dir = year_dir / "data"
-    datasets: list[DatasetView] = []
-    titles = dict(SECTIONS)
-    paths = sorted((*data_dir.glob("*.csv"), *data_dir.glob("*.csv.gz")))
-    for path in paths:
-        if path.name.startswith("ui_notes"):
-            continue
-        if path.name == "daily_ephemeris.csv":
-            continue
-        metadata_path = (
-            data_dir / "daily_ephemeris.csv"
-            if path.name == "daily_ephemeris.csv.gz"
-            else path
-        )
-        headers, record_count = _csv_metadata(metadata_path)
-        datasets.append(
-            DatasetView(
-                title=titles.get(path.name, humanize_label(path.stem)),
-                filename=path.name,
-                description=DATASET_DESCRIPTIONS.get(
-                    path.name,
-                    f"Supporting data with {len(headers)} columns.",
-                ),
-                record_count=record_count,
-                columns=tuple(humanize_label(header) for header in headers),
-                category=DATASET_GROUPS.get(path.name, "Supporting and provenance"),
-                download_label=(
-                    "Download gzip" if path.suffix == ".gz" else "Download CSV"
-                ),
-            )
-        )
-
-    groups = [
-        {
-            "name": category,
-            "art": DATASET_GROUP_ART[category],
-            "datasets": [dataset for dataset in datasets if dataset.category == category],
-        }
-        for category in DATASET_GROUP_ORDER
-        if any(dataset.category == category for dataset in datasets)
-    ]
-
+    site_id, site_name = site_record["id"], site_record["name"]
+    groups = data_catalogue(data_dir, year, dict(SECTIONS), DATASET_DESCRIPTIONS, DATASET_GROUPS)
     page = (
         _environment()
         .get_template("data_library.html")
         .render(
             **_identity_context(),
             document_title=f"Data and downloads: {site_name}, {year}",
-            page_title="Data and downloads",
+            **_editorial_context(site_record, page="library", nested=True),
+            page_title="Data library",
+            page_kicker=f"{year} edition",
+            pdf_href="../" + pdf_href if pdf_href else None,
+            dataset_count=sum(len(group["datasets"]) for group in groups),
             edition_view="data",
             page_description=f"CSV astronomy data for {site_name}, {year}.",
             site_id=site_id,
@@ -478,11 +434,11 @@ def _render_data_library(
             today_href="../../index.html",
             annual_href="../almanac.html",
             nav_items=(
-                {"href": "../almanac.html", "label": "Annual", "current": False},
-                {"href": "../months/01.html", "label": "Months", "current": False},
-                {"href": "../sky/index.html", "label": "Sky", "current": False},
-                {"href": "index.html", "label": "Data", "current": True},
-                *(({"href": "../galactic-centre/index.html", "label": "Galactic Centre", "current": False},)
+                {"href": "../almanac.html", "label": "Annual", "view": "annual", "current": False},
+                {"href": "../almanac.html#months", "label": "Months", "view": "months", "current": False},
+                {"href": "../sky/index.html", "label": "Sky", "view": "sky", "current": False},
+                {"href": "index.html", "label": "Data", "view": "data", "current": True},
+                *(({"href": "../galactic-centre/index.html", "label": "Galactic Centre", "view": "galacticCentre", "current": False},)
                   if (year_dir / "galactic-centre/index.html").is_file() else ()),
                 *_planetary_nav(year_dir, "../"),
                 {"href": "https://chipsncode.com/", "label": "Chips’nCode", "current": False},
@@ -528,11 +484,11 @@ def _render_sky_tool(
             today_href="../../index.html",
             annual_href="../almanac.html",
             nav_items=(
-                {"href": "../almanac.html", "label": "Annual", "current": False},
-                {"href": "../months/01.html", "label": "Months", "current": False},
-                {"href": "index.html", "label": "Sky", "current": True},
-                {"href": "../data/index.html", "label": "Data", "current": False},
-                *(({"href": "../galactic-centre/index.html", "label": "Galactic Centre", "current": False},)
+                {"href": "../almanac.html", "label": "Annual", "view": "annual", "current": False},
+                {"href": "../almanac.html#months", "label": "Months", "view": "months", "current": False},
+                {"href": "index.html", "label": "Sky", "view": "sky", "current": True},
+                {"href": "../data/index.html", "label": "Data", "view": "data", "current": False},
+                *(({"href": "../galactic-centre/index.html", "label": "Galactic Centre", "view": "galacticCentre", "current": False},)
                   if (year_dir / "galactic-centre/index.html").is_file() else ()),
                 *_planetary_nav(year_dir, "../"),
                 {
@@ -578,7 +534,7 @@ def _planetary_nav(year_dir: Path, prefix: str) -> tuple[dict[str, object], ...]
     if not (year_dir / "planetary-observing/index.html").is_file():
         return ()
     return ({"href": prefix + "planetary-observing/index.html", "label": "Planets",
-             "current": False, "view": "planetary"},)
+             "view": "planetary", "current": False},)
 
 
 def _render_planetary(year_dir: Path, site: dict[str, object], year: int) -> None:
@@ -599,13 +555,13 @@ def _render_planetary(year_dir: Path, site: dict[str, object], year: int) -> Non
         identity_href="../../../index.html",
         today_href="../../index.html",
         nav_items=(
-            {"href": "../almanac.html", "label": "Annual", "current": False},
-            {"href": "../months/01.html", "label": "Months", "current": False},
-            {"href": "../sky/index.html", "label": "Sky", "current": False},
-            {"href": "../data/index.html", "label": "Data", "current": False},
-            *(({"href": "../galactic-centre/index.html", "label": "Galactic Centre", "current": False},)
+            {"href": "../almanac.html", "label": "Annual", "view": "annual", "current": False},
+            {"href": "../almanac.html#months", "label": "Months", "view": "months", "current": False},
+            {"href": "../sky/index.html", "label": "Sky", "view": "sky", "current": False},
+            {"href": "../data/index.html", "label": "Data", "view": "data", "current": False},
+            *(({"href": "../galactic-centre/index.html", "label": "Galactic Centre", "view": "galacticCentre", "current": False},)
               if (year_dir / "galactic-centre/index.html").is_file() else ()),
-            {"href": "index.html", "label": "Planets", "current": True},
+            {"href": "index.html", "label": "Planets", "view": "planetary", "current": True},
             {"href": "https://chipsncode.com/", "label": "Chips’nCode", "current": False},
         ),
     )
@@ -630,13 +586,13 @@ def _render_galactic_centre(
         identity_href="../../../index.html",
         today_href="../../index.html",
         nav_items=(
-            {"href": "../almanac.html", "label": "Annual", "current": False},
-            {"href": "../months/01.html", "label": "Months", "current": False},
-            {"href": "../sky/index.html", "label": "Sky", "current": False},
-            {"href": "../data/index.html", "label": "Data", "current": False},
-            {"href": "index.html", "label": "Galactic Centre", "current": True},
+            {"href": "../almanac.html", "label": "Annual", "view": "annual", "current": False},
+            {"href": "../almanac.html#months", "label": "Months", "view": "months", "current": False},
+            {"href": "../sky/index.html", "label": "Sky", "view": "sky", "current": False},
+            {"href": "../data/index.html", "label": "Data", "view": "data", "current": False},
+            {"href": "index.html", "label": "Galactic Centre", "view": "galacticCentre", "current": True},
             *(({"href": "../planetary-observing/index.html", "label": "Planets",
-                "current": False},) if has_planets else ()),
+                "view": "planetary", "current": False},) if has_planets else ()),
             {"href": "https://chipsncode.com/", "label": "Chips’nCode", "current": False},
         ),
     )
@@ -780,19 +736,46 @@ def render_annual_html(
     elif (year_dir / "planetary-observing").exists():
         shutil.rmtree(year_dir / "planetary-observing")
 
+    overview = build_annual_overview(year, site_id, data_dir)
+    oppositions = opposition_dates(data_dir, year)
+    opposition_by_month = {
+        month.month: (planet, stamp)
+        for month in overview.months if month.lead_category == "Planet opposition"
+        for planet, stamp in oppositions.items() if month.verdict.startswith(f"{planet} reaches opposition")
+    }
+    pdf_name = f"nabhastala-{year}-{public_site_slug(site_id)}-field-edition.pdf"
+    pdf_href = f"../../pdf/{pdf_name}" if (output_dir / "pdf" / pdf_name).is_file() else None
     for month in range(1, 13):
         if month in {1, 4, 7, 10}:
             print(f"[render] {site_id} {year}: month {month}/12", flush=True)
         guide = build_month_guide(year, month, site_id, data_dir)
+        stamp = f"{year}-{month:02d}"
+        reference = f"../sky/index.html?date={stamp}-15&time=22:00"
+        monthly_context = _editorial_context(site_record, page="month", nested=True)
+        monthly_context.pop("site_timezone")
         page = environment.get_template("monthly.html").render(
             **common,
             document_title=f"{calendar.month_name[month]} {year} — Nabhastala",
-            page_title=calendar.month_name[month],
+            **monthly_context,
+            page_title=f"{calendar.month_name[month]} {year}",
+            page_kicker="Monthly observing guide",
+            edition_view="months",
+            has_planets=has_planets,
+            reference_sky=reference,
+            first_night=f"{stamp}-01",
+            tools=_almanac_tools("../", reference, gc=common["has_planner"], planets=has_planets),
+            nights=month_nights(guide, data_dir),
+            weekdays=tuple(calendar.day_abbr),
+            leading_days=calendar.monthrange(year, month)[0],
+            all_month_names=tuple(calendar.month_name),
+            window_available=(data_dir / "moon_dark_windows.csv").is_file(),
+            core_available=(data_dir / "milky_way_windows.csv").is_file(),
             page_description=(
                 f"Astronomy data and observing times for {common['site_name']}, "
                 f"{calendar.month_name[month]} {year}."
             ),
             guide=guide,
+            opposition=opposition_by_month.get(month),
             month_links=[{**item, "href": f"{item['number']:02d}.html"} for item in month_links],
             active_month=month,
             annual_href="../almanac.html",
@@ -800,11 +783,11 @@ def render_annual_html(
             identity_href="../../../index.html",
             today_href="../../index.html",
             nav_items=(
-                {"href": "../almanac.html", "label": "Annual", "current": False},
-                {"href": f"{month:02d}.html", "label": "Months", "current": True},
-                {"href": "../sky/index.html", "label": "Sky", "current": False},
-                {"href": "../data/index.html", "label": "Data", "current": False},
-                *(({"href": "../galactic-centre/index.html", "label": "Galactic Centre", "current": False},)
+                {"href": "../almanac.html", "label": "Annual", "view": "annual", "current": False},
+                {"href": f"{month:02d}.html", "label": "Months", "view": "months", "current": True},
+                {"href": "../sky/index.html", "label": "Sky", "view": "sky", "current": False},
+                {"href": "../data/index.html", "label": "Data", "view": "data", "current": False},
+                *(({"href": "../galactic-centre/index.html", "label": "Galactic Centre", "view": "galacticCentre", "current": False},)
                   if common["has_planner"] else ()),
                 *_planetary_nav(year_dir, "../"),
                 {
@@ -816,43 +799,45 @@ def render_annual_html(
         )
         (months_dir / f"{month:02d}.html").write_text(page, encoding="utf-8")
 
-    charts = _copy_charts(source_year_dir, year_dir)
-    overview = build_annual_overview(year, site_id, data_dir)
+    _copy_charts(source_year_dir, year_dir)
     instruments = build_observing_instruments(year, data_dir)
     moon_asset_dir = year_dir / "assets" / "data"
     moon_asset_dir.mkdir(parents=True, exist_ok=True)
-    moon_systems = []
     for system in instruments["moon_systems"]:
         filename = f"{str(system['system']).lower()}-moons.json"
         (moon_asset_dir / filename).write_text(
             json.dumps(system["nights"], ensure_ascii=False, separators=(",", ":")),
             encoding="utf-8",
         )
-        moon_systems.append(
-            {
-                **{key: value for key, value in system.items() if key != "nights"},
-                "has_nights": bool(system["nights"]),
-                "data_href": f"assets/data/{filename}",
-            }
-        )
-    instruments = {**instruments, "moon_systems": tuple(moon_systems)}
+    measures = annual_measures(data_dir, year)
+    max_hours = max((value / 60 for row in measures for value in row["means"]
+                     if value is not None), default=0)
+    upper = max(12, math.ceil(max_hours / 3) * 3)
+    annual_context = _editorial_context(site_record, page="annual", nested=False)
+    annual_context.pop("site_timezone")
     annual = environment.get_template("annual.html").render(
         **common,
         document_title=f"Nabhastala: {year} field almanac",
-        page_title="Field almanac",
+        **annual_context,
+        page_title=str(year),
+        page_kicker="Field almanac",
         page_description=f"{year} astronomy data and observing times for {common['site_name']}.",
-        pdf_href=(
-            f"../../pdf/nabhastala-{year}-{public_site_slug(site_id)}-field-edition.pdf"
-            if (
-                output_dir
-                / "pdf"
-                / f"nabhastala-{year}-{public_site_slug(site_id)}-field-edition.pdf"
-            ).is_file()
-            else None
-        ),
+        pdf_href=pdf_href,
         overview=overview,
-        instruments=instruments,
-        charts=[chart for chart in charts if chart["src"] == "charts/milky_way_windows.png"],
+        opposition_by_month=opposition_by_month,
+        measures=measures,
+        duration_ticks=tuple(range(0, upper + 1, 3)),
+        matrix=planet_matrix(data_dir, year),
+        has_planets=has_planets,
+        tools=_almanac_tools("", "sky/index.html?now=1", gc=common["has_planner"], planets=has_planets),
+        edition_downloads=[
+            (label, filename) for label, filename in (
+                ("Twilight", "sun_twilight.csv"), ("Moon phases", "moon_phase.csv"),
+                ("Low-Moon windows", "moon_dark_windows.csv"), ("Galactic Centre", "milky_way_windows.csv"),
+                ("Planet visibility", "planet_visibility_monthly_summary.csv"),
+                ("Astronomical events", "astronomical_phenomena.csv"),
+            ) if (data_dir / filename).is_file()
+        ],
         month_links=month_links,
         active_month=None,
         annual_href="almanac.html",
@@ -860,11 +845,11 @@ def render_annual_html(
         identity_href="../../index.html",
         today_href="../index.html",
         nav_items=(
-            {"href": "almanac.html", "label": "Annual", "current": True},
-            {"href": "months/01.html", "label": "Months", "current": False},
-            {"href": "sky/index.html", "label": "Sky", "current": False},
-            {"href": "data/index.html", "label": "Data", "current": False},
-            *(({"href": "galactic-centre/index.html", "label": "Galactic Centre", "current": False},)
+            {"href": "almanac.html", "label": "Annual", "view": "annual", "current": True},
+            {"href": "#months", "label": "Months", "view": "months", "current": False},
+            {"href": "sky/index.html", "label": "Sky", "view": "sky", "current": False},
+            {"href": "data/index.html", "label": "Data", "view": "data", "current": False},
+            *(({"href": "galactic-centre/index.html", "label": "Galactic Centre", "view": "galacticCentre", "current": False},)
               if common["has_planner"] else ()),
             *_planetary_nav(year_dir, ""),
             {"href": "https://chipsncode.com/", "label": "Chips’nCode", "current": False},
@@ -873,11 +858,9 @@ def render_annual_html(
     output = year_dir / "almanac.html"
     output.write_text(annual, encoding="utf-8")
     _render_sky_tool(year_dir=year_dir, site_record=site_record, year=year)
+    write_night_summaries(year_dir, ZoneInfo(str(site_record["timezone"])))
     _render_data_library(
-        year_dir=year_dir,
-        site_id=site_id,
-        site_name=common["site_name"],
-        year=year,
+        year_dir=year_dir, site_record=site_record, year=year, pdf_href=pdf_href,
     )
     render_landing_html(output_dir)
     print(f"[render] {site_id} {year}: complete", flush=True)

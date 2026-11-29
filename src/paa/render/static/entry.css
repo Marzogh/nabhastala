@@ -151,18 +151,6 @@ html[data-theme=dark] .nabhastala-entry {
   color: var(--olive);
   text-decoration: underline;
 }
-.nabhastala-entry .theme-toggle {
-  border: 1px solid var(--line);
-  background: none;
-  padding: 6px 10px;
-  min-height: 34px;
-  min-width: 86px;
-  font-size: 13px;
-  white-space: nowrap;
-}
-.nabhastala-entry .theme-toggle:hover {
-  border-color: var(--olive);
-}
 .nabhastala-entry main {
   padding: 42px 0 46px;
   max-width: none;
@@ -603,11 +591,6 @@ html[data-theme=dark] .nabhastala-entry .art .dark {
 }
 .nabhastala-entry .site-nav {
   flex-wrap: wrap;
-}
-.nabhastala-entry .site-nav .theme-toggle {
-  height: auto;
-  width: auto;
-  line-height: 1.35;
 }
 .nabhastala-entry .site-footer__identity strong {
   font-size: 24px;

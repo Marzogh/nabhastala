@@ -1,3 +1,4 @@
+import { updatePlannerLinks } from "./edition-nav.js";
 import {
   astronomicalDarkness,
   compareWindows,
@@ -479,6 +480,7 @@ async function selectDay(index, selectedInstant, record = true) {
   moment = selectedInstant;
   nightBackground = null;
   $("date").value = entry.date;
+  updatePlannerLinks(entry.date);
   $("prev").disabled = day === 0;
   $("next").disabled = day === data.nights.length - 1;
   $("nightTitle").textContent = dateText(entry.date, false, true);

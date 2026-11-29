@@ -1,0 +1,1358 @@
+.almanac-editorial main button,
+.almanac-editorial main select {
+  font: inherit;
+  color: inherit;
+}
+.almanac-editorial main a {
+  color: var(--olive);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.almanac-editorial main a:hover {
+  color: var(--accent);
+}
+.almanac-editorial main button,
+.almanac-editorial main select {
+  cursor: pointer;
+}
+.almanac-editorial main a:focus-visible,
+.almanac-editorial main button:focus-visible,
+.almanac-editorial main select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+.almanac-editorial main {
+  padding: 32px 0 48px;
+}
+.almanac-editorial main h1,
+.almanac-editorial main h2,
+.almanac-editorial main h3,
+.almanac-editorial main p,
+.almanac-editorial main figure {
+  margin: 0;
+}
+.almanac-editorial main h1 {
+  font-size: clamp(38px,4.3vw,60px);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -.035em;
+}
+.almanac-editorial main h2 {
+  font-size: 27px;
+  line-height: 1.18;
+  letter-spacing: -.025em;
+}
+.almanac-editorial main h3 {
+  font-size: 19px;
+  line-height: 1.3;
+}
+.almanac-editorial main .muted {
+  color: var(--soft);
+}
+.almanac-editorial main .small {
+  font-size: 13px;
+}
+.almanac-editorial main .eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .075em;
+  text-transform: uppercase;
+  color: var(--olive);
+}
+.almanac-editorial main .region-head {
+  display: grid;
+  grid-template-columns: 1fr 42%;
+  gap: 32px;
+  align-items: center;
+  padding: 20px 0 22px;
+}
+.almanac-editorial main .region-head p {
+  margin-top: 8px;
+}
+.almanac-editorial main .month-nav {
+  display: flex;
+  gap: 0;
+  justify-content: space-between;
+  position: static;
+  margin-block: 0;
+  border-block: 1px solid var(--line);
+  overflow: auto;
+}
+.almanac-editorial main .month-nav a {
+  flex: 1;
+  min-width: 50px;
+  min-height: 0;
+  border-inline-end: 0;
+  font-family: inherit;
+  text-decoration: none;
+  text-align: center;
+  padding: 10px 8px;
+  color: var(--soft);
+  font-size: 14px;
+}
+.almanac-editorial main .month-nav a[aria-current] {
+  background: var(--olive);
+  color: var(--button-ink);
+  box-shadow: none;
+  font-weight: 700;
+}
+.almanac-editorial main .month-nav a:hover:not([aria-current]) {
+  background: var(--surface);
+}
+.almanac-editorial main .month-controls {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 15px;
+}
+.almanac-editorial main .month-controls select,
+.almanac-editorial main .month-controls a,
+.almanac-editorial main button.control {
+  font: inherit;
+  border: 1px solid var(--line);
+  padding: 6px 10px;
+  color: var(--ink);
+  background: transparent;
+  text-decoration: none;
+  min-height: 36px;
+}
+.almanac-editorial main .band {
+  padding: 28px 0;
+  border-bottom: 1px solid var(--line);
+}
+.almanac-editorial main .section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.almanac-editorial main .summary {
+  display: grid;
+  grid-template-columns: 1.6fr repeat(3,1fr);
+  gap: 22px;
+  align-items: center;
+}
+.almanac-editorial main .summary strong {
+  font-size: 25px;
+  display: block;
+  line-height: 1.15;
+}
+.almanac-editorial main .summary > div:not(:first-child) {
+  border-left: 1px solid var(--line);
+  padding-left: 20px;
+}
+.almanac-editorial main .summary p {
+  margin-top: 5px;
+}
+.almanac-editorial main .planning {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 32px;
+  align-items: start;
+}
+.almanac-editorial main .calendar {
+  display: grid;
+  grid-template-columns: repeat(7,minmax(0,1fr));
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+}
+.almanac-editorial main .weekday {
+  text-align: center;
+  color: var(--soft);
+  font-size: 12px;
+  padding: 5px;
+  border-bottom: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+}
+.almanac-editorial main .day,
+.almanac-editorial main .empty {
+  border: 0;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  min-height: 80px;
+  min-width: 0;
+}
+.almanac-editorial main .day {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  text-align: left;
+  padding: 7px 7px 8px;
+  position: relative;
+  font-variant-numeric: tabular-nums;
+}
+.almanac-editorial main .day:hover {
+  background: var(--surface);
+}
+.almanac-editorial main .day[aria-pressed=true] {
+  background: var(--surface);
+  box-shadow: inset 0 0 0 2px var(--olive);
+}
+.almanac-editorial main .day-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1px;
+  font-weight: 700;
+}
+.almanac-editorial main .phase {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #283344;
+  border: 1px solid #6f7781;
+  overflow: hidden;
+  display: inline-block;
+}
+.almanac-editorial main .phase:before {
+  content: '';
+  display: block;
+  background: #e8dcc5;
+  height: 100%;
+  width: var(--lit);
+  margin-left: var(--offset,0%);
+}
+.almanac-editorial main .duration {
+  font-size: 12px;
+  color: var(--soft);
+  white-space: nowrap;
+}
+.almanac-editorial main .daybar {
+  height: 5px;
+  background: var(--line);
+  display: block;
+  width: 100%;
+  position: relative;
+}
+.almanac-editorial main .daybar i {
+  display: block;
+  height: 5px;
+  background: var(--sage);
+}
+.almanac-editorial main .gcmark {
+  height: 3px;
+  background: transparent;
+}
+.almanac-editorial main .gcmark i {
+  display: block;
+  height: 3px;
+  background: #bd955a;
+  min-width: 2px;
+}
+.almanac-editorial main .empty {
+  background: color-mix(in srgb,var(--line) 13%,transparent);
+}
+.almanac-editorial main .legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 17px;
+  font-size: 12px;
+  color: var(--soft);
+  margin-top: 12px;
+}
+.almanac-editorial main .key {
+  display: inline-block;
+  width: 12px;
+  height: 8px;
+  margin-right: 5px;
+  vertical-align: baseline;
+  background: var(--sage);
+}
+.almanac-editorial main .gold {
+  background: #bd955a;
+}
+.almanac-editorial main .detail {
+  border-left: 1px solid var(--line);
+  padding-left: 26px;
+}
+.almanac-editorial main .detail-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.almanac-editorial main .detail h3 {
+  font-size: 26px;
+  letter-spacing: -.025em;
+}
+.almanac-editorial main .nightduration {
+  font-size: 36px;
+  line-height: 1.1;
+  font-weight: 700;
+  color: var(--olive);
+  font-variant-numeric: tabular-nums;
+  margin-top: 18px;
+}
+.almanac-editorial main .timeline {
+  margin: 17px 0 20px;
+  display: grid;
+  gap: 6px;
+}
+.almanac-editorial main .axis {
+  display: flex;
+  justify-content: space-between;
+  color: var(--soft);
+  font-size: 11px;
+}
+.almanac-editorial main .track {
+  height: 12px;
+  background: var(--line);
+  position: relative;
+}
+.almanac-editorial main .track i {
+  position: absolute;
+  height: 100%;
+  top: 0;
+}
+.almanac-editorial main .track-label {
+  font-size: 12px;
+  color: var(--soft);
+}
+.almanac-editorial main .facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 16px;
+  margin: 0;
+}
+.almanac-editorial main .facts div {
+  border-top: 1px solid var(--line);
+  padding: 8px 0;
+}
+.almanac-editorial main .facts dt {
+  font-size: 12px;
+  color: var(--soft);
+}
+.almanac-editorial main .facts dd {
+  font-size: 17px;
+  margin: 0;
+  font-weight: 700;
+}
+.almanac-editorial main .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  margin-top: 16px;
+}
+.almanac-editorial main .open {
+  background: var(--olive);
+  color: var(--button-ink);
+  text-decoration: none;
+  padding: 8px 13px;
+  font-weight: 700;
+  display: inline-block;
+}
+.almanac-editorial main .open:hover {
+  color: var(--button-ink);
+  filter: brightness(1.1);
+}
+.almanac-editorial main .events {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 32px;
+}
+.almanac-editorial main .event-row {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding: 11px 0;
+}
+.almanac-editorial main .event-row time {
+  font-weight: 700;
+  color: var(--olive);
+}
+.almanac-editorial main .event-row p {
+  font-size: 14px;
+  color: var(--soft);
+}
+.almanac-editorial main .list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.almanac-editorial main .session {
+  display: grid;
+  grid-template-columns: 66px 1fr auto;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.almanac-editorial main .session strong {
+  font-weight: 700;
+}
+.almanac-editorial main .session span:last-child {
+  color: var(--soft);
+  font-size: 13px;
+}
+.almanac-editorial main .planet-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  font-size: 15px;
+}
+.almanac-editorial main .planet-table th,
+.almanac-editorial main .planet-table td {
+  padding: 10px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+.almanac-editorial main .planet-table th {
+  font-size: 12px;
+  color: var(--soft);
+  font-weight: 400;
+}
+.almanac-editorial main .planet-table td:nth-child(1) {
+  font-weight: 700;
+}
+.almanac-editorial main .tools {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 20px;
+}
+.almanac-editorial main .tool {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.almanac-editorial main .tool img {
+  width: 66px;
+  height: 66px;
+  object-fit: contain;
+  flex: 0 0 auto;
+}
+.almanac-editorial main .tool a {
+  font-weight: 700;
+  font-size: 15px;
+}
+.almanac-editorial main .tool p {
+  font-size: 13px;
+  color: var(--soft);
+}
+.almanac-editorial main .downloads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px 22px;
+}
+.almanac-editorial main .downloads a {
+  font-size: 14px;
+}
+.almanac-editorial main .site-footer {
+  border-top: 1px solid var(--line);
+  padding: 22px 0 36px;
+}
+.almanac-editorial main .notes {
+  font-size: 12px;
+  color: var(--soft);
+  margin-top: 15px;
+}
+.almanac-editorial main .link {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--olive);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font: inherit;
+  cursor: pointer;
+}
+.almanac-editorial dialog {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  width: min(90vw,720px);
+  padding: 26px;
+}
+.almanac-editorial dialog::backdrop {
+  background: #0008;
+}
+.almanac-editorial dialog p {
+  margin: 10px 0;
+}
+.almanac-editorial dialog button {
+  border: 1px solid var(--line);
+  background: transparent;
+  padding: 7px 12px;
+}
+.almanac-editorial main .table-wrap {
+  overflow: auto;
+}
+.almanac-editorial main .planet-table {
+  min-width: 550px;
+}
+@media (max-width:1050px) {
+  .almanac-editorial main .planning {
+    grid-template-columns: 1.3fr 1fr;
+    gap: 22px;
+  }
+  .almanac-editorial main .detail {
+    padding-left: 18px;
+  }
+  .almanac-editorial main .tools {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width:760px) {
+  .almanac-editorial main .region-head {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 12px 0 18px;
+  }
+  .almanac-editorial main .region-head .art {
+    max-height: 140px;
+  }
+  .almanac-editorial main .summary {
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .almanac-editorial main .summary > div:not(:first-child) {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .almanac-editorial main .summary > div:first-child {
+    grid-column: 1/-1;
+  }
+  .almanac-editorial main .planning,
+  .almanac-editorial main .events {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .almanac-editorial main .detail {
+    padding-left: 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    padding-top: 18px;
+  }
+  .almanac-editorial main .day,
+  .almanac-editorial main .empty {
+    min-height: 67px;
+  }
+  .almanac-editorial main .day {
+    padding: 5px 4px;
+    gap: 4px;
+  }
+  .almanac-editorial main .phase {
+    width: 13px;
+    height: 13px;
+  }
+  .almanac-editorial main .duration {
+    font-size: 10px;
+  }
+  .almanac-editorial main .tools {
+    grid-template-columns: 1fr;
+  }
+  .almanac-editorial main .session {
+    font-size: 13px;
+  }
+  .almanac-editorial main .section-head h2 {
+    font-size: 24px;
+  }
+  .almanac-editorial main .month-controls select {
+    max-width: 100%;
+  }
+}
+.almanac-annual main .region-head h1 {
+  font-size: clamp(54px,6vw,82px);
+  font-variant-numeric: tabular-nums;
+}
+.almanac-annual main .year-layout {
+  display: grid;
+  grid-template-columns: minmax(0,1.65fr) minmax(250px,1fr);
+  gap: 32px;
+  align-items: start;
+}
+.almanac-annual main .year-chart {
+  min-width: 0;
+}
+.almanac-annual main .chart-header,
+.almanac-annual main .year-row {
+  display: grid;
+  grid-template-columns: 43px minmax(0,1fr) 128px;
+  gap: 12px;
+  align-items: center;
+}
+.almanac-annual main .chart-header {
+  padding: 0 8px 8px;
+  font-size: 11px;
+  color: var(--soft);
+}
+.almanac-annual main .scale {
+  display: flex;
+  justify-content: space-between;
+}
+.almanac-annual main .value-labels,
+.almanac-annual main .year-values {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 4px;
+  text-align: right;
+  white-space: nowrap;
+}
+.almanac-annual main .value-labels {
+  font-size: 10px;
+  line-height: 1.2;
+}
+.almanac-annual main .year-row {
+  width: 100%;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  padding: 9px 8px;
+  text-align: left;
+  cursor: pointer;
+  min-height: 43px;
+}
+.almanac-annual main .year-row:last-of-type {
+  border-bottom: 1px solid var(--line);
+}
+.almanac-annual main .year-row:hover,
+.almanac-annual main .year-row[aria-pressed=true] {
+  background: var(--surface);
+}
+.almanac-annual main .year-row[aria-pressed=true] {
+  box-shadow: inset 3px 0 var(--olive);
+}
+.almanac-annual main .month-abbr {
+  font-weight: 700;
+}
+.almanac-annual main .bars {
+  display: grid;
+  gap: 3px;
+  background: repeating-linear-gradient(to right,var(--line) 0,var(--line)
+    1px,transparent 1px,transparent 25%);
+  padding-right: 1px;
+}
+.almanac-annual main .bars i {
+  display: block;
+  width: var(--w);
+  height: 6px;
+}
+.almanac-annual main .astro {
+  background: #65738a;
+}
+.almanac-annual main .low {
+  background: var(--sage);
+}
+.almanac-annual main .core {
+  background: #bd955a;
+}
+.almanac-annual main .year-values {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.almanac-annual main .year-values b {
+  font-weight: 400;
+}
+.almanac-annual main .year-detail h3 {
+  font-size: 32px;
+  margin-top: 6px;
+}
+.almanac-annual main .year-detail .facts {
+  margin: 22px 0 16px;
+}
+.almanac-annual main .year-detail .facts dd {
+  font-size: 17px;
+}
+.almanac-annual main .month-detail-links {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+  font-size: 14px;
+}
+.almanac-annual main .year-detail .open {
+  margin-top: 8px;
+}
+.almanac-annual main .ledger-head,
+.almanac-annual main .ledger-row {
+  display: grid;
+  grid-template-columns: minmax(138px,.8fr) minmax(0,2.1fr) minmax(112px,.7fr)
+    25px;
+  gap: 18px;
+  align-items: center;
+  padding: 12px 8px;
+}
+.almanac-annual main .ledger-head {
+  font-size: 12px;
+  color: var(--soft);
+  border-bottom: 1px solid var(--line);
+}
+.almanac-annual main .ledger-row {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--line);
+  min-height: 62px;
+}
+.almanac-annual main .ledger-row:hover {
+  background: var(--surface);
+  color: var(--ink);
+}
+.almanac-annual main .ledger-row small {
+  display: block;
+  font-size: 12px;
+  color: var(--soft);
+  line-height: 1.2;
+  margin-bottom: 3px;
+}
+.almanac-annual main .ledger-month {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.almanac-annual main .ledger-month small {
+  font-variant-numeric: tabular-nums;
+  min-width: 19px;
+}
+.almanac-annual main .ledger-month strong {
+  font-size: 18px;
+}
+.almanac-annual main .ledger-dark strong {
+  font-size: 15px;
+}
+.almanac-annual main .ledger-dark small {
+  margin-top: 3px;
+  margin-bottom: 0;
+}
+.almanac-annual main .ledger-row > span:last-child {
+  color: var(--olive);
+  font-size: 20px;
+  text-align: right;
+}
+.almanac-annual main .annual-events {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 34px;
+}
+.almanac-annual main .annual-events .event-row {
+  grid-template-columns: 65px 1fr 24px;
+  align-items: start;
+  min-height: 84px;
+}
+.almanac-annual main .annual-events h3 {
+  font-size: 18px;
+}
+.almanac-annual main .annual-events .eyebrow {
+  font-size: 10px;
+}
+.almanac-annual main .annual-events time {
+  padding-top: 3px;
+}
+.almanac-annual main .annual-events .event-row > a {
+  text-decoration: none;
+  font-weight: 700;
+  text-align: right;
+}
+.almanac-annual main .annual-planets {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 750px;
+  table-layout: fixed;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.almanac-annual main .annual-planets th {
+  font-size: 13px;
+  font-weight: 400;
+  text-align: center;
+  padding: 7px 2px;
+  color: var(--soft);
+}
+.almanac-annual main .annual-planets th:first-child {
+  width: 85px;
+  text-align: left;
+  font-weight: 700;
+  color: var(--ink);
+}
+.almanac-annual main .annual-planets td {
+  padding: 3px;
+}
+.almanac-annual main .annual-planets tbody tr {
+  border-top: 1px solid var(--line);
+}
+.almanac-annual main .pcell {
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  color: var(--ink);
+  text-decoration: none;
+  background: color-mix(in srgb,var(--line) 40%,transparent);
+  border-bottom: 3px solid transparent;
+}
+.almanac-annual main .pcell b {
+  font-size: 14px;
+}
+.almanac-annual main .pcell small {
+  font-size: 10px;
+  color: var(--soft);
+}
+.almanac-annual main .pcell:hover {
+  outline: 2px solid var(--olive);
+  color: var(--ink);
+}
+.almanac-annual main .p-x {
+  background: color-mix(in srgb,#b47b7a 32%,var(--surface));
+  border-color: #b47b7a;
+}
+.almanac-annual main .p-g {
+  background: color-mix(in srgb,#b47b7a 16%,var(--surface));
+  border-color: #b47b7a;
+}
+.almanac-annual main .p-f {
+  background: var(--surface);
+  border-color: #a4928f;
+}
+.almanac-annual main .p-p,
+.almanac-annual main .p-n {
+  opacity: .8;
+}
+.almanac-annual main .download-line {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.almanac-annual main .planet-legend {
+  gap: 15px;
+}
+.almanac-annual main .month-controls label select {
+  margin-left: 4px;
+}
+@media (max-width:850px) {
+  .almanac-annual main .year-layout {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .almanac-annual main .year-detail {
+    border-left: 0;
+    padding-left: 0;
+    border-top: 1px solid var(--line);
+    padding-top: 20px;
+  }
+  .almanac-annual main .year-detail .facts {
+    grid-template-columns: repeat(3,1fr);
+  }
+  .almanac-annual main .year-detail .nightduration {
+    margin-top: 8px;
+  }
+  .almanac-annual main .annual-events {
+    grid-template-columns: 1fr;
+  }
+  .almanac-annual main .ledger-row,
+  .almanac-annual main .ledger-head {
+    grid-template-columns: 118px 1fr 100px 16px;
+    gap: 12px;
+  }
+  .almanac-annual main .ledger-month {
+    gap: 6px;
+  }
+  .almanac-annual main .ledger-month strong {
+    font-size: 16px;
+  }
+}
+@media (max-width:540px) {
+  .almanac-annual main .chart-header,
+  .almanac-annual main .year-row {
+    grid-template-columns: 35px minmax(0,1fr) 94px;
+    gap: 6px;
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+  .almanac-annual main .value-labels {
+    font-size: 9px;
+    white-space: normal;
+  }
+  .almanac-annual main .year-values {
+    font-size: 11px;
+  }
+  .almanac-annual main .year-detail .facts {
+    grid-template-columns: 1fr 1fr;
+  }
+  .almanac-annual main .ledger-head {
+    display: none;
+  }
+  .almanac-annual main .ledger-row {
+    grid-template-columns: 1fr 80px 16px;
+    gap: 4px 10px;
+    padding: 11px 0;
+  }
+  .almanac-annual main .ledger-month {
+    grid-column: 1/2;
+  }
+  .almanac-annual main .ledger-row > span:nth-child(2) {
+    grid-column: 1;
+    grid-row: 2;
+    font-size: 13px;
+  }
+  .almanac-annual main .ledger-dark {
+    grid-column: 2;
+    grid-row: 1/3;
+    align-self: center;
+  }
+  .almanac-annual main .ledger-row > span:last-child {
+    grid-column: 3;
+    grid-row: 1/3;
+  }
+  .almanac-annual main .ledger-month strong {
+    font-size: 19px;
+  }
+  .almanac-annual main .ledger-row small {
+    font-size: 11px;
+  }
+  .almanac-annual main .annual-events .event-row {
+    grid-template-columns: 56px 1fr 16px;
+    gap: 8px;
+  }
+  .almanac-annual main .download-line {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .almanac-annual main .region-head h1 {
+    font-size: 58px;
+  }
+}
+.almanac-annual main .pcell small {
+  font-size: 10px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.almanac-annual main .pcell {
+  min-height: 48px;
+}
+.almanac-annual main .p-n b {
+  font-size: 10px;
+  line-height: 1.2;
+}
+.almanac-annual main .p-n {
+  opacity: 1;
+}
+.almanac-annual main .annual-planets {
+  min-width: 890px;
+}
+.almanac-library main .region-head h1 {
+  font-size: clamp(43px,5vw,66px);
+  line-height: 1.05;
+}
+.almanac-library main .library-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+  padding: 18px 0 24px;
+}
+.almanac-library main .library-intro p {
+  max-width: 67ch;
+  color: var(--soft);
+  font-size: 17px;
+}
+.almanac-library main .library-intro .open {
+  white-space: nowrap;
+}
+.almanac-library main .filters {
+  display: flex;
+  align-items: end;
+  gap: 16px;
+  margin: 8px 0 26px;
+}
+.almanac-library main .filters label,
+.almanac-library main .month-select {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--soft);
+}
+.almanac-library main .filters input,
+.almanac-library main .filters select,
+.almanac-library main .filters button,
+.almanac-library main .month-select select {
+  font: inherit;
+  font-size: 15px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  min-height: 42px;
+  padding: 9px 12px;
+  border-radius: 0;
+}
+.almanac-library main .filters button {
+  cursor: pointer;
+}
+.almanac-library main .search-label {
+  flex: 1;
+}
+.almanac-library main .search-label input {
+  width: 100%;
+}
+.almanac-library main .library-layout {
+  display: grid;
+  grid-template-columns: 205px minmax(0,1fr);
+  gap: 32px;
+  align-items: start;
+}
+.almanac-library main .category-list {
+  position: sticky;
+  top: 0;
+}
+.almanac-library main .category-list button {
+  font: inherit;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  width: 100%;
+  padding: 11px 10px;
+  background: transparent;
+  color: var(--ink);
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+.almanac-library main .category-list button:first-of-type {
+  border-top: 1px solid var(--line);
+}
+.almanac-library main .category-list button[aria-pressed=true] {
+  background: var(--surface);
+  box-shadow: inset 3px 0 var(--olive);
+  font-weight: 700;
+  color: var(--olive);
+}
+.almanac-library main .category-list button span {
+  font-variant-numeric: tabular-nums;
+  color: var(--soft);
+  font-size: 13px;
+  font-weight: 400;
+}
+.almanac-library main .method-links {
+  margin-top: 34px;
+  display: grid;
+  gap: 10px;
+  font-size: 14px;
+}
+.almanac-library main .method-links h3 {
+  font-size: 17px;
+}
+.almanac-library main .data-head,
+.almanac-library main .data-row {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 84px 72px 110px;
+  gap: 15px;
+  align-items: start;
+}
+.almanac-library main .data-head {
+  font-size: 12px;
+  color: var(--soft);
+  padding: 0 0 8px;
+  border-bottom: 1px solid var(--line);
+}
+.almanac-library main .data-head span:nth-child(2),
+.almanac-library main .data-head span:nth-child(3) {
+  text-align: right;
+}
+.almanac-library main .data-head span:last-child {
+  text-align: right;
+}
+.almanac-library main .data-group h3 {
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--olive);
+  padding: 18px 0 12px;
+}
+.almanac-library main .data-row {
+  padding: 17px 0;
+  border-top: 1px solid var(--line);
+  min-height: 100px;
+}
+.almanac-library main .dataset-copy h4 {
+  font-size: 18px;
+  margin: 0 0 5px;
+  line-height: 1.25;
+}
+.almanac-library main .dataset-copy p {
+  font-size: 14px;
+  color: var(--soft);
+  line-height: 1.45;
+  margin: 0;
+}
+.almanac-library main .dataset-copy details {
+  margin-top: 8px;
+  font-size: 13px;
+}
+.almanac-library main .dataset-copy summary {
+  cursor: pointer;
+  color: var(--olive);
+}
+.almanac-library main .file-details {
+  padding: 10px 0 3px;
+  overflow-wrap: anywhere;
+}
+.almanac-library main .file-details code {
+  display: block;
+  font-size: 12px;
+  margin-bottom: 9px;
+}
+.almanac-library main .file-details p {
+  margin: 6px 0;
+}
+.almanac-library main .records,
+.almanac-library main .bytes {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+  padding-top: 3px;
+}
+.almanac-library main .records small {
+  display: none;
+}
+.almanac-library main .file-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.almanac-library main .file-link:hover {
+  border-color: var(--olive);
+}
+.almanac-library main .file-link span {
+  font-size: 18px;
+  line-height: 1;
+}
+.almanac-library main .group-intro {
+  margin-bottom: 13px;
+}
+.almanac-library main .month-select select {
+  padding: 5px 2px;
+  font-size: 12px;
+  min-height: 32px;
+  width: 100%;
+}
+.almanac-library main .provenance p {
+  max-width: 85ch;
+  color: var(--soft);
+}
+.almanac-library main [hidden] {
+  display: none!important;
+}
+.almanac-library main .library-layout aside {
+  min-width: 0;
+}
+.almanac-library main .data-group:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.almanac-library main #empty {
+  padding: 40px 0;
+}
+.almanac-library main .file-link:focus-visible,
+.almanac-library main .category-list button:focus-visible {
+  outline: 2px solid var(--olive);
+  outline-offset: 2px;
+}
+@media (max-width:950px) {
+  .almanac-library main .library-layout {
+    grid-template-columns: 160px minmax(0,1fr);
+    gap: 20px;
+  }
+  .almanac-library main .data-head,
+  .almanac-library main .data-row {
+    grid-template-columns: minmax(0,1fr) 66px 65px 98px;
+    gap: 9px;
+  }
+}
+@media (max-width:760px) {
+  .almanac-library main .library-intro {
+    align-items: start;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .almanac-library main .library-layout {
+    display: block;
+  }
+  .almanac-library main .method-links {
+    display: none;
+  }
+  .almanac-library main .category-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px 8px;
+    position: static;
+    margin-bottom: 24px;
+  }
+  .almanac-library main .category-list .eyebrow {
+    width: 100%;
+  }
+  .almanac-library main .category-list button {
+    width: auto;
+    border: 1px solid var(--line)!important;
+    font-size: 13px;
+    padding: 6px 9px;
+  }
+  .almanac-library main .filters {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .almanac-library main .search-label {
+    flex-basis: 100%;
+  }
+  .almanac-library main .filters label:not(.search-label) {
+    flex: 1;
+  }
+  .almanac-library main .data-head {
+    display: none;
+  }
+  .almanac-library main .data-row {
+    grid-template-columns: 1fr 90px;
+    gap: 6px 10px;
+    padding: 14px 0;
+  }
+  .almanac-library main .dataset-copy {
+    grid-column: 1/-1;
+  }
+  .almanac-library main .records {
+    text-align: left;
+    grid-column: 1;
+    grid-row: 2;
+    padding: 5px 0;
+  }
+  .almanac-library main .records small {
+    display: inline;
+  }
+  .almanac-library main .bytes {
+    text-align: left;
+    grid-column: 1;
+    grid-row: 3;
+    font-size: 12px;
+    padding: 0;
+  }
+  .almanac-library main .file-link {
+    grid-column: 2;
+    grid-row: 2/4;
+    align-self: center;
+  }
+  .almanac-library main .month-select {
+    grid-column: 1;
+    grid-row: 2;
+    max-width: 165px;
+  }
+  .almanac-library main .month-select select {
+    padding: 4px;
+  }
+  .almanac-library main .data-group h3 {
+    border-top: 1px solid var(--line);
+    padding-top: 20px;
+  }
+  .almanac-library main .dataset-copy h4 {
+    font-size: 17px;
+  }
+  .almanac-library main .dataset-copy p {
+    font-size: 14px;
+  }
+  .almanac-library main .region-head h1 {
+    font-size: 45px;
+  }
+  .almanac-library main .data-group .data-row:last-child {
+    padding-bottom: 18px;
+  }
+}
+.almanac-editorial main .region-head {
+  min-width: 0;
+}
+.almanac-editorial main .art {
+  margin: 0;
+}
+.almanac-editorial main .edition-controls {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.almanac-editorial main .edition-controls label {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+}
+.almanac-editorial main .back-link {
+  margin-bottom: 0;
+  font-family: var(--font-sans);
+  font-size: .9rem;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.almanac-editorial main .open {
+  flex: none;
+}
+.almanac-editorial main #astronomy i {
+  background: #566a85;
+}
+.almanac-editorial main .track.empty-track {
+  color: var(--ink);
+  background: transparent;
+  height: auto;
+}
+.almanac-editorial main [hidden] {
+  display: none !important;
+}
+.almanac-editorial main .table-wrap:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.almanac-editorial main .tool img {
+  object-fit: contain;
+}
+.almanac-editorial main :is(.month-controls,.filters) :is(input,button,select):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.almanac-editorial .sources-content a {
+  text-decoration: underline;
+}
+.almanac-editorial main .calendar-moon {
+  fill: #344052;
+}
+.almanac-editorial main .calendar-moon-lit {
+  fill: #e7d7ad;
+}
+.almanac-editorial main .gc-section {
+  margin-top: 25px;
+}
+.almanac-editorial main .track {
+  color: #f5eee2;
+  font-size: .72rem;
+}
+.almanac-editorial main .track#dark i {
+  background: #8caa80;
+}
+.almanac-editorial main .track#gc i {
+  background: #bf875d;
+}
+.almanac-editorial main .conditions-panel {
+  margin: 1rem 0;
+}
+
+.almanac-editorial main #night-planets {
+  margin-block: .6rem;
+}
+.almanac-editorial main .night-planets-table {
+  width: 100%;
+  font-size: .85rem;
+}
+.almanac-editorial main .night-planets-table td,
+.almanac-editorial main .night-planets-table th {
+  padding: .25rem;
+  text-align: left;
+}

@@ -308,19 +308,26 @@ a:hover {
 }
 
 .theme-toggle {
-  place-items: center;
-  width: 2.65rem;
-  height: 2.65rem;
-  border: 1px solid var(--border-strong);
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid transparent;
   border-radius: var(--radius-md);
-  background: var(--surface);
-  color: var(--ink);
+  background: transparent;
+  color: var(--ink-soft);
   cursor: pointer;
-  font: inherit;
 }
 
 .theme-toggle:hover {
-  background: var(--surface-raised);
+  color: var(--ink);
+  border-color: var(--border-strong);
+}
+
+.theme-toggle svg[hidden] {
+  display: none;
 }
 
 .page-shell {

@@ -1,0 +1,10 @@
+<a class="back-link" href="{{ today_href }}">‹ {{ region.short_name }} Today</a>
+<header class="region-head">
+  <div>
+    <p class="eyebrow">{{ page_kicker }} · {{ region.short_name }}</p>
+    <h1>{{ page_title }}</h1>
+    <p class="muted">{{ region.horizon }} · {{ site_timezone }}</p>
+    {% include "_almanac_edition_controls.html" %}
+  </div>
+  <figure class="art">{% with edition=region %}{% include "_entry_region_art.html" %}{% endwith %}</figure>
+</header>

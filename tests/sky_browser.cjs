@@ -26,8 +26,9 @@ async function screenshot(page, name) {
 }
 
 (async () => {
-  const browser = await chromium.launch(process.env.CHROMIUM
-    ? { executablePath: process.env.CHROMIUM } : {});
+  const browser = await chromium.launch(
+    process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {},
+  );
   try {
     const context = await browser.newContext({
       viewport: { width: 1420, height: 1050 },
@@ -76,11 +77,14 @@ async function screenshot(page, name) {
       element(id).filter({ hasText: value }).waitFor();
     const time = () => element("time").inputValue();
     const date = async () =>
-      (await Promise.all(["year", "month", "day"].map((unit) =>
-        element("date-" + unit).inputValue()
-      ))).join("-");
-    const availableYears = () => element("date-year").locator("option")
-      .evaluateAll((options) => options.map((option) => option.value));
+      (await Promise.all(
+        ["year", "month", "day"].map((unit) =>
+          element("date-" + unit).inputValue()
+        ),
+      )).join("-");
+    const availableYears = () =>
+      element("date-year").locator("option")
+        .evaluateAll((options) => options.map((option) => option.value));
     const ready = () => text("alt", /°/);
     const go = async (url) => {
       await page.goto(url.href);
@@ -119,7 +123,7 @@ async function screenshot(page, name) {
       }
     }
     await page.goto(new URL("months/11.html", edition(paths[0])).href);
-    await page.getByRole("link", { name: /10 pm reference sky/ }).click();
+    await page.getByRole("link", { name: /Monthly reference sky/ }).click();
     await ready();
     assert.equal(await date(), "2026-11-15");
     assert.equal(await time(), "22:00");
@@ -143,6 +147,12 @@ async function screenshot(page, name) {
     await element("offset").selectOption({ index: 1 });
     assert.match(page.url(), /offset=%2B10%3A00/);
     await element("site").selectOption("malabar_coast");
+    await text("backLink", /^‹ Malabar Coast Today$/);
+    assert.equal(
+      new URL(await element("backLink").getAttribute("href"), page.url())
+        .pathname,
+      new URL("../index.html", edition(paths[2])).pathname,
+    );
     assert.equal(await date(), "2026-04-04");
     assert.equal(await time(), "22:00");
     await page.goBack();
@@ -152,11 +162,20 @@ async function screenshot(page, name) {
     await go(sky(paths[0], "2026-12-31", "23:55"));
     await element("next").click();
     const multiYear = process.env.SKY_2027 === "1";
-    assert.deepEqual(await availableYears(), multiYear ? ["2026", "2027"] : ["2026"]);
+    assert.deepEqual(
+      await availableYears(),
+      multiYear ? ["2026", "2027"] : ["2026"],
+    );
     if (multiYear) {
       assert.equal(await date(), "2027-01-01");
       await ready();
-      await page.locator('#backLink[href*="/2027/"]').waitFor({ state: "attached" });
+      await page.locator('.site-nav [data-view-link="annual"][href*="/2027/"]')
+        .waitFor({ state: "attached" });
+      assert.equal(
+        new URL(await element("backLink").getAttribute("href"), page.url())
+          .pathname,
+        new URL("../index.html", edition(paths[0])).pathname,
+      );
       await element("date-year").selectOption("2026");
       assert.equal(await date(), "2026-01-01");
       await element("date-month").selectOption("02");
@@ -175,19 +194,24 @@ async function screenshot(page, name) {
     assert.ok(!(await availableYears()).includes("2030"));
     assert.deepEqual(unsupportedRequests, []);
 
-    console.log("Checking a partial edition only offers sampled months and days");
+    console.log(
+      "Checking a partial edition only offers sampled months and days",
+    );
     await page.route("**/edition-catalog.json", async (route) => {
       const response = await route.fetch();
       const entries = await response.json();
-      const entry = entries.find((item) => item.site === "se_qld" && item.year === 2026);
+      const entry = entries.find((item) =>
+        item.site === "se_qld" && item.year === 2026
+      );
       entry.sky.start = "2026-02-25T14:00:00Z";
       entry.sky.stop = "2026-03-03T14:00:00Z";
       await route.fulfill({ response, json: entries });
     });
     await go(sky(paths[0], "2026-02-27", "22:00"));
-    const choices = (id) => element(id).locator("option").evaluateAll((options) =>
-      options.map((option) => option.value)
-    );
+    const choices = (id) =>
+      element(id).locator("option").evaluateAll((options) =>
+        options.map((option) => option.value)
+      );
     assert.deepEqual(await choices("date-month"), ["02", "03"]);
     assert.deepEqual(await choices("date-day"), ["26", "27", "28"]);
     await element("date-month").selectOption("03");
@@ -196,19 +220,31 @@ async function screenshot(page, name) {
     await page.unroute("**/edition-catalog.json");
 
     if (multiYear) {
-      console.log("Checking edition and location changes preserve the monthly view");
+      console.log(
+        "Checking edition and location changes preserve the monthly view",
+      );
       await page.goto(new URL("months/11.html", edition(paths[0])).href);
       const year = page.getByRole("combobox", { name: "Edition year" });
       await year.selectOption("2027");
       await page.waitForURL("**/2027/months/11.html");
-      await page.getByRole("combobox", { name: "Location" }).selectOption("southern_tasmania");
-      await page.waitForURL(new URL("months/11.html", edition(paths[1], 2027)).href);
+      await page.getByRole("combobox", { name: "Location" }).selectOption(
+        "southern_tasmania",
+      );
+      await page.waitForURL(
+        new URL("months/11.html", edition(paths[1], 2027)).href,
+      );
       await page.clock.setSystemTime(new Date("2026-12-31T14:20:00Z"));
       await go(new URL("sky/index.html?now=1", edition(paths[0])));
       await text("status", /Live/);
       assert.equal(await date(), "2027-01-01");
       assert.equal(await time(), "00:20");
-      await page.locator('#backLink[href*="/2027/"]').waitFor({ state: "attached" });
+      await page.locator('.site-nav [data-view-link="annual"][href*="/2027/"]')
+        .waitFor({ state: "attached" });
+      assert.equal(
+        new URL(await element("backLink").getAttribute("href"), page.url())
+          .pathname,
+        new URL("../index.html", edition(paths[0])).pathname,
+      );
     }
     console.log(
       "Checking desktop controls, theme-invariant sky, objects, sharing and print",
@@ -284,9 +320,13 @@ async function screenshot(page, name) {
       await element(id).press("End");
       assert.equal(await element(id + "Value").innerText(), max);
     }
-    const editions = await (await page.request.get(new URL("edition-catalog.json", root).href)).json();
-    const hasPortraits = editions.some(entry => entry.year === 2026 &&
-      entry.site === "se_qld" && entry.planetary);
+    const editions =
+      await (await page.request.get(new URL("edition-catalog.json", root).href))
+        .json();
+    const hasPortraits = editions.some((entry) =>
+      entry.year === 2026 &&
+      entry.site === "se_qld" && entry.planetary
+    );
     for (
       const [query, expected, photo] of [
         ["Saturn", "Saturn", true],
@@ -298,7 +338,9 @@ async function screenshot(page, name) {
       await element("search").press("ArrowDown");
       await element("search").press("Enter");
       await text("objName", expected);
-      const image = element(expected === "Saturn" && hasPortraits ? "planetPortrait" : "mediaImage");
+      const image = element(
+        expected === "Saturn" && hasPortraits ? "planetPortrait" : "mediaImage",
+      );
       if (photo) {
         await image.waitFor();
         assert.equal(
@@ -333,16 +375,23 @@ async function screenshot(page, name) {
     assert.notEqual(await time(), beforePlayback);
     await element("full").click();
     const exitFull = page.getByRole("button", { name: "Exit fullscreen" });
-    const unavailableFull = element("toast").filter({ hasText: "Fullscreen is unavailable" });
+    const unavailableFull = element("toast").filter({
+      hasText: "Fullscreen is unavailable",
+    });
     await exitFull.or(unavailableFull).waitFor();
     if (await exitFull.isVisible()) {
-      assert.equal(await page.evaluate(() => document.fullscreenElement?.id), "instrument");
+      assert.equal(
+        await page.evaluate(() => document.fullscreenElement?.id),
+        "instrument",
+      );
       await exitFull.click();
       await element("full").filter({ hasText: "⛶ Fullscreen" }).waitFor();
       assert.equal(await page.evaluate(() => document.fullscreenElement), null);
     } else {
       assert.equal(await page.evaluate(() => document.fullscreenElement), null);
-      console.log("Chrome declined native fullscreen; verified the existing unavailable state");
+      console.log(
+        "Chrome declined native fullscreen; verified the existing unavailable state",
+      );
     }
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await element("share").click();
@@ -420,16 +469,21 @@ async function screenshot(page, name) {
     await page.clock.fastForward(5 * 60 * 1000);
     assert.equal(solarRequests, 2);
     const offline = await browser.newContext();
-    await offline.route((url) => url.href.split("?")[0] === solarFeed, (route) => route.abort());
+    await offline.route(
+      (url) => url.href.split("?")[0] === solarFeed,
+      (route) => route.abort(),
+    );
     const offlinePage = await offline.newPage();
     offlinePage.on("pageerror", (error) => errors.push(error.message));
     const failedFeed = offlinePage.waitForEvent("requestfailed", {
       predicate: (request) => request.url() === solarFeed,
     });
-    await offlinePage.goto(new URL(
-      "sky/index.html?date=2026-11-15&time=12:00&object=Sun",
-      edition(paths[0]),
-    ).href);
+    await offlinePage.goto(
+      new URL(
+        "sky/index.html?date=2026-11-15&time=12:00&object=Sun",
+        edition(paths[0]),
+      ).href,
+    );
     await failedFeed;
     await offlinePage.locator("#solarImageLabel").filter({
       hasText: "NASA SDO archive · 31 August 2012",

@@ -48,21 +48,19 @@ def test_renderer_reads_legacy_data_but_only_writes_canonical_tree(tmp_path: Pat
     assert (rendered.parent / "assets" / "data" / "saturn-moons.json").exists()
     assert (output / "index.html").exists()
     html = rendered.read_text(encoding="utf-8")
-    assert "Best observing opportunities" in html
-    assert "Galactic Centre visibility" in html
-    assert "Sun at or below -18°" in html
-    assert "Galactic Centre at least 20° high" in html
-    assert "at most 25% illuminated" in html
+    assert "The year at a glance" in html
+    assert "Galactic Centre window" in html
+    assert "Low-Moon darkness" in html
     assert "Planet visibility by month" in html
-    assert "Jupiter and Saturn moons" in html
-    assert 'data-site-timezone="Australia/Brisbane"' in (
+    assert "Jupiter and Saturn moons" not in html
+    assert 'data-zone="Australia/Brisbane"' in (
         rendered.parent / "months" / "01.html"
     ).read_text(encoding="utf-8")
-    assert 'data-chart-target="milky-year-chart"' in html
-    assert 'src="assets/charts.js?v=ui-refine-1"' in html
-    assert "Monthly guides" in html
-    assert "Browse data and downloads" in html
-    assert "<table" not in html
+    assert 'id="year-overview" data-year-overview' in html
+    assert 'src="../../assets/almanac-editorial.js"' in html
+    assert "Monthly observing guides" in html
+    assert "Browse the data library" in html
+    assert html.count('class="pcell ') == 84
     assert "<script>unsafe</script>" not in html
     assert "&lt;script&gt;unsafe&lt;/script&gt;" not in html
     assert "<script>unsafe</script>" in (rendered.parent / "data" / "comets.csv").read_text(

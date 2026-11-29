@@ -7,12 +7,12 @@
 <div class="sky-instrument" id="sky-instrument" data-site="{{ site_id }}" data-year="{{ year }}" data-edition-catalog="../../../edition-catalog.json">
 <section class="hero">
   <div>
-    <a class="back" id="backLink" href="{{ annual_href }}">‹ Annual almanac</a>
+    {% include "_tool_today_back.html" %}
     <h1>Night sky chart</h1>
     <div class="sky-edition-controls">
       <label for="site" class="visually-hidden">Location</label>
       <select id="site" disabled>
-        {% for site in chart_sites %}<option value="{{ site.id }}" data-timezone="{{ site.timezone }}" data-slug="{{ site.slug }}"{% if site.id == site_id %} selected{% endif %}>{{ site.name }}</option>{% endfor %}
+        {% for site in chart_sites %}<option value="{{ site.id }}" data-timezone="{{ site.timezone }}" data-slug="{{ site.slug }}" data-short-name="{{ site.name.rsplit(', ', 1)[0] }}"{% if site.id == site_id %} selected{% endif %}>{{ site.name }}</option>{% endfor %}
       </select>
     </div>
   </div>
