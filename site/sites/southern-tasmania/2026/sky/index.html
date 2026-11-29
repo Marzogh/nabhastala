@@ -34,7 +34,7 @@
     </script>
     <link rel="stylesheet" href="../../../../assets/styles.css?v=location-heroes-1">
     <link rel="stylesheet" href="../../../../assets/editorial.css?v=location-heroes-1">
-    <script defer src="../../../../assets/theme.js?v=regional-today"></script>
+    <script defer src="../../../../assets/theme.js?v=theme-icons"></script>
     <script defer src="../../../../assets/charts.js?v=ui-refine-1"></script>
     <script defer src="../../../../assets/conditions.js?v=regional-today"></script>
     <script type="module" src="../../../../assets/edition-nav.js"></script>
@@ -57,26 +57,39 @@
       </span>
     </div>
     <nav class="site-nav" aria-label="Primary navigation">
-        <a href="../index.html">Annual</a>
-        <a href="../months/01.html">Months</a>
-        <a href="index.html" aria-current="page">Sky</a>
-        <a href="../data/index.html">Data</a>
-        <a href="../galactic-centre/index.html">Galactic Centre</a>
+        <a href="../index.html" data-view-link="annual">Annual</a>
+        <a href="../index.html#months" data-view-link="months">Months</a>
+        <a href="index.html" data-view-link="sky" aria-current="page">Sky</a>
+        <a href="../data/index.html" data-view-link="data">Data</a>
+        <a href="../galactic-centre/index.html" data-view-link="galacticCentre">Galactic Centre</a>
         <a href="../planetary-observing/index.html" data-view-link="planetary">Planets</a>
         <a href="https://chipsncode.com/">Chips’nCode</a>
-<a href="../../index.html" data-view-link="today">Today</a>      <button class="theme-toggle js-only" type="button" data-theme-toggle aria-label="Change colour theme" title="Change colour theme">◐</button>
+<a href="../../index.html" data-view-link="today">Today</a>      <button class="theme-toggle js-only" type="button" data-theme-toggle aria-label="Change colour theme" title="Change colour theme">
+        <svg data-theme-icon="system" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="20" height="20">
+          <rect x="3" y="4.5" width="18" height="12" rx="1.5"/>
+          <path d="M12 16.5v3m-4 0h8"/>
+        </svg>
+        <svg data-theme-icon="light" hidden viewBox="0 0 24 24" aria-hidden="true" width="20" height="20">
+        <path fill="currentColor" d="M12 18a6 6 0 1 1 0-12 6 6 0 0 1 0 12Zm0-14a1 1 0 0 1 1-1h0a1 1 0 1 1-2 0h0a1 1 0 0 1 1 1Zm0 19a1 1 0 0 1 1 1h0a1 1 0 1 1-2 0h0a1 1 0 0 1 1-1ZM4 13a1 1 0 0 1-1-1h0a1 1 0 1 1 2 0h0a1 1 0 0 1-1 1Zm19 0a1 1 0 0 1-1-1h0a1 1 0 1 1 2 0h0a1 1 0 0 1-1 1ZM6.22 6.22a1 1 0 0 1-1.41 0h0a1 1 0 1 1 1.41-1.41h0a1 1 0 0 1 0 1.41Zm12.98 12.98a1 1 0 0 1-1.41 0h0a1 1 0 1 1 1.41-1.41h0a1 1 0 0 1 0 1.41ZM6.22 17.78a1 1 0 0 1 0 1.41h0a1 1 0 1 1-1.41-1.41h0a1 1 0 0 1 1.41 0Zm12.98-12.98a1 1 0 0 1 0 1.41h0a1 1 0 1 1-1.41-1.41h0a1 1 0 0 1 1.41 0Z"/>
+        </svg>
+        <svg data-theme-icon="dark" hidden viewBox="0 0 24 24" aria-hidden="true" width="20" height="20">
+        <path
+        fill="currentColor"
+        d="M21.752 15.002A9.718 9.718 0 0 1 18 15.75C12.615 15.75 8.25 11.385 8.25 6c0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 2.25 11.25c0 5.385 4.365 9.75 9.75 9.75a9.753 9.753 0 0 0 9.752-5.998Z"
+        />
+        </svg>
+      </button>
     </nav>
   </div>
 </header>    <main id="main-content" tabindex="-1">
 <div class="sky-instrument" id="sky-instrument" data-site="southern_tasmania" data-year="2026" data-edition-catalog="../../../../edition-catalog.json">
 <section class="hero">
   <div>
-    <a class="back" id="backLink" href="../index.html">‹ Annual almanac</a>
-    <h1>Night sky chart</h1>
+<a class="back" id="backLink" href="../../index.html">‹ Southern Tasmania Today</a>    <h1>Night sky chart</h1>
     <div class="sky-edition-controls">
       <label for="site" class="visually-hidden">Location</label>
       <select id="site" disabled>
-<option value="se_qld" data-timezone="Australia/Brisbane" data-slug="se-qld">South East Queensland, Australia</option><option value="southern_tasmania" data-timezone="Australia/Hobart" data-slug="southern-tasmania" selected>Southern Tasmania, Australia</option><option value="malabar_coast" data-timezone="Asia/Kolkata" data-slug="malabar-coast">Malabar Coast, India</option>      </select>
+<option value="se_qld" data-timezone="Australia/Brisbane" data-slug="se-qld" data-short-name="South East Queensland">South East Queensland, Australia</option><option value="southern_tasmania" data-timezone="Australia/Hobart" data-slug="southern-tasmania" data-short-name="Southern Tasmania" selected>Southern Tasmania, Australia</option><option value="malabar_coast" data-timezone="Asia/Kolkata" data-slug="malabar-coast" data-short-name="Malabar Coast">Malabar Coast, India</option>      </select>
     </div>
   </div>
   <figure class="hero-figure">

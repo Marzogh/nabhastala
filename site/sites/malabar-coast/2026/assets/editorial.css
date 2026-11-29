@@ -94,11 +94,6 @@ body { background-image: var(--paper-wash); }
   border-bottom-color: var(--accent);
 }
 
-.theme-toggle {
-  width: 2.25rem;
-  height: 2.25rem;
-}
-
 .editorial-page .page-header__description,
 .monthly-guide .page-header__description,
 .data-library-page .page-header__description {
@@ -989,4 +984,13 @@ body { background-image: var(--paper-wash); }
 
 .edition-controls select:disabled {
   opacity: 1;
+}
+
+.gc-planner .back-link,
+.planetary-planner .back-link {
+  margin-bottom: 0.75rem;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  letter-spacing: normal;
+  text-transform: none;
 }

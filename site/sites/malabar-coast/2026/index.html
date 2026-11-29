@@ -34,13 +34,16 @@
     </script>
     <link rel="stylesheet" href="assets/styles.css?v=location-heroes-1">
     <link rel="stylesheet" href="assets/editorial.css?v=location-heroes-1">
-    <script defer src="assets/theme.js?v=regional-today"></script>
+    <script defer src="assets/theme.js?v=theme-icons"></script>
     <script defer src="assets/charts.js?v=ui-refine-1"></script>
     <script defer src="assets/conditions.js?v=regional-today"></script>
     <script type="module" src="assets/edition-nav.js"></script>
+<link rel="stylesheet" href="../../../assets/entry.css">
+<link rel="stylesheet" href="../../../assets/almanac-editorial.css">
+<script type="module" src="../../../assets/almanac-editorial.js"></script>
     <link rel="canonical" href="https://chipsncode.com/nabhastala/sites/malabar-coast/2026/">
   </head>
-  <body>
+  <body class="nabhastala-entry almanac-editorial almanac-annual">
     <a class="skip-link" href="#main-content">Skip to almanac</a>
 <header class="site-header">
   <div class="site-header__inner">
@@ -55,247 +58,548 @@
       </span>
     </div>
     <nav class="site-nav" aria-label="Primary navigation">
-        <a href="index.html" aria-current="page">Annual</a>
-        <a href="months/01.html">Months</a>
-        <a href="sky/index.html">Sky</a>
-        <a href="data/index.html">Data</a>
-        <a href="galactic-centre/index.html">Galactic Centre</a>
+        <a href="index.html" data-view-link="annual" aria-current="page">Annual</a>
+        <a href="#months" data-view-link="months">Months</a>
+        <a href="sky/index.html" data-view-link="sky">Sky</a>
+        <a href="data/index.html" data-view-link="data">Data</a>
+        <a href="galactic-centre/index.html" data-view-link="galacticCentre">Galactic Centre</a>
         <a href="planetary-observing/index.html" data-view-link="planetary">Planets</a>
         <a href="https://chipsncode.com/">Chips’nCode</a>
-<a href="../index.html" data-view-link="today">Today</a>      <button class="theme-toggle js-only" type="button" data-theme-toggle aria-label="Change colour theme" title="Change colour theme">◐</button>
+<a href="../index.html" data-view-link="today">Today</a>      <button class="theme-toggle js-only" type="button" data-theme-toggle aria-label="Change colour theme" title="Change colour theme">
+        <svg data-theme-icon="system" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="20" height="20">
+          <rect x="3" y="4.5" width="18" height="12" rx="1.5"/>
+          <path d="M12 16.5v3m-4 0h8"/>
+        </svg>
+        <svg data-theme-icon="light" hidden viewBox="0 0 24 24" aria-hidden="true" width="20" height="20">
+        <path fill="currentColor" d="M12 18a6 6 0 1 1 0-12 6 6 0 0 1 0 12Zm0-14a1 1 0 0 1 1-1h0a1 1 0 1 1-2 0h0a1 1 0 0 1 1 1Zm0 19a1 1 0 0 1 1 1h0a1 1 0 1 1-2 0h0a1 1 0 0 1 1-1ZM4 13a1 1 0 0 1-1-1h0a1 1 0 1 1 2 0h0a1 1 0 0 1-1 1Zm19 0a1 1 0 0 1-1-1h0a1 1 0 1 1 2 0h0a1 1 0 0 1-1 1ZM6.22 6.22a1 1 0 0 1-1.41 0h0a1 1 0 1 1 1.41-1.41h0a1 1 0 0 1 0 1.41Zm12.98 12.98a1 1 0 0 1-1.41 0h0a1 1 0 1 1 1.41-1.41h0a1 1 0 0 1 0 1.41ZM6.22 17.78a1 1 0 0 1 0 1.41h0a1 1 0 1 1-1.41-1.41h0a1 1 0 0 1 1.41 0Zm12.98-12.98a1 1 0 0 1 0 1.41h0a1 1 0 1 1-1.41-1.41h0a1 1 0 0 1 1.41 0Z"/>
+        </svg>
+        <svg data-theme-icon="dark" hidden viewBox="0 0 24 24" aria-hidden="true" width="20" height="20">
+        <path
+        fill="currentColor"
+        d="M21.752 15.002A9.718 9.718 0 0 1 18 15.75C12.615 15.75 8.25 11.385 8.25 6c0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 2.25 11.25c0 5.385 4.365 9.75 9.75 9.75a9.753 9.753 0 0 0 9.752-5.998Z"
+        />
+        </svg>
+      </button>
     </nav>
   </div>
-</header>    <main id="main-content" tabindex="-1">
-  <div class="page-shell annual-overview editorial-page">
-<header class="page-header editorial-hero">
-  <div class="editorial-hero__copy">
-    <h1>Field almanac</h1>
-    <div class="edition-controls" data-edition-catalog="../../../edition-catalog.json"
-         data-site="malabar_coast" data-year="2026" data-month=""
-         data-view="annual">
-      <select aria-label="Edition year" data-edition-year disabled><option>2026</option></select>
-      <select aria-label="Location" data-edition-site disabled><option>Malabar Coast, India</option></select>
-      <a class="edition-fallback" href="../../../index.html">All editions</a>
+</header>    <main id="main-content" tabindex="-1" class="shell">
+<a class="back-link" href="../index.html">‹ Malabar Coast Today</a>
+<header class="region-head">
+  <div>
+    <p class="eyebrow">Field almanac · Malabar Coast</p>
+    <h1>2026</h1>
+    <p class="muted">11.26° N · 75.78° E · Asia/Kolkata</p>
+<div class="month-controls edition-controls"
+     data-edition-catalog="../../../edition-catalog.json"
+     data-site="malabar_coast" data-year="2026" data-month=""
+     data-view="annual">
+  <label class="small">Edition <select aria-label="Edition year" data-edition-year disabled><option>2026</option></select></label>
+  <label class="small">Location <select aria-label="Location" data-edition-site disabled><option>Malabar Coast, India</option></select></label>
+  <a class="edition-fallback" href="../../../index.html">All editions</a>
+</div>  </div>
+  <figure class="art"><img class="light" src="assets/art/heroes/malabar-coast-light.webp" width="1440" height="480" alt="">
+<img class="dark" src="assets/art/heroes/malabar-coast-dark.webp" width="1440" height="480" alt=""></figure>
+</header><nav class="month-nav" aria-label="Monthly observing guides">
+<a href="months/01.html">Jan</a><a href="months/02.html">Feb</a><a href="months/03.html">Mar</a><a href="months/04.html">Apr</a><a href="months/05.html">May</a><a href="months/06.html">Jun</a><a href="months/07.html">Jul</a><a href="months/08.html">Aug</a><a href="months/09.html">Sep</a><a href="months/10.html">Oct</a><a href="months/11.html">Nov</a><a href="months/12.html">Dec</a></nav><section class="band" id="year-overview" data-year-overview data-year="2026" data-zone="Asia/Kolkata" data-has-core="yes">
+  <div class="section-head">
+    <div><h2>The year at a glance</h2><p class="muted small">Average hours per observing night, including nights with no usable window.</p></div>
+<a href="galactic-centre/index.html">Open Galactic Centre planner →</a>  </div>
+  <div class="year-layout">
+    <div class="year-chart">
+      <div class="chart-header" aria-hidden="true"><span></span><div class="scale"><span>0</span><span>3</span><span>6</span><span>9</span><span>12h</span></div><div class="value-labels"><span>Dark</span><span>Low Moon</span><span>Core</span></div></div>
+      <button type="button" class="year-row" data-month="1" aria-pressed="true"
+              aria-label="January, average hours per night: astronomical darkness 10.0, low-Moon darkness 5.3, Galactic Centre 0.0">
+        <span class="month-abbr">Jan</span>
+        <span class="bars" aria-hidden="true"><i class="astro" style="--w:83.1470251594982%"></i><i class="low" style="--w:43.801289219982074%"></i><i class="core" style="--w:0.0%"></i></span>
+        <span class="year-values"><b>10.0</b><b>5.3</b><b>0.0</b></span>
+      </button>
+      <button type="button" class="year-row" data-month="2" aria-pressed="false"
+              aria-label="February, average hours per night: astronomical darkness 9.8, low-Moon darkness 5.5, Galactic Centre 0.7">
+        <span class="month-abbr">Feb</span>
+        <span class="bars" aria-hidden="true"><i class="astro" style="--w:82.0113481795635%"></i><i class="low" style="--w:45.675031874503965%"></i><i class="core" style="--w:6.24041360515873%"></i></span>
+        <span class="year-values"><b>9.8</b><b>5.5</b><b>0.7</b></span>
+      </button>
+      <button type="button" class="year-row" data-month="3" aria-pressed="false"
+              aria-label="March, average hours per night: astronomical darkness 9.6, low-Moon darkness 4.6, Galactic Centre 1.4">
+        <span class="month-abbr">Mar</span>
+        <span class="bars" aria-hidden="true"><i class="astro" style="--w:79.88408789560931%"></i><i class="low" style="--w:38.38403626612903%"></i><i class="core" style="--w:11.445505012992832%"></i></span>
+        <span class="year-values"><b>9.6</b><b>4.6</b><b>1.4</b></span>
+      </button>
+      <button type="button" class="year-row" data-month="4" aria-pressed="false"
+              aria-label="April, average hours per night: astronomical darkness 9.2, low-Moon darkness 4.6, Galactic Centre 2.2">
+        <span class="month-abbr">Apr</span>
+        <span class="bars" aria-hidden="true"><i class="astro" style="--w:76.82650869814813%"></i><i class="low" style="--w:38.625906484722215%"></i><i class="core" style="--w:17.950136538888888%"></i></span>
+        <span class="year-values"><b>9.2</b><b>4.6</b><b>2.2</b></span>
+      </button>
+      <button type="button" class="year-row" data-month="5" aria-pressed="false"
+              aria-label="May, average hours per night: astronomical darkness 8.8, low-Moon darkness 4.3, Galactic Centre 2.8">
+        <span class="month-abbr">May</span>
+        <span class="bars" aria-hidden="true"><i class="astro" style="--w:73.64825505197132%"></i><i class="low" style="--w:35.51609490591398%"></i><i class="core" style="--w:23.21782594041219%"></i></span>
+        <span class="year-values"><b>8.8</b><b>4.3</b><b>2.8</b></span>
+      </button>
+      <button type="button" class="year-row" data-month="6" aria-pressed="false"
+              aria-label="June, average hours per night: astronomical darkness 8.6, low-Moon darkness 4.3, Galactic Centre 3.6">
+        <span class="month-abbr">Jun</span>
+        <span class="bars" aria-hidden="true"><i class="astro" style="--w:71.89700430370371%"></i><i class="low" style="--w:36.01047770138889%"></i><i class="core" style="--w:30.333548087037038%"></i></span>
+        <span class="year-values"><b>8.6</b><b>4.3</b><b>3.6</b></span>
+      </button>
+      <button type="button" class="year-row" data-month="7" aria-pressed="false"
+              aria-label="July, average hours per night: astronomical darkness 8.7, low-Moon darkness 4.2, Galactic Centre 3.0">
+        <span class="month-abbr">Jul</span>
+        <span class="bars" aria-hidden="true"><i class="astro" style="--w:72.81390227732975%"></i><i class="low" style="--w:34.87511856989247%"></i><i class="core" style="--w:24.674501042562724%"></i></span>
+        <span class="year-values"><b>8.7</b><b>4.2</b><b>3.0</b></span>
+      </button>
+      <button type="button" class="year-row" data-month="8" aria-pressed="false"
+              aria-label="August, average hours per night: astronomical darkness 9.1, low-Moon darkness 4.4, Galactic Centre 2.2">
+        <span class="month-abbr">Aug</span>
+        <span class="bars" aria-hidden="true"><i class="astro" style="--w:75.73122086111111%"></i><i class="low" style="--w:36.292457716397855%"></i><i class="core" style="--w:17.933515870071687%"></i></span>
+        <span class="year-values"><b>9.1</b><b>4.4</b><b>2.2</b></span>
+      </button>
+      <button type="button" class="year-row" data-month="9" aria-pressed="false"
+              aria-label="September, average hours per night: astronomical darkness 9.5, low-Moon darkness 4.9, Galactic Centre 1.6">
+        <span class="month-abbr">Sep</span>
+        <span class="bars" aria-hidden="true"><i class="astro" style="--w:78.91501419583334%"></i><i class="low" style="--w:40.46337664537037%"></i><i class="core" style="--w:13.44768835%"></i></span>
+        <span class="year-values"><b>9.5</b><b>4.9</b><b>1.6</b></span>
+      </button>
+      <button type="button" class="year-row" data-month="10" aria-pressed="false"
+              aria-label="October, average hours per night: astronomical darkness 9.8, low-Moon darkness 5.2, Galactic Centre 0.8">
+        <span class="month-abbr">Oct</span>
+        <span class="bars" aria-hidden="true"><i class="astro" style="--w:81.39983365188172%"></i><i class="low" style="--w:43.298797060035845%"></i><i class="core" style="--w:6.9775871908602145%"></i></span>
+        <span class="year-values"><b>9.8</b><b>5.2</b><b>0.8</b></span>
+      </button>
+      <button type="button" class="year-row" data-month="11" aria-pressed="false"
+              aria-label="November, average hours per night: astronomical darkness 9.9, low-Moon darkness 5.6, Galactic Centre 0.0">
+        <span class="month-abbr">Nov</span>
+        <span class="bars" aria-hidden="true"><i class="astro" style="--w:82.88969817037038%"></i><i class="low" style="--w:46.25568531249999%"></i><i class="core" style="--w:0.16209129074074072%"></i></span>
+        <span class="year-values"><b>9.9</b><b>5.6</b><b>0.0</b></span>
+      </button>
+      <button type="button" class="year-row" data-month="12" aria-pressed="false"
+              aria-label="December, average hours per night: astronomical darkness 10.0, low-Moon darkness 5.7, Galactic Centre 0.0">
+        <span class="month-abbr">Dec</span>
+        <span class="bars" aria-hidden="true"><i class="astro" style="--w:83.4331837876344%"></i><i class="low" style="--w:47.49252045922939%"></i><i class="core" style="--w:0.0%"></i></span>
+        <span class="year-values"><b>10.0</b><b>5.7</b><b>0.0</b></span>
+      </button>
+      <div class="legend"><span><i class="key astro"></i>Astronomical darkness</span><span><i class="key low"></i>Low-Moon darkness</span><span><i class="key core"></i>Galactic Centre window</span></div>
     </div>
-  </div>
-  <figure class="editorial-hero__art" aria-hidden="true">
-    <img class="theme-art theme-art--light" src="assets/art/heroes/malabar-coast-light.webp" width="1440" height="480" alt="" fetchpriority="high">
-    <img class="theme-art theme-art--dark" src="assets/art/heroes/malabar-coast-dark.webp" width="1440" height="480" alt="" fetchpriority="high">
-  </figure>
-</header><nav class="month-nav" aria-label="Months in 2026">
-    <a href="months/01.html">
-      <span class="month-nav__number">01</span>
-      <span>Jan</span>
-    </a>
-    <a href="months/02.html">
-      <span class="month-nav__number">02</span>
-      <span>Feb</span>
-    </a>
-    <a href="months/03.html">
-      <span class="month-nav__number">03</span>
-      <span>Mar</span>
-    </a>
-    <a href="months/04.html">
-      <span class="month-nav__number">04</span>
-      <span>Apr</span>
-    </a>
-    <a href="months/05.html">
-      <span class="month-nav__number">05</span>
-      <span>May</span>
-    </a>
-    <a href="months/06.html">
-      <span class="month-nav__number">06</span>
-      <span>Jun</span>
-    </a>
-    <a href="months/07.html">
-      <span class="month-nav__number">07</span>
-      <span>Jul</span>
-    </a>
-    <a href="months/08.html">
-      <span class="month-nav__number">08</span>
-      <span>Aug</span>
-    </a>
-    <a href="months/09.html">
-      <span class="month-nav__number">09</span>
-      <span>Sep</span>
-    </a>
-    <a href="months/10.html">
-      <span class="month-nav__number">10</span>
-      <span>Oct</span>
-    </a>
-    <a href="months/11.html">
-      <span class="month-nav__number">11</span>
-      <span>Nov</span>
-    </a>
-    <a href="months/12.html">
-      <span class="month-nav__number">12</span>
-      <span>Dec</span>
-    </a>
-</nav>    <a class="context-link" href="sky/index.html?now=1">View sky chart →</a>
-
-    <section class="annual-highlights editorial-band" aria-labelledby="annual-highlights-title">
-      <header class="section-heading section-heading--split">
-        <h2 id="annual-highlights-title">Best observing opportunities</h2>
-        <a class="context-link" href="#monthly-guides">See all twelve months →</a>
-      </header>
-        <ol class="annual-feature-grid">
-            <li class="tone-excellent">
-              <span class="annual-feature__number">01</span>
-              <p class="annual-feature__category">Minor planets</p>
-              <h3>4 Vesta</h3>
-              <time datetime="2026-08-03T05:30:00+05:30">3 Aug</time>
-              <p>81° altitude; magnitude 7.5.</p>
-            </li>
-            <li class="tone-excellent">
-              <span class="annual-feature__number">02</span>
-              <p class="annual-feature__category">Planets</p>
-              <h3>Neptune</h3>
-              <time datetime="2026-01-01">1 Jan</time>
-              <p>Best monthly date at 73° altitude.</p>
-            </li>
-            <li class="tone-good">
-              <span class="annual-feature__number">03</span>
-              <p class="annual-feature__category">Milky Way</p>
-              <h3>Milky Way core window</h3>
-              <time datetime="2026-04-20">20 Apr</time>
-              <p>4h 39m with 50° altitude.</p>
-            </li>
-            <li class="tone-good">
-              <span class="annual-feature__number">04</span>
-              <p class="annual-feature__category">Meteor showers</p>
-              <h3>Perseids</h3>
-              <time datetime="2026-08-12">12 Aug</time>
-              <p>Peak conditions: 4% Moon illumination; 37° altitude predawn.</p>
-            </li>
-            <li class="tone-good">
-              <span class="annual-feature__number">05</span>
-              <p class="annual-feature__category">Comets</p>
-              <h3>Comet 29P</h3>
-              <time datetime="2026-01-01T05:30:00+05:30">1 Jan</time>
-              <p>75° altitude; magnitude 17.6.</p>
-            </li>
-            <li class="tone-good">
-              <span class="annual-feature__number">06</span>
-              <p class="annual-feature__category">Planetary events</p>
-              <h3>Jupiter opposition</h3>
-              <time datetime="2026-01-10T14:12:09.453497+05:30">10 Jan</time>
-              <p>Visible for most of the night.</p>
-            </li>
-        </ol>
-    </section>
-
-    <section class="seasonal-sky" aria-labelledby="seasonal-sky-title">
-      <header class="section-heading"><h2 id="seasonal-sky-title">Annual visibility</h2></header>
-
-      <article aria-labelledby="milky-instrument-title">
-        <h3 id="milky-instrument-title">Galactic Centre observing planner</h3>
-        <p>Explore the visibility of the Galactic Centre throughout the year and plan individual observing nights.</p>
-        <a class="context-link" href="galactic-centre/index.html">Explore Galactic Centre visibility →</a>
-<a class="context-link" href="charts/milky_way_windows.png" download>Download Galactic Centre chart</a>      </article>
-
-      <article class="instrument-card" aria-labelledby="planet-instrument-title">
-        <header class="instrument-heading"><div><h3 id="planet-instrument-title">Planet visibility by month</h3><p>Each cell gives the best altitude with the Sun at least 4° below the horizon. E, O and P mean evening, overnight and predawn.</p></div><div class="chart-controls" aria-label="Planet chart controls"><button type="button" data-chart-scroll="back" data-chart-target="planet-year-chart" aria-label="Scroll chart back">←</button><button type="button" data-chart-scroll="forward" data-chart-target="planet-year-chart" aria-label="Scroll chart forward">→</button></div></header>
-        <div class="scroll-instrument" id="planet-year-chart" tabindex="0" aria-label="Scrollable annual planet visibility chart">
-          <div class="planet-year-chart">
-            <div class="planet-lane planet-lane--head"><strong>Planet</strong><span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span></div>
-<div class="planet-lane"><strong><img class="planet-icon" src="assets/art/planet-mercury.png" alt="" aria-hidden="true">Mercury</strong><span class="planet-cell tone-poor" tabindex="0" aria-label="Mercury, Jan, poor, predawn, 7 degrees on 1 Jan at 6:30 am"><i aria-hidden="true">P</i><b>7°</b><small>Poor</small></span><span class="planet-cell tone-poor" tabindex="0" aria-label="Mercury, Feb, poor, evening, 11 degrees on 19 Feb at 7:00 pm"><i aria-hidden="true">E</i><b>11°</b><small>Poor</small></span><span class="planet-cell tone-poor" tabindex="0" aria-label="Mercury, Mar, poor, predawn, 15 degrees on 31 Mar at 6:00 am"><i aria-hidden="true">P</i><b>15°</b><small>Poor</small></span><span class="planet-cell tone-fair" tabindex="0" aria-label="Mercury, Apr, fair, predawn, 16 degrees on 7 Apr at 6:00 am"><i aria-hidden="true">P</i><b>16°</b><small>Fair</small></span><span class="planet-cell tone-poor" tabindex="0" aria-label="Mercury, May, poor, evening, 12 degrees on 28 May at 7:00 pm"><i aria-hidden="true">E</i><b>12°</b><small>Poor</small></span><span class="planet-cell tone-poor" tabindex="0" aria-label="Mercury, Jun, poor, evening, 14 degrees on 15 Jun at 7:30 pm"><i aria-hidden="true">E</i><b>14°</b><small>Poor</small></span><span class="planet-cell tone-poor" tabindex="0" aria-label="Mercury, Jul, poor, predawn, 15 degrees on 31 Jul at 6:00 am"><i aria-hidden="true">P</i><b>15°</b><small>Poor</small></span><span class="planet-cell tone-fair" tabindex="0" aria-label="Mercury, Aug, fair, predawn, 15 degrees on 2 Aug at 6:00 am"><i aria-hidden="true">P</i><b>15°</b><small>Fair</small></span><span class="planet-cell tone-poor" tabindex="0" aria-label="Mercury, Sep, poor, evening, 7 degrees on 30 Sep at 7:00 pm"><i aria-hidden="true">E</i><b>7°</b><small>Poor</small></span><span class="planet-cell tone-poor" tabindex="0" aria-label="Mercury, Oct, poor, evening, 14 degrees on 6 Oct at 6:30 pm"><i aria-hidden="true">E</i><b>14°</b><small>Poor</small></span><span class="planet-cell tone-poor" tabindex="0" aria-label="Mercury, Nov, poor, predawn, 13 degrees on 20 Nov at 6:00 am"><i aria-hidden="true">P</i><b>13°</b><small>Poor</small></span><span class="planet-cell tone-poor" tabindex="0" aria-label="Mercury, Dec, poor, predawn, 9 degrees on 1 Dec at 6:00 am"><i aria-hidden="true">P</i><b>9°</b><small>Poor</small></span></div><div class="planet-lane"><strong><img class="planet-icon" src="assets/art/planet-venus.png" alt="" aria-hidden="true">Venus</strong><span class="planet-cell tone-neutral" tabindex="0" aria-label="Venus, Jan, not visible, evening, -2 degrees on 31 Jan at 7:00 pm"><i aria-hidden="true">E</i><b>-2°</b><small>Not Visible</small></span><span class="planet-cell tone-poor" tabindex="0" aria-label="Venus, Feb, poor, evening, 6 degrees on 28 Feb at 7:00 pm"><i aria-hidden="true">E</i><b>6°</b><small>Poor</small></span><span class="planet-cell tone-poor" tabindex="0" aria-label="Venus, Mar, poor, evening, 14 degrees on 31 Mar at 7:00 pm"><i aria-hidden="true">E</i><b>14°</b><small>Poor</small></span><span class="planet-cell tone-fair" tabindex="0" aria-label="Venus, Apr, fair, evening, 22 degrees on 30 Apr at 7:00 pm"><i aria-hidden="true">E</i><b>22°</b><small>Fair</small></span><span class="planet-cell tone-good" tabindex="0" aria-label="Venus, May, good, evening, 30 degrees on 28 May at 7:00 pm"><i aria-hidden="true">E</i><b>30°</b><small>Good</small></span><span class="planet-cell tone-good" tabindex="0" aria-label="Venus, Jun, good, evening, 30 degrees on 30 Jun at 7:30 pm"><i aria-hidden="true">E</i><b>30°</b><small>Good</small></span><span class="planet-cell tone-good" tabindex="0" aria-label="Venus, Jul, good, evening, 31 degrees on 11 Jul at 7:30 pm"><i aria-hidden="true">E</i><b>31°</b><small>Good</small></span><span class="planet-cell tone-good" tabindex="0" aria-label="Venus, Aug, good, evening, 33 degrees on 15 Aug at 7:00 pm"><i aria-hidden="true">E</i><b>33°</b><small>Good</small></span><span class="planet-cell tone-good" tabindex="0" aria-label="Venus, Sep, good, evening, 27 degrees on 1 Sep at 7:00 pm"><i aria-hidden="true">E</i><b>27°</b><small>Good</small></span><span class="planet-cell tone-fair" tabindex="0" aria-label="Venus, Oct, fair, evening, 15 degrees on 2 Oct at 6:30 pm"><i aria-hidden="true">E</i><b>15°</b><small>Fair</small></span><span class="planet-cell tone-good" tabindex="0" aria-label="Venus, Nov, good, predawn, 33 degrees on 30 Nov at 6:00 am"><i aria-hidden="true">P</i><b>33°</b><small>Good</small></span><span class="planet-cell tone-good" tabindex="0" aria-label="Venus, Dec, good, predawn, 42 degrees on 28 Dec at 6:30 am"><i aria-hidden="true">P</i><b>42°</b><small>Good</small></span></div><div class="planet-lane"><strong><img class="planet-icon" src="assets/art/planet-mars.png" alt="" aria-hidden="true">Mars</strong><span class="planet-cell tone-neutral" tabindex="0" aria-label="Mars, Jan, not visible, predawn, -2 degrees on 31 Jan at 6:30 am"><i aria-hidden="true">P</i><b>-2°</b><small>Not Visible</small></span><span class="planet-cell tone-poor" tabindex="0" aria-label="Mars, Feb, poor, predawn, 5 degrees on 26 Feb at 6:30 am"><i aria-hidden="true">P</i><b>5°</b><small>Poor</small></span><span class="planet-cell tone-poor" tabindex="0" aria-label="Mars, Mar, poor, predawn, 7 degrees on 31 Mar at 6:00 am"><i aria-hidden="true">P</i><b>7°</b><small>Poor</small></span><span class="planet-cell tone-poor" tabindex="0" aria-label="Mars, Apr, poor, predawn, 14 degrees on 19 Apr at 6:00 am"><i aria-hidden="true">P</i><b>14°</b><small>Poor</small></span><span class="planet-cell tone-fair" tabindex="0" aria-label="Mars, May, fair, predawn, 19 degrees on 31 May at 5:30 am"><i aria-hidden="true">P</i><b>19°</b><small>Fair</small></span><span class="planet-cell tone-good" tabindex="0" aria-label="Mars, Jun, good, predawn, 27 degrees on 30 Jun at 5:30 am"><i aria-hidden="true">P</i><b>27°</b><small>Good</small></span><span class="planet-cell tone-good" tabindex="0" aria-label="Mars, Jul, good, predawn, 41 degrees on 31 Jul at 6:00 am"><i aria-hidden="true">P</i><b>41°</b><small>Good</small></span><span class="planet-cell tone-excellent" tabindex="0" aria-label="Mars, Aug, excellent, predawn, 49 degrees on 31 Aug at 6:00 am"><i aria-hidden="true">P</i><b>49°</b><small>Excellent</small></span><span class="planet-cell tone-excellent" tabindex="0" aria-label="Mars, Sep, excellent, predawn, 58 degrees on 30 Sep at 6:00 am"><i aria-hidden="true">P</i><b>58°</b><small>Excellent</small></span><span class="planet-cell tone-excellent" tabindex="0" aria-label="Mars, Oct, excellent, predawn, 71 degrees on 31 Oct at 6:00 am"><i aria-hidden="true">P</i><b>71°</b><small>Excellent</small></span><span class="planet-cell tone-excellent" tabindex="0" aria-label="Mars, Nov, excellent, predawn, 87 degrees on 30 Nov at 6:00 am"><i aria-hidden="true">P</i><b>87°</b><small>Excellent</small></span><span class="planet-cell tone-excellent" tabindex="0" aria-label="Mars, Dec, excellent, predawn, 90 degrees on 25 Dec at 5:00 am"><i aria-hidden="true">P</i><b>90°</b><small>Excellent</small></span></div><div class="planet-lane"><strong><img class="planet-icon" src="assets/art/planet-jupiter.png" alt="" aria-hidden="true">Jupiter</strong><span class="planet-cell tone-excellent" tabindex="0" aria-label="Jupiter, Jan, excellent, overnight, 79 degrees on 5 Jan at 1:00 am"><i aria-hidden="true">O</i><b>79°</b><small>Excellent</small></span><span class="planet-cell tone-excellent" tabindex="0" aria-label="Jupiter, Feb, excellent, overnight, 79 degrees on 1 Feb at 11:00 pm"><i aria-hidden="true">O</i><b>79°</b><small>Excellent</small></span><span class="planet-cell tone-excellent" tabindex="0" aria-label="Jupiter, Mar, excellent, evening, 78 degrees on 31 Mar at 7:00 pm"><i aria-hidden="true">E</i><b>78°</b><small>Excellent</small></span><span class="planet-cell tone-excellent" tabindex="0" aria-label="Jupiter, Apr, excellent, evening, 78 degrees on 1 Apr at 7:00 pm"><i aria-hidden="true">E</i><b>78°</b><small>Excellent</small></span><span class="planet-cell tone-excellent" tabindex="0" aria-label="Jupiter, May, excellent, evening, 62 degrees on 1 May at 7:00 pm"><i aria-hidden="true">E</i><b>62°</b><small>Excellent</small></span><span class="planet-cell tone-good" tabindex="0" aria-label="Jupiter, Jun, good, evening, 32 degrees on 1 Jun at 7:30 pm"><i aria-hidden="true">E</i><b>32°</b><small>Good</small></span><span class="planet-cell tone-poor" tabindex="0" aria-label="Jupiter, Jul, poor, evening, 11 degrees on 1 Jul at 7:30 pm"><i aria-hidden="true">E</i><b>11°</b><small>Poor</small></span><span class="planet-cell tone-fair" tabindex="0" aria-label="Jupiter, Aug, fair, predawn, 19 degrees on 31 Aug at 6:00 am"><i aria-hidden="true">P</i><b>19°</b><small>Fair</small></span><span class="planet-cell tone-good" tabindex="0" aria-label="Jupiter, Sep, good, predawn, 41 degrees on 30 Sep at 6:00 am"><i aria-hidden="true">P</i><b>41°</b><small>Good</small></span><span class="planet-cell tone-excellent" tabindex="0" aria-label="Jupiter, Oct, excellent, predawn, 66 degrees on 31 Oct at 6:00 am"><i aria-hidden="true">P</i><b>66°</b><small>Excellent</small></span><span class="planet-cell tone-excellent" tabindex="0" aria-label="Jupiter, Nov, excellent, predawn, 88 degrees on 27 Nov at 6:00 am"><i aria-hidden="true">P</i><b>88°</b><small>Excellent</small></span><span class="planet-cell tone-excellent" tabindex="0" aria-label="Jupiter, Dec, excellent, predawn, 88 degrees on 5 Dec at 5:30 am"><i aria-hidden="true">P</i><b>88°</b><small>Excellent</small></span></div><div class="planet-lane"><strong><img class="planet-icon" src="assets/art/planet-saturn.png" alt="" aria-hidden="true">Saturn</strong><span class="planet-cell tone-excellent" tabindex="0" aria-label="Saturn, Jan, excellent, evening, 69 degrees on 1 Jan at 6:30 pm"><i aria-hidden="true">E</i><b>69°</b><small>Excellent</small></span><span class="planet-cell tone-good" tabindex="0" aria-label="Saturn, Feb, good, evening, 38 degrees on 1 Feb at 7:00 pm"><i aria-hidden="true">E</i><b>38°</b><small>Good</small></span><span class="planet-cell tone-poor" tabindex="0" aria-label="Saturn, Mar, poor, evening, 14 degrees on 1 Mar at 7:00 pm"><i aria-hidden="true">E</i><b>14°</b><small>Poor</small></span><span class="planet-cell tone-poor" tabindex="0" aria-label="Saturn, Apr, poor, predawn, 15 degrees on 30 Apr at 5:30 am"><i aria-hidden="true">P</i><b>15°</b><small>Poor</small></span><span class="planet-cell tone-good" tabindex="0" aria-label="Saturn, May, good, predawn, 42 degrees on 31 May at 5:30 am"><i aria-hidden="true">P</i><b>42°</b><small>Good</small></span><span class="planet-cell tone-excellent" tabindex="0" aria-label="Saturn, Jun, excellent, predawn, 69 degrees on 30 Jun at 5:30 am"><i aria-hidden="true">P</i><b>69°</b><small>Excellent</small></span><span class="planet-cell tone-excellent" tabindex="0" aria-label="Saturn, Jul, excellent, predawn, 82 degrees on 21 Jul at 5:30 am"><i aria-hidden="true">P</i><b>82°</b><small>Excellent</small></span><span class="planet-cell tone-excellent" tabindex="0" aria-label="Saturn, Aug, excellent, predawn, 82 degrees on 5 Aug at 4:30 am"><i aria-hidden="true">P</i><b>82°</b><small>Excellent</small></span><span class="planet-cell tone-excellent" tabindex="0" aria-label="Saturn, Sep, excellent, overnight, 82 degrees on 3 Sep at 2:30 am"><i aria-hidden="true">O</i><b>82°</b><small>Excellent</small></span><span class="planet-cell tone-excellent" tabindex="0" aria-label="Saturn, Oct, excellent, overnight, 81 degrees on 2 Oct at 12:30 am"><i aria-hidden="true">O</i><b>81°</b><small>Excellent</small></span><span class="planet-cell tone-excellent" tabindex="0" aria-label="Saturn, Nov, excellent, overnight, 80 degrees on 6 Nov at 10:00 pm"><i aria-hidden="true">O</i><b>80°</b><small>Excellent</small></span><span class="planet-cell tone-excellent" tabindex="0" aria-label="Saturn, Dec, excellent, evening, 80 degrees on 29 Dec at 6:30 pm"><i aria-hidden="true">E</i><b>80°</b><small>Excellent</small></span></div><div class="planet-lane"><strong><img class="planet-icon" src="assets/art/planet-uranus.png" alt="" aria-hidden="true">Uranus</strong><span class="planet-cell tone-excellent" tabindex="0" aria-label="Uranus, Jan, excellent, evening, 82 degrees on 30 Jan at 7:30 pm"><i aria-hidden="true">E</i><b>82°</b><small>Excellent</small></span><span class="planet-cell tone-excellent" tabindex="0" aria-label="Uranus, Feb, excellent, evening, 82 degrees on 6 Feb at 7:00 pm"><i aria-hidden="true">E</i><b>82°</b><small>Excellent</small></span><span class="planet-cell tone-excellent" tabindex="0" aria-label="Uranus, Mar, excellent, evening, 67 degrees on 1 Mar at 7:00 pm"><i aria-hidden="true">E</i><b>67°</b><small>Excellent</small></span><span class="planet-cell tone-good" tabindex="0" aria-label="Uranus, Apr, good, evening, 40 degrees on 1 Apr at 7:00 pm"><i aria-hidden="true">E</i><b>40°</b><small>Good</small></span><span class="planet-cell tone-poor" tabindex="0" aria-label="Uranus, May, poor, evening, 13 degrees on 1 May at 7:00 pm"><i aria-hidden="true">E</i><b>13°</b><small>Poor</small></span><span class="planet-cell tone-fair" tabindex="0" aria-label="Uranus, Jun, fair, predawn, 25 degrees on 30 Jun at 5:30 am"><i aria-hidden="true">P</i><b>25°</b><small>Fair</small></span><span class="planet-cell tone-excellent" tabindex="0" aria-label="Uranus, Jul, excellent, predawn, 59 degrees on 31 Jul at 6:00 am"><i aria-hidden="true">P</i><b>59°</b><small>Excellent</small></span><span class="planet-cell tone-excellent" tabindex="0" aria-label="Uranus, Aug, excellent, predawn, 80 degrees on 31 Aug at 6:00 am"><i aria-hidden="true">P</i><b>80°</b><small>Excellent</small></span><span class="planet-cell tone-excellent" tabindex="0" aria-label="Uranus, Sep, excellent, predawn, 80 degrees on 24 Sep at 4:30 am"><i aria-hidden="true">P</i><b>80°</b><small>Excellent</small></span><span class="planet-cell tone-excellent" tabindex="0" aria-label="Uranus, Oct, excellent, overnight, 80 degrees on 31 Oct at 2:00 am"><i aria-hidden="true">O</i><b>80°</b><small>Excellent</small></span><span class="planet-cell tone-excellent" tabindex="0" aria-label="Uranus, Nov, excellent, overnight, 81 degrees on 30 Nov at 12:00 am"><i aria-hidden="true">O</i><b>81°</b><small>Excellent</small></span><span class="planet-cell tone-excellent" tabindex="0" aria-label="Uranus, Dec, excellent, overnight, 81 degrees on 28 Dec at 10:00 pm"><i aria-hidden="true">O</i><b>81°</b><small>Excellent</small></span></div><div class="planet-lane"><strong><img class="planet-icon" src="assets/art/planet-neptune.png" alt="" aria-hidden="true">Neptune</strong><span class="planet-cell tone-excellent" tabindex="0" aria-label="Neptune, Jan, excellent, evening, 73 degrees on 1 Jan at 6:30 pm"><i aria-hidden="true">E</i><b>73°</b><small>Excellent</small></span><span class="planet-cell tone-good" tabindex="0" aria-label="Neptune, Feb, good, evening, 39 degrees on 1 Feb at 7:00 pm"><i aria-hidden="true">E</i><b>39°</b><small>Good</small></span><span class="planet-cell tone-poor" tabindex="0" aria-label="Neptune, Mar, poor, evening, 13 degrees on 1 Mar at 7:00 pm"><i aria-hidden="true">E</i><b>13°</b><small>Poor</small></span><span class="planet-cell tone-fair" tabindex="0" aria-label="Neptune, Apr, fair, predawn, 20 degrees on 30 Apr at 5:30 am"><i aria-hidden="true">P</i><b>20°</b><small>Fair</small></span><span class="planet-cell tone-excellent" tabindex="0" aria-label="Neptune, May, excellent, predawn, 49 degrees on 31 May at 5:30 am"><i aria-hidden="true">P</i><b>49°</b><small>Excellent</small></span><span class="planet-cell tone-excellent" tabindex="0" aria-label="Neptune, Jun, excellent, predawn, 75 degrees on 30 Jun at 5:30 am"><i aria-hidden="true">P</i><b>75°</b><small>Excellent</small></span><span class="planet-cell tone-excellent" tabindex="0" aria-label="Neptune, Jul, excellent, predawn, 79 degrees on 11 Jul at 5:30 am"><i aria-hidden="true">P</i><b>79°</b><small>Excellent</small></span><span class="planet-cell tone-excellent" tabindex="0" aria-label="Neptune, Aug, excellent, predawn, 79 degrees on 3 Aug at 4:00 am"><i aria-hidden="true">P</i><b>79°</b><small>Excellent</small></span><span class="planet-cell tone-excellent" tabindex="0" aria-label="Neptune, Sep, excellent, overnight, 79 degrees on 1 Sep at 2:00 am"><i aria-hidden="true">O</i><b>79°</b><small>Excellent</small></span><span class="planet-cell tone-excellent" tabindex="0" aria-label="Neptune, Oct, excellent, overnight, 79 degrees on 1 Oct at 12:00 am"><i aria-hidden="true">O</i><b>79°</b><small>Excellent</small></span><span class="planet-cell tone-excellent" tabindex="0" aria-label="Neptune, Nov, excellent, evening, 78 degrees on 7 Nov at 9:30 pm"><i aria-hidden="true">E</i><b>78°</b><small>Excellent</small></span><span class="planet-cell tone-excellent" tabindex="0" aria-label="Neptune, Dec, excellent, evening, 78 degrees on 22 Dec at 6:30 pm"><i aria-hidden="true">E</i><b>78°</b><small>Excellent</small></span></div>          </div>
-        </div>
-        <div class="instrument-legend"><span>E evening</span><span>O overnight</span><span>P predawn</span></div>
-        <a class="context-link" href="data/planet_visibility_monthly_summary.csv" download>Download planet CSV →</a>
-      </article>
-
-      <section class="moon-system-section" aria-labelledby="moon-system-title">
-        <header class="section-heading"><h3 id="moon-system-title">Jupiter and Saturn moons</h3><p>Choose a date. The centre line marks the planet; west is left and east is right.</p></header>
-        <div class="moon-system-grid">
-<article class="moon-system" data-moon-system data-moon-src="assets/data/jupiter-moons.json"><h4>Jupiter</h4><label for="jupiter-moon-date">Observing date</label><input id="jupiter-moon-date" type="date" min="2026-01-01" max="2026-12-31" value="2026-01-01" data-site-timezone="Asia/Kolkata" data-moon-date><p class="moon-chart-status" aria-live="polite" data-moon-status>Loading moon positions…</p><figure class="moon-track"><svg viewBox="0 0 800 430" role="img" aria-label="Jupiter moon positions through the selected night" data-moon-chart></svg><figcaption data-moon-caption></figcaption></figure><ul class="moon-key" data-moon-key></ul><noscript><p class="field-note">The date selector requires JavaScript. Download the CSV below.</p></noscript><a class="context-link" href="data/jupiter_moons.csv" download>Download Jupiter moon CSV →</a></article><article class="moon-system" data-moon-system data-moon-src="assets/data/saturn-moons.json"><h4>Saturn</h4><label for="saturn-moon-date">Observing date</label><input id="saturn-moon-date" type="date" min="2026-01-01" max="2026-12-31" value="2026-01-01" data-site-timezone="Asia/Kolkata" data-moon-date><p class="moon-chart-status" aria-live="polite" data-moon-status>Loading moon positions…</p><figure class="moon-track"><svg viewBox="0 0 800 430" role="img" aria-label="Saturn moon positions through the selected night" data-moon-chart></svg><figcaption data-moon-caption></figcaption></figure><ul class="moon-key" data-moon-key></ul><noscript><p class="field-note">The date selector requires JavaScript. Download the CSV below.</p></noscript><a class="context-link" href="data/saturn_moons.csv" download>Download Saturn moon CSV →</a></article>        </div>
-      </section>
-    </section>
-
-    <section class="month-index" id="monthly-guides" aria-labelledby="month-index-title">
-      <header class="section-heading"><h2 id="month-index-title">Monthly guides</h2></header>
-      <div class="month-ledger-heading" aria-hidden="true"><span>Month</span><span>Main opportunity</span><span>Best low-Moon period</span><span></span></div>
-      <ol class="month-ledger">
-          <li><a class="month-ledger-row" href="months/01.html" aria-label="Open January field guide">
-            <span class="month-ledger-row__month"><small>01</small><strong>January</strong></span>
-            <span class="month-ledger-row__opportunity"><small>Planet opposition</small><span>Jupiter · 11 Jan · highest 12:30 am</span></span>
-            <span class="month-ledger-row__dark"><small>Best low-Moon period</small><span>13 Jan · 9h 59m</span></span>
-            <span class="month-ledger-row__arrow" aria-hidden="true">→</span>
-          </a></li>
-          <li><a class="month-ledger-row" href="months/02.html" aria-label="Open February field guide">
-            <span class="month-ledger-row__month"><small>02</small><strong>February</strong></span>
-            <span class="month-ledger-row__opportunity"><small>Galactic Centre</small><span>26 Feb · 3:49 am–5:32 am · max 38°</span></span>
-            <span class="month-ledger-row__dark"><small>Best low-Moon period</small><span>12 Feb · 9h 52m</span></span>
-            <span class="month-ledger-row__arrow" aria-hidden="true">→</span>
-          </a></li>
-          <li><a class="month-ledger-row" href="months/03.html" aria-label="Open March field guide">
-            <span class="month-ledger-row__month"><small>03</small><strong>March</strong></span>
-            <span class="month-ledger-row__opportunity"><small>Galactic Centre</small><span>26 Mar · 1:59 am–5:16 am · max 49°</span></span>
-            <span class="month-ledger-row__dark"><small>Best low-Moon period</small><span>14 Mar · 9h 37m</span></span>
-            <span class="month-ledger-row__arrow" aria-hidden="true">→</span>
-          </a></li>
-          <li><a class="month-ledger-row" href="months/04.html" aria-label="Open April field guide">
-            <span class="month-ledger-row__month"><small>04</small><strong>April</strong></span>
-            <span class="month-ledger-row__opportunity"><small>Galactic Centre</small><span>22 Apr · 12:13 am–4:59 am · max 50°</span></span>
-            <span class="month-ledger-row__dark"><small>Best low-Moon period</small><span>12 Apr · 9h 16m</span></span>
-            <span class="month-ledger-row__arrow" aria-hidden="true">→</span>
-          </a></li>
-          <li><a class="month-ledger-row" href="months/05.html" aria-label="Open May field guide">
-            <span class="month-ledger-row__month"><small>05</small><strong>May</strong></span>
-            <span class="month-ledger-row__opportunity"><small>Galactic Centre</small><span>20 May · 10:23 pm–4:46 am · max 50°</span></span>
-            <span class="month-ledger-row__dark"><small>Best low-Moon period</small><span>12 May · 8h 53m</span></span>
-            <span class="month-ledger-row__arrow" aria-hidden="true">→</span>
-          </a></li>
-          <li><a class="month-ledger-row" href="months/06.html" aria-label="Open June field guide">
-            <span class="month-ledger-row__month"><small>06</small><strong>June</strong></span>
-            <span class="month-ledger-row__opportunity"><small>Galactic Centre</small><span>14 Jun · 8:44 pm–4:38 am · max 50°</span></span>
-            <span class="month-ledger-row__dark"><small>Best low-Moon period</small><span>10 Jun · 8h 38m</span></span>
-            <span class="month-ledger-row__arrow" aria-hidden="true">→</span>
-          </a></li>
-          <li><a class="month-ledger-row" href="months/07.html" aria-label="Open July field guide">
-            <span class="month-ledger-row__month"><small>07</small><strong>July</strong></span>
-            <span class="month-ledger-row__opportunity"><small>Galactic Centre</small><span>10 Jul · 8:11 pm–2:56 am · max 50°</span></span>
-            <span class="month-ledger-row__dark"><small>Best low-Moon period</small><span>18 Jul · 8h 45m</span></span>
-            <span class="month-ledger-row__arrow" aria-hidden="true">→</span>
-          </a></li>
-          <li><a class="month-ledger-row" href="months/08.html" aria-label="Open August field guide">
-            <span class="month-ledger-row__month"><small>08</small><strong>August</strong></span>
-            <span class="month-ledger-row__opportunity"><small>Meteor shower</small><span>Perseids · 12 Aug · 4% Moon · radiant 37° predawn</span></span>
-            <span class="month-ledger-row__dark"><small>Best low-Moon period</small><span>16 Aug · 9h 05m</span></span>
-            <span class="month-ledger-row__arrow" aria-hidden="true">→</span>
-          </a></li>
-          <li><a class="month-ledger-row" href="months/09.html" aria-label="Open September field guide">
-            <span class="month-ledger-row__month"><small>09</small><strong>September</strong></span>
-            <span class="month-ledger-row__opportunity"><small>Planet opposition</small><span>Neptune · 26 Sep · highest 12:30 am</span></span>
-            <span class="month-ledger-row__dark"><small>Best low-Moon period</small><span>15 Sep · 9h 28m</span></span>
-            <span class="month-ledger-row__arrow" aria-hidden="true">→</span>
-          </a></li>
-          <li><a class="month-ledger-row" href="months/10.html" aria-label="Open October field guide">
-            <span class="month-ledger-row__month"><small>10</small><strong>October</strong></span>
-            <span class="month-ledger-row__opportunity"><small>Planet opposition</small><span>Saturn · 5 Oct · highest 12:30 am</span></span>
-            <span class="month-ledger-row__dark"><small>Best low-Moon period</small><span>15 Oct · 9h 46m</span></span>
-            <span class="month-ledger-row__arrow" aria-hidden="true">→</span>
-          </a></li>
-          <li><a class="month-ledger-row" href="months/11.html" aria-label="Open November field guide">
-            <span class="month-ledger-row__month"><small>11</small><strong>November</strong></span>
-            <span class="month-ledger-row__opportunity"><small>Planet opposition</small><span>Uranus · 26 Nov · highest 12:00 am</span></span>
-            <span class="month-ledger-row__dark"><small>Best low-Moon period</small><span>14 Nov · 9h 57m</span></span>
-            <span class="month-ledger-row__arrow" aria-hidden="true">→</span>
-          </a></li>
-          <li><a class="month-ledger-row" href="months/12.html" aria-label="Open December field guide">
-            <span class="month-ledger-row__month"><small>12</small><strong>December</strong></span>
-            <span class="month-ledger-row__opportunity"><small>Meteor shower</small><span>Geminids · 14 Dec · 22% Moon · radiant 60° predawn</span></span>
-            <span class="month-ledger-row__dark"><small>Best low-Moon period</small><span>13 Dec · 10h 01m</span></span>
-            <span class="month-ledger-row__arrow" aria-hidden="true">→</span>
-          </a></li>
-      </ol>
-    </section>
-
-    <aside class="data-callout illustrated-callout" aria-labelledby="data-callout-title">
-      <span class="callout-art" aria-hidden="true"><img class="theme-art theme-art--light" src="assets/art/telescope-light.webp" alt=""><img class="theme-art theme-art--dark" src="assets/art/telescope-dark.webp" alt=""></span>
-      <div><h2 id="data-callout-title">Downloads</h2><p><a class="context-link" href="../../../downloads/nabhastala-2026-malabar-coast-field-edition.pdf">Field edition PDF →</a></p></div>
-      <a href="data/index.html">Browse data and downloads <span aria-hidden="true">→</span></a>
+    <aside class="detail year-detail" aria-live="polite">
+      <p class="eyebrow">Selected month</p><h3 id="selectedMonth">January</h3>
+      <div class="nightduration" id="meanDark">9h 59m</div>
+      <p class="muted small">Average astronomical darkness per night</p>
+      <dl class="facts" id="monthFacts"></dl>
+      <a class="open" id="openMonth" href="months/01.html">Open January guide →</a>
+      <div class="month-detail-links">
+<a id="gcMonth" href="galactic-centre/index.html?date=2026-01-01">Galactic Centre planner →</a>        <a id="skyMonth" href="sky/index.html?date=2026-01-15&amp;time=22:00">Mid-month reference sky →</a>
+      </div>
     </aside>
   </div>
+  <script type="application/json" id="annual-measures">[{"best_core": {}, "best_dark": {"date": "2026-01-13", "duration_minutes": "599.4057617", "end_local": "2026-01-14T05:35:20.610352+05:30", "end_utc": "2026-01-14T00:05:20.610352+00:00", "lunar_policy": "moon_below_or_faint", "moon_illumination_fraction": "0.215653982", "start_local": "2026-01-13T19:35:56.264648+05:30", "start_utc": "2026-01-13T14:05:56.264648+00:00"}, "brightest": "2026-01-03", "core_nights": 0, "darkest": "2026-01-19", "means": [598.658581148387, 315.36928238387094, 0.0], "month": 1, "name": "January"}, {"best_core": {"date": "2026-02-26", "duration_minutes": "103.0932617", "end_azimuth_deg": "141.885406091", "end_local": "2026-02-27T05:32:26.352539+05:30", "end_utc": "2026-02-27T00:02:26.352539+00:00", "lunar_policy": "moon_below_or_faint", "max_altitude_deg": "38.35082608", "maximum_local": "2026-02-27T05:32:26.352539+05:30", "maximum_utc": "2026-02-27T00:02:26.352539+00:00", "moon_altitude_at_peak_deg": "-29.409743606", "moon_gc_separation_at_peak_deg": "166.721299427", "moon_illumination_at_peak": "0.765424217", "quality": "excellent", "rating": "limited", "start_azimuth_deg": "126.699629429", "start_local": "2026-02-27T03:49:20.756836+05:30", "start_utc": "2026-02-26T22:19:20.756836+00:00"}, "best_dark": {"date": "2026-02-12", "duration_minutes": "591.71875", "end_local": "2026-02-13T05:36:51.665039+05:30", "end_utc": "2026-02-13T00:06:51.665039+00:00", "lunar_policy": "moon_below_or_faint", "moon_illumination_fraction": "0.205375269", "start_local": "2026-02-12T19:45:08.540039+05:30", "start_utc": "2026-02-12T14:15:08.540039+00:00"}, "brightest": "2026-02-02", "core_nights": 16, "darkest": "2026-02-17", "means": [590.4817068928571, 328.86022949642853, 44.93097795714285], "month": 2, "name": "February"}, {"best_core": {"date": "2026-03-26", "duration_minutes": "197.1103516", "end_azimuth_deg": "166.79499418", "end_local": "2026-03-27T05:16:43.930664+05:30", "end_utc": "2026-03-26T23:46:43.930664+00:00", "lunar_policy": "moon_below_or_faint", "max_altitude_deg": "48.666838399", "maximum_local": "2026-03-27T05:16:43.930664+05:30", "maximum_utc": "2026-03-26T23:46:43.930664+00:00", "moon_altitude_at_peak_deg": "-39.133262833", "moon_gc_separation_at_peak_deg": "155.925711293", "moon_illumination_at_peak": "0.629654535", "quality": "excellent", "rating": "fair", "start_azimuth_deg": "126.735555989", "start_local": "2026-03-27T01:59:37.309570+05:30", "start_utc": "2026-03-26T20:29:37.309570+00:00"}, "best_dark": {"date": "2026-03-14", "duration_minutes": "576.7182617", "end_local": "2026-03-15T05:24:14.750977+05:30", "end_utc": "2026-03-14T23:54:14.750977+00:00", "lunar_policy": "moon_below_or_faint", "moon_illumination_fraction": "0.190126206", "start_local": "2026-03-14T19:47:31.655273+05:30", "start_utc": "2026-03-14T14:17:31.655273+00:00"}, "brightest": "2026-03-03", "core_nights": 16, "darkest": "2026-03-19", "means": [575.165432848387, 276.365061116129, 82.40763609354839], "month": 3, "name": "March"}, {"best_core": {"date": "2026-04-22", "duration_minutes": "286.1210938", "end_azimuth_deg": "196.198834372", "end_local": "2026-04-23T04:59:15.014648+05:30", "end_utc": "2026-04-22T23:29:15.014648+00:00", "lunar_policy": "moon_below_or_faint", "max_altitude_deg": "49.794362461", "maximum_local": "2026-04-23T04:10:11.467124+05:30", "maximum_utc": "2026-04-22T22:40:11.467124+00:00", "moon_altitude_at_peak_deg": "-47.125788167", "moon_gc_separation_at_peak_deg": "159.699377855", "moon_illumination_at_peak": "0.36891066", "quality": "excellent", "rating": "good", "start_azimuth_deg": "126.69980253", "start_local": "2026-04-23T00:13:07.749023+05:30", "start_utc": "2026-04-22T18:43:07.749023+00:00"}, "best_dark": {"date": "2026-04-12", "duration_minutes": "555.9882812", "end_local": "2026-04-13T05:05:28.286133+05:30", "end_utc": "2026-04-12T23:35:28.286133+00:00", "lunar_policy": "moon_below_or_faint", "moon_illumination_fraction": "0.248898052", "start_local": "2026-04-12T19:49:28.989258+05:30", "start_utc": "2026-04-12T14:19:28.989258+00:00"}, "brightest": "2026-04-02", "core_nights": 18, "darkest": "2026-04-17", "means": [553.1508626266666, 278.10652668999995, 129.24098308], "month": 4, "name": "April"}, {"best_core": {"date": "2026-05-20", "duration_minutes": "383.9291992", "end_azimuth_deg": "220.616992443", "end_local": "2026-05-21T04:46:58.813477+05:30", "end_utc": "2026-05-20T23:16:58.813477+00:00", "lunar_policy": "moon_below_or_faint", "max_altitude_deg": "49.794264964", "maximum_local": "2026-05-21T02:20:06.776481+05:30", "maximum_utc": "2026-05-20T20:50:06.776481+00:00", "moon_altitude_at_peak_deg": "-43.471476696", "moon_gc_separation_at_peak_deg": "151.100374967", "moon_illumination_at_peak": "0.222836899", "quality": "excellent", "rating": "good", "start_azimuth_deg": "126.699888572", "start_local": "2026-05-20T22:23:03.061523+05:30", "start_utc": "2026-05-20T16:53:03.061523+00:00"}, "best_dark": {"date": "2026-05-12", "duration_minutes": "532.5947266", "end_local": "2026-05-13T04:49:26.411133+05:30", "end_utc": "2026-05-12T23:19:26.411133+00:00", "lunar_policy": "moon_below_or_faint", "moon_illumination_fraction": "0.20984099", "start_local": "2026-05-12T19:56:50.727539+05:30", "start_utc": "2026-05-12T14:26:50.727539+00:00"}, "brightest": "2026-05-31", "core_nights": 21, "darkest": "2026-05-17", "means": [530.2674363741935, 255.71588332258065, 167.16834677096776], "month": 5, "name": "May"}, {"best_core": {"date": "2026-06-13", "duration_minutes": "474.1230469", "end_azimuth_deg": "233.299859499", "end_local": "2026-06-14T04:42:49.057617+05:30", "end_utc": "2026-06-13T23:12:49.057617+00:00", "lunar_policy": "moon_below_or_faint", "max_altitude_deg": "49.794119469", "maximum_local": "2026-06-14T00:45:45.367324+05:30", "maximum_utc": "2026-06-13T19:15:45.367324+00:00", "moon_altitude_at_peak_deg": "-45.790558358", "moon_gc_separation_at_peak_deg": "157.055537035", "moon_illumination_at_peak": "0.027576764", "quality": "excellent", "rating": "good", "start_azimuth_deg": "126.700063804", "start_local": "2026-06-13T20:48:41.674805+05:30", "start_utc": "2026-06-13T15:18:41.674805+00:00"}, "best_dark": {"date": "2026-06-10", "duration_minutes": "517.7983398", "end_local": "2026-06-11T04:45:16.098633+05:30", "end_utc": "2026-06-10T23:15:16.098633+00:00", "lunar_policy": "moon_below_or_faint", "moon_illumination_fraction": "0.248360852", "start_local": "2026-06-10T20:07:28.198242+05:30", "start_utc": "2026-06-10T14:37:28.198242+00:00"}, "brightest": "2026-06-30", "core_nights": 23, "darkest": "2026-06-15", "means": [517.6584309866666, 259.27543945, 218.40154622666665], "month": 6, "name": "June"}, {"best_core": {"date": "2026-07-10", "duration_minutes": "404.6796875", "end_azimuth_deg": "233.299510772", "end_local": "2026-07-11T02:56:39.624023+05:30", "end_utc": "2026-07-10T21:26:39.624023+00:00", "lunar_policy": "moon_below_or_faint", "max_altitude_deg": "49.793850486", "maximum_local": "2026-07-10T22:59:35.990990+05:30", "maximum_utc": "2026-07-10T17:29:35.990990+00:00", "moon_altitude_at_peak_deg": "-42.248425735", "moon_gc_separation_at_peak_deg": "150.100351371", "moon_illumination_at_peak": "0.188843085", "quality": "excellent", "rating": "good", "start_azimuth_deg": "135.765385159", "start_local": "2026-07-10T20:11:58.842773+05:30", "start_utc": "2026-07-10T14:41:58.842773+00:00"}, "best_dark": {"date": "2026-07-18", "duration_minutes": "524.7099609", "end_local": "2026-07-19T04:55:34.995117+05:30", "end_utc": "2026-07-18T23:25:34.995117+00:00", "lunar_policy": "moon_below_or_faint", "moon_illumination_fraction": "0.234250581", "start_local": "2026-07-18T20:10:52.397461+05:30", "start_utc": "2026-07-18T14:40:52.397461+00:00"}, "brightest": "2026-07-29", "core_nights": 21, "darkest": "2026-07-14", "means": [524.2600963967742, 251.1008537032258, 177.65640750645161], "month": 7, "name": "July"}, {"best_core": {"date": "2026-08-07", "duration_minutes": "302.9726562", "end_azimuth_deg": "233.299183017", "end_local": "2026-08-08T01:06:33.999023+05:30", "end_utc": "2026-08-07T19:36:33.999023+00:00", "lunar_policy": "moon_below_or_faint", "max_altitude_deg": "49.793559707", "maximum_local": "2026-08-07T21:09:30.403326+05:30", "maximum_utc": "2026-08-07T15:39:30.403326+00:00", "moon_altitude_at_peak_deg": "-46.343348351", "moon_gc_separation_at_peak_deg": "158.81841012", "moon_illumination_at_peak": "0.323999814", "quality": "excellent", "rating": "good", "start_azimuth_deg": "158.704948269", "start_local": "2026-08-07T20:03:35.639648+05:30", "start_utc": "2026-08-07T14:33:35.639648+00:00"}, "best_dark": {"date": "2026-08-16", "duration_minutes": "545.2075195", "end_local": "2026-08-17T05:03:48.002930+05:30", "end_utc": "2026-08-16T23:33:48.002930+00:00", "lunar_policy": "moon_below_or_faint", "moon_illumination_fraction": "0.188621181", "start_local": "2026-08-16T19:58:35.551758+05:30", "start_utc": "2026-08-16T14:28:35.551758+00:00"}, "brightest": "2026-08-28", "core_nights": 18, "darkest": "2026-08-12", "means": [545.2647902, 261.30569555806454, 129.12131426451614], "month": 8, "name": "August"}, {"best_core": {"date": "2026-09-04", "duration_minutes": "210.6005859", "end_azimuth_deg": "233.298957221", "end_local": "2026-09-04T23:16:28.139648+05:30", "end_utc": "2026-09-04T17:46:28.139648+00:00", "lunar_policy": "moon_below_or_faint", "max_altitude_deg": "49.286189333", "maximum_local": "2026-09-04T19:45:52.104492+05:30", "maximum_utc": "2026-09-04T14:15:52.104492+00:00", "moon_altitude_at_peak_deg": "-47.281188124", "moon_gc_separation_at_peak_deg": "168.636265662", "moon_illumination_at_peak": "0.468331999", "quality": "excellent", "rating": "fair", "start_azimuth_deg": "188.914217205", "start_local": "2026-09-04T19:45:52.104492+05:30", "start_utc": "2026-09-04T14:15:52.104492+00:00"}, "best_dark": {"date": "2026-09-15", "duration_minutes": "568.0649414", "end_local": "2026-09-16T05:06:05.698242+05:30", "end_utc": "2026-09-15T23:36:05.698242+00:00", "lunar_policy": "moon_below_or_faint", "moon_illumination_fraction": "0.217069509", "start_local": "2026-09-15T19:38:01.801758+05:30", "start_utc": "2026-09-15T14:08:01.801758+00:00"}, "brightest": "2026-09-26", "core_nights": 17, "darkest": "2026-09-11", "means": [568.18810221, 291.33631184666666, 96.82335612], "month": 9, "name": "September"}, {"best_core": {"date": "2026-10-01", "duration_minutes": "123.0102539", "end_azimuth_deg": "233.298996528", "end_local": "2026-10-01T21:30:18.149414+05:30", "end_utc": "2026-10-01T16:00:18.149414+00:00", "lunar_policy": "moon_below_or_faint", "max_altitude_deg": "41.229227339", "maximum_local": "2026-10-01T19:27:17.534180+05:30", "maximum_utc": "2026-10-01T13:57:17.534180+00:00", "moon_altitude_at_peak_deg": "-32.331913144", "moon_gc_separation_at_peak_deg": "165.627512222", "moon_illumination_at_peak": "0.716317861", "quality": "excellent", "rating": "fair", "start_azimuth_deg": "213.834581616", "start_local": "2026-10-01T19:27:17.534180+05:30", "start_utc": "2026-10-01T13:57:17.534180+00:00"}, "best_dark": {"date": "2026-10-15", "duration_minutes": "585.9248047", "end_local": "2026-10-16T05:05:36.577148+05:30", "end_utc": "2026-10-15T23:35:36.577148+00:00", "lunar_policy": "moon_below_or_faint", "moon_illumination_fraction": "0.235240278", "start_local": "2026-10-15T19:19:41.088867+05:30", "start_utc": "2026-10-15T13:49:41.088867+00:00"}, "brightest": "2026-10-26", "core_nights": 18, "darkest": "2026-10-10", "means": [586.0788022935484, 311.75133883225806, 50.238627774193546], "month": 10, "name": "October"}, {"best_core": {"date": "2026-11-01", "duration_minutes": "14.390625", "end_azimuth_deg": "233.299361518", "end_local": "2026-11-01T19:28:24.594727+05:30", "end_utc": "2026-11-01T13:58:24.594727+00:00", "lunar_policy": "moon_below_or_faint", "max_altitude_deg": "22.808279978", "maximum_local": "2026-11-01T19:14:01.157227+05:30", "maximum_utc": "2026-11-01T13:44:01.157227+00:00", "moon_altitude_at_peak_deg": "-55.657060969", "moon_gc_separation_at_peak_deg": "141.211188094", "moon_illumination_at_peak": "0.529933739", "quality": "useful", "rating": "limited", "start_azimuth_deg": "231.750751341", "start_local": "2026-11-01T19:14:01.157227+05:30", "start_utc": "2026-11-01T13:44:01.157227+00:00"}, "best_dark": {"date": "2026-11-14", "duration_minutes": "596.7275391", "end_local": "2026-11-15T05:09:44.340820+05:30", "end_utc": "2026-11-14T23:39:44.340820+00:00", "lunar_policy": "moon_below_or_faint", "moon_illumination_fraction": "0.247976863", "start_local": "2026-11-14T19:13:00.688477+05:30", "start_utc": "2026-11-14T13:43:00.688477+00:00"}, "brightest": "2026-11-24", "core_nights": 4, "darkest": "2026-11-09", "means": [596.8058268266667, 333.04093424999996, 1.1670572933333332], "month": 11, "name": "November"}, {"best_core": {}, "best_dark": {"date": "2026-12-13", "duration_minutes": "600.8417969", "end_local": "2026-12-14T05:21:36.284180+05:30", "end_utc": "2026-12-13T23:51:36.284180+00:00", "lunar_policy": "moon_below_or_faint", "moon_illumination_fraction": "0.18425481", "start_local": "2026-12-13T19:20:45.776367+05:30", "start_utc": "2026-12-13T13:50:45.776367+00:00"}, "brightest": "2026-12-24", "core_nights": 0, "darkest": "2026-12-09", "means": [600.7189232709677, 341.9461473064516, 0.0], "month": 12, "name": "December"}]</script>
+</section>
+<section class="band" id="months">
+  <span id="monthly-guides"></span>
+  <div class="section-head"><h2>Monthly observing guides</h2><p class="muted small">Select a month to plan individual nights.</p></div>
+  <div class="ledger">
+    <div class="ledger-head"><span>Month</span><span>Observing opportunity</span><span>Best low-Moon period</span><span></span></div>
+    <a class="ledger-row" href="months/01.html">
+      <span class="ledger-month"><small>01</small><strong>January</strong></span>
+      <span><small>Planet opposition</small>
+Jupiter · 10 Jan at 2:12 pm</span>
+      <span class="ledger-dark"><strong>13 Jan</strong><small>9h 59m</small></span>
+      <span aria-hidden="true">→</span>
+    </a>
+    <a class="ledger-row" href="months/02.html">
+      <span class="ledger-month"><small>02</small><strong>February</strong></span>
+      <span><small>Galactic Centre</small>
+26 Feb · 3:49 am–5:32 am · max 38°</span>
+      <span class="ledger-dark"><strong>12 Feb</strong><small>9h 52m</small></span>
+      <span aria-hidden="true">→</span>
+    </a>
+    <a class="ledger-row" href="months/03.html">
+      <span class="ledger-month"><small>03</small><strong>March</strong></span>
+      <span><small>Galactic Centre</small>
+26 Mar · 1:59 am–5:16 am · max 49°</span>
+      <span class="ledger-dark"><strong>14 Mar</strong><small>9h 37m</small></span>
+      <span aria-hidden="true">→</span>
+    </a>
+    <a class="ledger-row" href="months/04.html">
+      <span class="ledger-month"><small>04</small><strong>April</strong></span>
+      <span><small>Galactic Centre</small>
+22 Apr · 12:13 am–4:59 am · max 50°</span>
+      <span class="ledger-dark"><strong>12 Apr</strong><small>9h 16m</small></span>
+      <span aria-hidden="true">→</span>
+    </a>
+    <a class="ledger-row" href="months/05.html">
+      <span class="ledger-month"><small>05</small><strong>May</strong></span>
+      <span><small>Galactic Centre</small>
+20 May · 10:23 pm–4:46 am · max 50°</span>
+      <span class="ledger-dark"><strong>12 May</strong><small>8h 53m</small></span>
+      <span aria-hidden="true">→</span>
+    </a>
+    <a class="ledger-row" href="months/06.html">
+      <span class="ledger-month"><small>06</small><strong>June</strong></span>
+      <span><small>Galactic Centre</small>
+14 Jun · 8:44 pm–4:38 am · max 50°</span>
+      <span class="ledger-dark"><strong>10 Jun</strong><small>8h 38m</small></span>
+      <span aria-hidden="true">→</span>
+    </a>
+    <a class="ledger-row" href="months/07.html">
+      <span class="ledger-month"><small>07</small><strong>July</strong></span>
+      <span><small>Galactic Centre</small>
+10 Jul · 8:11 pm–2:56 am · max 50°</span>
+      <span class="ledger-dark"><strong>18 Jul</strong><small>8h 45m</small></span>
+      <span aria-hidden="true">→</span>
+    </a>
+    <a class="ledger-row" href="months/08.html">
+      <span class="ledger-month"><small>08</small><strong>August</strong></span>
+      <span><small>Meteor shower</small>
+Perseids · 12 Aug · 4% Moon · radiant 37° predawn</span>
+      <span class="ledger-dark"><strong>16 Aug</strong><small>9h 05m</small></span>
+      <span aria-hidden="true">→</span>
+    </a>
+    <a class="ledger-row" href="months/09.html">
+      <span class="ledger-month"><small>09</small><strong>September</strong></span>
+      <span><small>Planet opposition</small>
+Neptune · 26 Sep at 7:06 am</span>
+      <span class="ledger-dark"><strong>15 Sep</strong><small>9h 28m</small></span>
+      <span aria-hidden="true">→</span>
+    </a>
+    <a class="ledger-row" href="months/10.html">
+      <span class="ledger-month"><small>10</small><strong>October</strong></span>
+      <span><small>Planet opposition</small>
+Saturn · 4 Oct at 5:59 pm</span>
+      <span class="ledger-dark"><strong>15 Oct</strong><small>9h 46m</small></span>
+      <span aria-hidden="true">→</span>
+    </a>
+    <a class="ledger-row" href="months/11.html">
+      <span class="ledger-month"><small>11</small><strong>November</strong></span>
+      <span><small>Planet opposition</small>
+Uranus · 26 Nov at 4:11 am</span>
+      <span class="ledger-dark"><strong>14 Nov</strong><small>9h 57m</small></span>
+      <span aria-hidden="true">→</span>
+    </a>
+    <a class="ledger-row" href="months/12.html">
+      <span class="ledger-month"><small>12</small><strong>December</strong></span>
+      <span><small>Meteor shower</small>
+Geminids · 14 Dec · 22% Moon · radiant 60° predawn</span>
+      <span class="ledger-dark"><strong>13 Dec</strong><small>10h 01m</small></span>
+      <span aria-hidden="true">→</span>
+    </a>
+  </div>
+</section>
+<section class="band" id="events">
+  <div class="section-head"><h2>Observing highlights</h2><p class="muted small">Selected events · local dates</p></div>
+  <ol class="list annual-events">
+    <li class="event-row"><time>1 Jan</time><div><h3>Neptune</h3><p>Best monthly date at 73° altitude.</p></div><a aria-label="Open observing guide for 1 Jan" href="months/01.html">→</a></li>
+    <li class="event-row"><time>1 Jan</time><div><h3>Comet 29P</h3><p>75° altitude; magnitude 17.6.</p></div><a aria-label="Open observing guide for 1 Jan" href="months/01.html">→</a></li>
+    <li class="event-row"><time>10 Jan</time><div><h3>Jupiter opposition</h3><p>Visible for most of the night.</p></div><a aria-label="Open observing guide for 10 Jan" href="months/01.html">→</a></li>
+    <li class="event-row"><time>20 Apr</time><div><h3>Milky Way core window</h3><p>4h 39m with 50° altitude.</p></div><a aria-label="Open observing guide for 20 Apr" href="months/04.html">→</a></li>
+    <li class="event-row"><time>3 Aug</time><div><h3>4 Vesta</h3><p>81° altitude; magnitude 7.5.</p></div><a aria-label="Open observing guide for 3 Aug" href="months/08.html">→</a></li>
+    <li class="event-row"><time>12 Aug</time><div><h3>Perseids</h3><p>Peak conditions: 4% Moon illumination; 37° altitude predawn.</p></div><a aria-label="Open observing guide for 12 Aug" href="months/08.html">→</a></li>
+  </ol>
+</section>
+<section class="band" id="planets">
+  <div class="section-head">
+    <div><h2>Planet visibility by month</h2><p class="muted small">Best altitude with the Sun at least 4° below the horizon.</p></div>
+<a href="planetary-observing/index.html">Open planetary planner →</a>  </div>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Planet visibility by month">
+    <table class="annual-planets">
+      <thead><tr><th scope="col">Planet</th><th scope="col">Jan</th><th scope="col">Feb</th><th scope="col">Mar</th><th scope="col">Apr</th><th scope="col">May</th><th scope="col">Jun</th><th scope="col">Jul</th><th scope="col">Aug</th><th scope="col">Sep</th><th scope="col">Oct</th><th scope="col">Nov</th><th scope="col">Dec</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Mercury</th>
+        <td><a class="pcell p-p" href="months/01.html#planets" aria-label="Mercury, January: 6.92°, poor, predawn. Open monthly guide.">
+          <b>7°</b><small>P · Poor</small>
+        </a></td>
+        <td><a class="pcell p-p" href="months/02.html#planets" aria-label="Mercury, February: 10.74°, poor, evening. Open monthly guide.">
+          <b>11°</b><small>E · Poor</small>
+        </a></td>
+        <td><a class="pcell p-p" href="months/03.html#planets" aria-label="Mercury, March: 14.94°, poor, predawn. Open monthly guide.">
+          <b>15°</b><small>P · Poor</small>
+        </a></td>
+        <td><a class="pcell p-f" href="months/04.html#planets" aria-label="Mercury, April: 15.6°, fair, predawn. Open monthly guide.">
+          <b>16°</b><small>P · Fair</small>
+        </a></td>
+        <td><a class="pcell p-p" href="months/05.html#planets" aria-label="Mercury, May: 11.79°, poor, evening. Open monthly guide.">
+          <b>12°</b><small>E · Poor</small>
+        </a></td>
+        <td><a class="pcell p-p" href="months/06.html#planets" aria-label="Mercury, June: 14.46°, poor, evening. Open monthly guide.">
+          <b>14°</b><small>E · Poor</small>
+        </a></td>
+        <td><a class="pcell p-p" href="months/07.html#planets" aria-label="Mercury, July: 14.89°, poor, predawn. Open monthly guide.">
+          <b>15°</b><small>P · Poor</small>
+        </a></td>
+        <td><a class="pcell p-f" href="months/08.html#planets" aria-label="Mercury, August: 15.12°, fair, predawn. Open monthly guide.">
+          <b>15°</b><small>P · Fair</small>
+        </a></td>
+        <td><a class="pcell p-p" href="months/09.html#planets" aria-label="Mercury, September: 6.8°, poor, evening. Open monthly guide.">
+          <b>7°</b><small>E · Poor</small>
+        </a></td>
+        <td><a class="pcell p-p" href="months/10.html#planets" aria-label="Mercury, October: 14.13°, poor, evening. Open monthly guide.">
+          <b>14°</b><small>E · Poor</small>
+        </a></td>
+        <td><a class="pcell p-p" href="months/11.html#planets" aria-label="Mercury, November: 12.61°, poor, predawn. Open monthly guide.">
+          <b>13°</b><small>P · Poor</small>
+        </a></td>
+        <td><a class="pcell p-p" href="months/12.html#planets" aria-label="Mercury, December: 8.99°, poor, predawn. Open monthly guide.">
+          <b>9°</b><small>P · Poor</small>
+        </a></td>
+</tr>
+        <tr><th scope="row">Venus</th>
+        <td><a class="pcell p-n" href="months/01.html#planets" aria-label="Venus, January: -1.89°, not visible, evening. Open monthly guide.">
+          <b>-2°</b><small>E · Not visible</small>
+        </a></td>
+        <td><a class="pcell p-p" href="months/02.html#planets" aria-label="Venus, February: 6.17°, poor, evening. Open monthly guide.">
+          <b>6°</b><small>E · Poor</small>
+        </a></td>
+        <td><a class="pcell p-p" href="months/03.html#planets" aria-label="Venus, March: 13.71°, poor, evening. Open monthly guide.">
+          <b>14°</b><small>E · Poor</small>
+        </a></td>
+        <td><a class="pcell p-f" href="months/04.html#planets" aria-label="Venus, April: 21.73°, fair, evening. Open monthly guide.">
+          <b>22°</b><small>E · Fair</small>
+        </a></td>
+        <td><a class="pcell p-g" href="months/05.html#planets" aria-label="Venus, May: 30.08°, good, evening. Open monthly guide.">
+          <b>30°</b><small>E · Good</small>
+        </a></td>
+        <td><a class="pcell p-g" href="months/06.html#planets" aria-label="Venus, June: 30.07°, good, evening. Open monthly guide.">
+          <b>30°</b><small>E · Good</small>
+        </a></td>
+        <td><a class="pcell p-g" href="months/07.html#planets" aria-label="Venus, July: 30.65°, good, evening. Open monthly guide.">
+          <b>31°</b><small>E · Good</small>
+        </a></td>
+        <td><a class="pcell p-g" href="months/08.html#planets" aria-label="Venus, August: 33.08°, good, evening. Open monthly guide.">
+          <b>33°</b><small>E · Good</small>
+        </a></td>
+        <td><a class="pcell p-g" href="months/09.html#planets" aria-label="Venus, September: 27.34°, good, evening. Open monthly guide.">
+          <b>27°</b><small>E · Good</small>
+        </a></td>
+        <td><a class="pcell p-f" href="months/10.html#planets" aria-label="Venus, October: 15.43°, fair, evening. Open monthly guide.">
+          <b>15°</b><small>E · Fair</small>
+        </a></td>
+        <td><a class="pcell p-g" href="months/11.html#planets" aria-label="Venus, November: 32.68°, good, predawn. Open monthly guide.">
+          <b>33°</b><small>P · Good</small>
+        </a></td>
+        <td><a class="pcell p-g" href="months/12.html#planets" aria-label="Venus, December: 42.12°, good, predawn. Open monthly guide.">
+          <b>42°</b><small>P · Good</small>
+        </a></td>
+</tr>
+        <tr><th scope="row">Mars</th>
+        <td><a class="pcell p-n" href="months/01.html#planets" aria-label="Mars, January: -1.55°, not visible, predawn. Open monthly guide.">
+          <b>-2°</b><small>P · Not visible</small>
+        </a></td>
+        <td><a class="pcell p-p" href="months/02.html#planets" aria-label="Mars, February: 4.61°, poor, predawn. Open monthly guide.">
+          <b>5°</b><small>P · Poor</small>
+        </a></td>
+        <td><a class="pcell p-p" href="months/03.html#planets" aria-label="Mars, March: 7.33°, poor, predawn. Open monthly guide.">
+          <b>7°</b><small>P · Poor</small>
+        </a></td>
+        <td><a class="pcell p-p" href="months/04.html#planets" aria-label="Mars, April: 13.59°, poor, predawn. Open monthly guide.">
+          <b>14°</b><small>P · Poor</small>
+        </a></td>
+        <td><a class="pcell p-f" href="months/05.html#planets" aria-label="Mars, May: 19.42°, fair, predawn. Open monthly guide.">
+          <b>19°</b><small>P · Fair</small>
+        </a></td>
+        <td><a class="pcell p-g" href="months/06.html#planets" aria-label="Mars, June: 27.23°, good, predawn. Open monthly guide.">
+          <b>27°</b><small>P · Good</small>
+        </a></td>
+        <td><a class="pcell p-g" href="months/07.html#planets" aria-label="Mars, July: 41.2°, good, predawn. Open monthly guide.">
+          <b>41°</b><small>P · Good</small>
+        </a></td>
+        <td><a class="pcell p-x" href="months/08.html#planets" aria-label="Mars, August: 48.8°, excellent, predawn. Open monthly guide.">
+          <b>49°</b><small>P · Excellent</small>
+        </a></td>
+        <td><a class="pcell p-x" href="months/09.html#planets" aria-label="Mars, September: 58.29°, excellent, predawn. Open monthly guide.">
+          <b>58°</b><small>P · Excellent</small>
+        </a></td>
+        <td><a class="pcell p-x" href="months/10.html#planets" aria-label="Mars, October: 71.24°, excellent, predawn. Open monthly guide.">
+          <b>71°</b><small>P · Excellent</small>
+        </a></td>
+        <td><a class="pcell p-x" href="months/11.html#planets" aria-label="Mars, November: 87.17°, excellent, predawn. Open monthly guide.">
+          <b>87°</b><small>P · Excellent</small>
+        </a></td>
+        <td><a class="pcell p-x" href="months/12.html#planets" aria-label="Mars, December: 89.73°, excellent, predawn. Open monthly guide.">
+          <b>90°</b><small>P · Excellent</small>
+        </a></td>
+</tr>
+        <tr><th scope="row">Jupiter</th>
+        <td><a class="pcell p-x" href="months/01.html#planets" aria-label="Jupiter, January: 79.19°, excellent, overnight. Open monthly guide.">
+          <b>79°</b><small>O · Excellent</small>
+        </a></td>
+        <td><a class="pcell p-x" href="months/02.html#planets" aria-label="Jupiter, February: 78.55°, excellent, overnight. Open monthly guide.">
+          <b>79°</b><small>O · Excellent</small>
+        </a></td>
+        <td><a class="pcell p-x" href="months/03.html#planets" aria-label="Jupiter, March: 78.38°, excellent, evening. Open monthly guide.">
+          <b>78°</b><small>E · Excellent</small>
+        </a></td>
+        <td><a class="pcell p-x" href="months/04.html#planets" aria-label="Jupiter, April: 78.35°, excellent, evening. Open monthly guide.">
+          <b>78°</b><small>E · Excellent</small>
+        </a></td>
+        <td><a class="pcell p-x" href="months/05.html#planets" aria-label="Jupiter, May: 61.76°, excellent, evening. Open monthly guide.">
+          <b>62°</b><small>E · Excellent</small>
+        </a></td>
+        <td><a class="pcell p-g" href="months/06.html#planets" aria-label="Jupiter, June: 32.13°, good, evening. Open monthly guide.">
+          <b>32°</b><small>E · Good</small>
+        </a></td>
+        <td><a class="pcell p-p" href="months/07.html#planets" aria-label="Jupiter, July: 10.53°, poor, evening. Open monthly guide.">
+          <b>11°</b><small>E · Poor</small>
+        </a></td>
+        <td><a class="pcell p-f" href="months/08.html#planets" aria-label="Jupiter, August: 18.79°, fair, predawn. Open monthly guide.">
+          <b>19°</b><small>P · Fair</small>
+        </a></td>
+        <td><a class="pcell p-g" href="months/09.html#planets" aria-label="Jupiter, September: 41.31°, good, predawn. Open monthly guide.">
+          <b>41°</b><small>P · Good</small>
+        </a></td>
+        <td><a class="pcell p-x" href="months/10.html#planets" aria-label="Jupiter, October: 66.3°, excellent, predawn. Open monthly guide.">
+          <b>66°</b><small>P · Excellent</small>
+        </a></td>
+        <td><a class="pcell p-x" href="months/11.html#planets" aria-label="Jupiter, November: 87.87°, excellent, predawn. Open monthly guide.">
+          <b>88°</b><small>P · Excellent</small>
+        </a></td>
+        <td><a class="pcell p-x" href="months/12.html#planets" aria-label="Jupiter, December: 87.94°, excellent, predawn. Open monthly guide.">
+          <b>88°</b><small>P · Excellent</small>
+        </a></td>
+</tr>
+        <tr><th scope="row">Saturn</th>
+        <td><a class="pcell p-x" href="months/01.html#planets" aria-label="Saturn, January: 69.25°, excellent, evening. Open monthly guide.">
+          <b>69°</b><small>E · Excellent</small>
+        </a></td>
+        <td><a class="pcell p-g" href="months/02.html#planets" aria-label="Saturn, February: 38.04°, good, evening. Open monthly guide.">
+          <b>38°</b><small>E · Good</small>
+        </a></td>
+        <td><a class="pcell p-p" href="months/03.html#planets" aria-label="Saturn, March: 14.29°, poor, evening. Open monthly guide.">
+          <b>14°</b><small>E · Poor</small>
+        </a></td>
+        <td><a class="pcell p-p" href="months/04.html#planets" aria-label="Saturn, April: 14.61°, poor, predawn. Open monthly guide.">
+          <b>15°</b><small>P · Poor</small>
+        </a></td>
+        <td><a class="pcell p-g" href="months/05.html#planets" aria-label="Saturn, May: 41.88°, good, predawn. Open monthly guide.">
+          <b>42°</b><small>P · Good</small>
+        </a></td>
+        <td><a class="pcell p-x" href="months/06.html#planets" aria-label="Saturn, June: 68.6°, excellent, predawn. Open monthly guide.">
+          <b>69°</b><small>P · Excellent</small>
+        </a></td>
+        <td><a class="pcell p-x" href="months/07.html#planets" aria-label="Saturn, July: 82.26°, excellent, predawn. Open monthly guide.">
+          <b>82°</b><small>P · Excellent</small>
+        </a></td>
+        <td><a class="pcell p-x" href="months/08.html#planets" aria-label="Saturn, August: 82.18°, excellent, predawn. Open monthly guide.">
+          <b>82°</b><small>P · Excellent</small>
+        </a></td>
+        <td><a class="pcell p-x" href="months/09.html#planets" aria-label="Saturn, September: 81.62°, excellent, overnight. Open monthly guide.">
+          <b>82°</b><small>O · Excellent</small>
+        </a></td>
+        <td><a class="pcell p-x" href="months/10.html#planets" aria-label="Saturn, October: 80.79°, excellent, overnight. Open monthly guide.">
+          <b>81°</b><small>O · Excellent</small>
+        </a></td>
+        <td><a class="pcell p-x" href="months/11.html#planets" aria-label="Saturn, November: 79.83°, excellent, overnight. Open monthly guide.">
+          <b>80°</b><small>O · Excellent</small>
+        </a></td>
+        <td><a class="pcell p-x" href="months/12.html#planets" aria-label="Saturn, December: 79.74°, excellent, evening. Open monthly guide.">
+          <b>80°</b><small>E · Excellent</small>
+        </a></td>
+</tr>
+        <tr><th scope="row">Uranus</th>
+        <td><a class="pcell p-x" href="months/01.html#planets" aria-label="Uranus, January: 81.84°, excellent, evening. Open monthly guide.">
+          <b>82°</b><small>E · Excellent</small>
+        </a></td>
+        <td><a class="pcell p-x" href="months/02.html#planets" aria-label="Uranus, February: 81.84°, excellent, evening. Open monthly guide.">
+          <b>82°</b><small>E · Excellent</small>
+        </a></td>
+        <td><a class="pcell p-x" href="months/03.html#planets" aria-label="Uranus, March: 67.16°, excellent, evening. Open monthly guide.">
+          <b>67°</b><small>E · Excellent</small>
+        </a></td>
+        <td><a class="pcell p-g" href="months/04.html#planets" aria-label="Uranus, April: 39.73°, good, evening. Open monthly guide.">
+          <b>40°</b><small>E · Good</small>
+        </a></td>
+        <td><a class="pcell p-p" href="months/05.html#planets" aria-label="Uranus, May: 13.49°, poor, evening. Open monthly guide.">
+          <b>13°</b><small>E · Poor</small>
+        </a></td>
+        <td><a class="pcell p-f" href="months/06.html#planets" aria-label="Uranus, June: 24.55°, fair, predawn. Open monthly guide.">
+          <b>25°</b><small>P · Fair</small>
+        </a></td>
+        <td><a class="pcell p-x" href="months/07.html#planets" aria-label="Uranus, July: 58.63°, excellent, predawn. Open monthly guide.">
+          <b>59°</b><small>P · Excellent</small>
+        </a></td>
+        <td><a class="pcell p-x" href="months/08.html#planets" aria-label="Uranus, August: 80.09°, excellent, predawn. Open monthly guide.">
+          <b>80°</b><small>P · Excellent</small>
+        </a></td>
+        <td><a class="pcell p-x" href="months/09.html#planets" aria-label="Uranus, September: 80.17°, excellent, predawn. Open monthly guide.">
+          <b>80°</b><small>P · Excellent</small>
+        </a></td>
+        <td><a class="pcell p-x" href="months/10.html#planets" aria-label="Uranus, October: 80.32°, excellent, overnight. Open monthly guide.">
+          <b>80°</b><small>O · Excellent</small>
+        </a></td>
+        <td><a class="pcell p-x" href="months/11.html#planets" aria-label="Uranus, November: 80.54°, excellent, overnight. Open monthly guide.">
+          <b>81°</b><small>O · Excellent</small>
+        </a></td>
+        <td><a class="pcell p-x" href="months/12.html#planets" aria-label="Uranus, December: 80.76°, excellent, overnight. Open monthly guide.">
+          <b>81°</b><small>O · Excellent</small>
+        </a></td>
+</tr>
+        <tr><th scope="row">Neptune</th>
+        <td><a class="pcell p-x" href="months/01.html#planets" aria-label="Neptune, January: 72.67°, excellent, evening. Open monthly guide.">
+          <b>73°</b><small>E · Excellent</small>
+        </a></td>
+        <td><a class="pcell p-g" href="months/02.html#planets" aria-label="Neptune, February: 39.38°, good, evening. Open monthly guide.">
+          <b>39°</b><small>E · Good</small>
+        </a></td>
+        <td><a class="pcell p-p" href="months/03.html#planets" aria-label="Neptune, March: 13.42°, poor, evening. Open monthly guide.">
+          <b>13°</b><small>E · Poor</small>
+        </a></td>
+        <td><a class="pcell p-f" href="months/04.html#planets" aria-label="Neptune, April: 19.86°, fair, predawn. Open monthly guide.">
+          <b>20°</b><small>P · Fair</small>
+        </a></td>
+        <td><a class="pcell p-x" href="months/05.html#planets" aria-label="Neptune, May: 48.86°, excellent, predawn. Open monthly guide.">
+          <b>49°</b><small>P · Excellent</small>
+        </a></td>
+        <td><a class="pcell p-x" href="months/06.html#planets" aria-label="Neptune, June: 74.86°, excellent, predawn. Open monthly guide.">
+          <b>75°</b><small>P · Excellent</small>
+        </a></td>
+        <td><a class="pcell p-x" href="months/07.html#planets" aria-label="Neptune, July: 79.23°, excellent, predawn. Open monthly guide.">
+          <b>79°</b><small>P · Excellent</small>
+        </a></td>
+        <td><a class="pcell p-x" href="months/08.html#planets" aria-label="Neptune, August: 79.14°, excellent, predawn. Open monthly guide.">
+          <b>79°</b><small>P · Excellent</small>
+        </a></td>
+        <td><a class="pcell p-x" href="months/09.html#planets" aria-label="Neptune, September: 78.89°, excellent, overnight. Open monthly guide.">
+          <b>79°</b><small>O · Excellent</small>
+        </a></td>
+        <td><a class="pcell p-x" href="months/10.html#planets" aria-label="Neptune, October: 78.57°, excellent, overnight. Open monthly guide.">
+          <b>79°</b><small>O · Excellent</small>
+        </a></td>
+        <td><a class="pcell p-x" href="months/11.html#planets" aria-label="Neptune, November: 78.22°, excellent, evening. Open monthly guide.">
+          <b>78°</b><small>E · Excellent</small>
+        </a></td>
+        <td><a class="pcell p-x" href="months/12.html#planets" aria-label="Neptune, December: 78.12°, excellent, evening. Open monthly guide.">
+          <b>78°</b><small>E · Excellent</small>
+        </a></td>
+</tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="legend planet-legend"><span>E evening</span><span>O overnight</span><span>P predawn</span><span>Altitude ratings describe geometric placement.</span></div>
+</section>
+<section class="band" id="tools">
+  <div class="section-head"><h2>Explore further</h2></div>
+  <div class="tools">
+    <article class="tool">
+      <img src="../../../assets/art/tools/sky-chart.png" width="72" height="72" alt="" loading="lazy">
+      <div><a href="sky/index.html?now=1" aria-label="View sky chart">Interactive sky chart</a><p>Explore the sky at a chosen date and time.</p></div>
+    </article>
+    <article class="tool">
+      <img src="../../../assets/art/tools/galactic-centre.png" width="72" height="72" alt="" loading="lazy">
+      <div><a href="galactic-centre/index.html">Galactic Centre planner</a><p>Inspect Milky Way observing windows.</p></div>
+    </article>
+    <article class="tool">
+      <img src="../../../assets/art/tools/planetary-observing.png" width="72" height="72" alt="" loading="lazy">
+      <div><a href="planetary-observing/index.html">Planetary observing</a><p>Explore visibility and satellite systems.</p></div>
+    </article>
+    <article class="tool">
+      <img src="../../../assets/art/tools/data-library.png" width="72" height="72" alt="" loading="lazy">
+      <div><a href="data/index.html">Data library</a><p>Published astronomical datasets.</p></div>
+    </article>
+  </div>
+</section><section class="band" id="downloads">
+  <div class="section-head"><h2>Field edition and data</h2></div>
+  <div class="download-line"><a class="open" href="../../../downloads/nabhastala-2026-malabar-coast-field-edition.pdf">Download A4 field edition (PDF) ↓</a><a href="data/index.html">Browse the data library →</a></div>
+  <div class="downloads"><a href="data/sun_twilight.csv" download>Twilight CSV ↓</a><a href="data/moon_phase.csv" download>Moon phases CSV ↓</a><a href="data/moon_dark_windows.csv" download>Low-Moon windows CSV ↓</a><a href="data/milky_way_windows.csv" download>Galactic Centre CSV ↓</a><a href="data/planet_visibility_monthly_summary.csv" download>Planet visibility CSV ↓</a><a href="data/astronomical_phenomena.csv" download>Astronomical events CSV ↓</a></div>
+</section>
     </main>
 <footer class="site-footer">
   <div class="site-footer__inner">
@@ -304,11 +608,23 @@
     </div>
     <div class="site-footer__meta">
 <span>Malabar Coast, India</span><span>2026</span>      <a href="https://chipsncode.com/">A Chips’nCode project</a>
-    </div>
+<a href="#sources-disclaimers" id="sourcesLink">Sources &amp; Disclaimers</a>    </div>
     <div class="site-footer__notes" aria-label="Identity translations">
       <p id="identity-title-note"><span aria-hidden="true">*</span> Nabhastala means “a place in the sky.”</p>
       <p id="identity-motto-note"><span aria-hidden="true">†</span> <span lang="sa-Latn">Triṣu diganteṣv ekaṃ nabhaḥ</span> means “one sky at three horizons.”</p>
     </div>
   </div>
-</footer>  </body>
+</footer><dialog id="sources-disclaimers" aria-labelledby="almanac-sources-title">
+  <h2 id="almanac-sources-title">Sources &amp; Disclaimers</h2>
+  <p>Times refer to the observing location. Astronomical darkness uses the published solar threshold. Low-Moon periods follow the edition’s lunar observing policy. Planet ratings describe altitude under the published solar criterion.</p>
+  <p>Positions and viewing windows are estimates. Terrain, weather and local horizons affect visibility.</p>
+  <ul>
+    <li><a href="https://rhodesmill.org/skyfield/">Skyfield</a> and <a href="https://ssd.jpl.nasa.gov/horizons/">JPL Horizons</a></li>
+    <li><a href="https://github.com/Marzogh/nabhastala/tree/main/docs">Calculation and data documentation</a></li>
+    <li><a href="assets/fonts/OFL-Atkinson-Hyperlegible.txt">Atkinson Hyperlegible licence</a></li>
+    <li><a href="assets/fonts/OFL-Noto-Sans-Devanagari.txt">Noto Sans Devanagari licence</a></li>
+  </ul>
+  <form method="dialog"><button type="submit">Close</button></form>
+</dialog>
+  </body>
 </html>

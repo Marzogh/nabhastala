@@ -34,13 +34,16 @@
     </script>
     <link rel="stylesheet" href="../assets/styles.css?v=location-heroes-1">
     <link rel="stylesheet" href="../assets/editorial.css?v=location-heroes-1">
-    <script defer src="../assets/theme.js?v=regional-today"></script>
+    <script defer src="../assets/theme.js?v=theme-icons"></script>
     <script defer src="../assets/charts.js?v=ui-refine-1"></script>
     <script defer src="../assets/conditions.js?v=regional-today"></script>
     <script type="module" src="../assets/edition-nav.js"></script>
+<link rel="stylesheet" href="../../../../assets/entry.css">
+<link rel="stylesheet" href="../../../../assets/almanac-editorial.css">
+<script type="module" src="../../../../assets/almanac-editorial.js"></script>
     <link rel="canonical" href="https://chipsncode.com/nabhastala/sites/southern-tasmania/2027/data/">
   </head>
-  <body>
+  <body class="nabhastala-entry almanac-editorial almanac-library">
     <a class="skip-link" href="#main-content">Skip to almanac</a>
 <header class="site-header">
   <div class="site-header__inner">
@@ -55,211 +58,574 @@
       </span>
     </div>
     <nav class="site-nav" aria-label="Primary navigation">
-        <a href="../index.html">Annual</a>
-        <a href="../months/01.html">Months</a>
-        <a href="../sky/index.html">Sky</a>
-        <a href="index.html" aria-current="page">Data</a>
-        <a href="../galactic-centre/index.html">Galactic Centre</a>
+        <a href="../index.html" data-view-link="annual">Annual</a>
+        <a href="../index.html#months" data-view-link="months">Months</a>
+        <a href="../sky/index.html" data-view-link="sky">Sky</a>
+        <a href="index.html" data-view-link="data" aria-current="page">Data</a>
+        <a href="../galactic-centre/index.html" data-view-link="galacticCentre">Galactic Centre</a>
         <a href="../planetary-observing/index.html" data-view-link="planetary">Planets</a>
         <a href="https://chipsncode.com/">Chips’nCode</a>
-<a href="../../index.html" data-view-link="today">Today</a>      <button class="theme-toggle js-only" type="button" data-theme-toggle aria-label="Change colour theme" title="Change colour theme">◐</button>
+<a href="../../index.html" data-view-link="today">Today</a>      <button class="theme-toggle js-only" type="button" data-theme-toggle aria-label="Change colour theme" title="Change colour theme">
+        <svg data-theme-icon="system" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="20" height="20">
+          <rect x="3" y="4.5" width="18" height="12" rx="1.5"/>
+          <path d="M12 16.5v3m-4 0h8"/>
+        </svg>
+        <svg data-theme-icon="light" hidden viewBox="0 0 24 24" aria-hidden="true" width="20" height="20">
+        <path fill="currentColor" d="M12 18a6 6 0 1 1 0-12 6 6 0 0 1 0 12Zm0-14a1 1 0 0 1 1-1h0a1 1 0 1 1-2 0h0a1 1 0 0 1 1 1Zm0 19a1 1 0 0 1 1 1h0a1 1 0 1 1-2 0h0a1 1 0 0 1 1-1ZM4 13a1 1 0 0 1-1-1h0a1 1 0 1 1 2 0h0a1 1 0 0 1-1 1Zm19 0a1 1 0 0 1-1-1h0a1 1 0 1 1 2 0h0a1 1 0 0 1-1 1ZM6.22 6.22a1 1 0 0 1-1.41 0h0a1 1 0 1 1 1.41-1.41h0a1 1 0 0 1 0 1.41Zm12.98 12.98a1 1 0 0 1-1.41 0h0a1 1 0 1 1 1.41-1.41h0a1 1 0 0 1 0 1.41ZM6.22 17.78a1 1 0 0 1 0 1.41h0a1 1 0 1 1-1.41-1.41h0a1 1 0 0 1 1.41 0Zm12.98-12.98a1 1 0 0 1 0 1.41h0a1 1 0 1 1-1.41-1.41h0a1 1 0 0 1 1.41 0Z"/>
+        </svg>
+        <svg data-theme-icon="dark" hidden viewBox="0 0 24 24" aria-hidden="true" width="20" height="20">
+        <path
+        fill="currentColor"
+        d="M21.752 15.002A9.718 9.718 0 0 1 18 15.75C12.615 15.75 8.25 11.385 8.25 6c0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 2.25 11.25c0 5.385 4.365 9.75 9.75 9.75a9.753 9.753 0 0 0 9.752-5.998Z"
+        />
+        </svg>
+      </button>
     </nav>
   </div>
-</header>    <main id="main-content" tabindex="-1">
-  <div class="page-shell data-library-page editorial-page">
-    <a class="back-link" href="../index.html">← Annual almanac</a>
-<header class="page-header editorial-hero">
-  <div class="editorial-hero__copy">
-    <h1>Data and downloads</h1>
-    <div class="edition-controls" data-edition-catalog="../../../../edition-catalog.json"
-         data-site="southern_tasmania" data-year="2027" data-month=""
-         data-view="data">
-      <select aria-label="Edition year" data-edition-year disabled><option>2027</option></select>
-      <select aria-label="Location" data-edition-site disabled><option>Southern Tasmania, Australia</option></select>
-      <a class="edition-fallback" href="../../../../index.html">All editions</a>
+</header>    <main id="main-content" tabindex="-1" class="shell">
+<a class="back-link" href="../../index.html">‹ Southern Tasmania Today</a>
+<header class="region-head">
+  <div>
+    <p class="eyebrow">2027 edition · Southern Tasmania</p>
+    <h1>Data library</h1>
+    <p class="muted">42.75° S · 146.98° E · Australia/Hobart</p>
+<div class="month-controls edition-controls"
+     data-edition-catalog="../../../../edition-catalog.json"
+     data-site="southern_tasmania" data-year="2027" data-month=""
+     data-view="data">
+  <label class="small">Edition <select aria-label="Edition year" data-edition-year disabled><option>2027</option></select></label>
+  <label class="small">Location <select aria-label="Location" data-edition-site disabled><option>Southern Tasmania, Australia</option></select></label>
+  <a class="edition-fallback" href="../../../../index.html">All editions</a>
+</div>  </div>
+  <figure class="art"><img class="light" src="../assets/art/heroes/southern-tasmania-light.webp" width="1440" height="480" alt="">
+<img class="dark" src="../assets/art/heroes/southern-tasmania-dark.webp" width="1440" height="480" alt=""></figure>
+</header><section class="library-intro">
+  <p>Published astronomical calculations for Southern Tasmania. Download tabular data for analysis or use the structured files that power the observing tools.</p>
+<a class="open" href="../../../../downloads/nabhastala-2027-southern-tasmania-field-edition.pdf">Field edition PDF ↓</a></section>
+<section class="band library" id="catalogue" data-library>
+  <span id="dataset-catalogue"></span>
+  <div class="section-head"><h2>Browse datasets</h2><span class="muted small" id="resultCount" role="status">35 datasets</span></div>
+  <div class="filters" hidden>
+    <label class="search-label">Search datasets<input autocomplete="off" id="search" placeholder="Search titles, filenames or fields" type="search"></label>
+    <label>Format<select id="format"><option value="all">All formats</option><option value="csv">CSV (including gzip)</option><option value="json">JSON (including gzip)</option></select></label>
+    <button id="reset" type="button">Clear filters</button>
+  </div>
+  <div class="library-layout">
+    <aside>
+      <nav aria-label="Dataset categories" class="category-list">
+        <p class="eyebrow">Browse by subject</p>
+        <button aria-pressed="true" data-group="all" type="button" hidden>All datasets <span>35</span></button>
+<a class="category-fallback" href="#data-night-planning">Night planning</a>
+        <button aria-pressed="false" data-group="night-planning" type="button" hidden>Night planning <span>6</span></button><a class="category-fallback" href="#data-galactic-centre">Galactic Centre</a>
+        <button aria-pressed="false" data-group="galactic-centre" type="button" hidden>Galactic Centre <span>4</span></button><a class="category-fallback" href="#data-planets-and-satellites">Planets and satellites</a>
+        <button aria-pressed="false" data-group="planets-and-satellites" type="button" hidden>Planets and satellites <span>10</span></button><a class="category-fallback" href="#data-events-and-targets">Events and targets</a>
+        <button aria-pressed="false" data-group="events-and-targets" type="button" hidden>Events and targets <span>6</span></button><a class="category-fallback" href="#data-planner-datasets">Planner datasets</a>
+        <button aria-pressed="false" data-group="planner-datasets" type="button" hidden>Planner datasets <span>9</span></button>      </nav>
+      <div class="method-links">
+        <h3>Documentation</h3>
+        <a href="https://github.com/Marzogh/nabhastala/blob/main/docs/galactic-centre-data.md">Galactic Centre methodology</a>
+        <a href="https://github.com/Marzogh/nabhastala/blob/main/docs/planetary-planner-data.md">Planetary and satellite data</a>
+        <a href="https://github.com/Marzogh/nabhastala/blob/main/docs/ANNUAL_WORKFLOW.md">Build and release workflow</a>
+        <a href="https://github.com/Marzogh/nabhastala">Source repository ↗</a>
+      </div>
+    </aside>
+    <div class="catalogue-list">
+      <div class="data-head" aria-hidden="true"><span>Dataset</span><span>Records</span><span>File size</span><span>Download</span></div>
+      <section class="data-group" id="data-night-planning" data-category="night-planning">
+        <h3>Night planning</h3>
+        <article class="data-row" data-format="csv" data-group="night-planning">
+          <div class="dataset-copy">
+            <h4>Rise, transit and set events</h4>
+<p>Sun, Moon, planet and bright-star rise, upper-transit and set events.</p>            <details><summary>File details</summary><div class="file-details">
+              <code data-filename>daily_ephemeris.csv.gz</code>
+              <p><strong>Published columns</strong></p>
+              <p data-fields>local_date, object_class, object_id, object_name, magnitude, event_type, event_time_utc, event_time_local, azimuth_deg, altitude_deg, horizon_state, calculation_basis</p>
+            </div></details>
+          </div>
+          <span class="records"><span data-records>166,109</span><small> records</small></span>
+          <span class="bytes">3.4 MB</span>
+          <a aria-label="Download Rise, transit and set events (CSV.gz)" class="file-link" href="daily_ephemeris.csv.gz" download>CSV.gz <span aria-hidden="true">↓</span></a>
+        </article>
+        <article class="data-row" data-format="csv" data-group="night-planning">
+          <div class="dataset-copy">
+            <h4>Low-Moon dark periods</h4>
+<p>Darkness intervals that satisfy the edition’s lunar observing policy.</p>            <details><summary>File details</summary><div class="file-details">
+              <code data-filename>moon_dark_windows.csv</code>
+              <p><strong>Published columns</strong></p>
+              <p data-fields>date, start_local, end_local, duration_minutes, start_utc, end_utc, moon_illumination_fraction, lunar_policy</p>
+            </div></details>
+          </div>
+          <span class="records"><span data-records>268</span><small> records</small></span>
+          <span class="bytes">50.1 kB</span>
+          <a aria-label="Download Low-Moon dark periods (CSV)" class="file-link" href="moon_dark_windows.csv" download>CSV <span aria-hidden="true">↓</span></a>
+        </article>
+        <article class="data-row" data-format="csv" data-group="night-planning">
+          <div class="dataset-copy">
+            <h4>Moon phase and illumination</h4>
+<p>Daily lunar phase index and illuminated fraction.</p>            <details><summary>File details</summary><div class="file-details">
+              <code data-filename>moon_phase.csv</code>
+              <p><strong>Published columns</strong></p>
+              <p data-fields>date, moon_phase_index, moon_illumination_fraction</p>
+            </div></details>
+          </div>
+          <span class="records"><span data-records>365</span><small> records</small></span>
+          <span class="bytes">12.6 kB</span>
+          <a aria-label="Download Moon phase and illumination (CSV)" class="file-link" href="moon_phase.csv" download>CSV <span aria-hidden="true">↓</span></a>
+        </article>
+        <article class="data-row" data-format="csv" data-group="night-planning">
+          <div class="dataset-copy">
+            <h4>Moonrise and moonset</h4>
+<p>Local Moon rise and set times.</p>            <details><summary>File details</summary><div class="file-details">
+              <code data-filename>moonrise_moonset.csv</code>
+              <p><strong>Published columns</strong></p>
+              <p data-fields>date, moonrise_local, moonset_local</p>
+            </div></details>
+          </div>
+          <span class="records"><span data-records>365</span><small> records</small></span>
+          <span class="bytes">27.4 kB</span>
+          <a aria-label="Download Moonrise and moonset (CSV)" class="file-link" href="moonrise_moonset.csv" download>CSV <span aria-hidden="true">↓</span></a>
+        </article>
+        <article class="data-row" data-format="csv" data-group="night-planning">
+          <div class="dataset-copy">
+            <h4>Darkness intervals</h4>
+<p>Darkness intervals at the edition’s configured solar altitude.</p>            <details><summary>File details</summary><div class="file-details">
+              <code data-filename>solar_dark_windows.csv</code>
+              <p><strong>Published columns</strong></p>
+              <p data-fields>date, start_local, end_local, duration_minutes, start_utc, end_utc</p>
+            </div></details>
+          </div>
+          <span class="records"><span data-records>365</span><small> records</small></span>
+          <span class="bytes">56.6 kB</span>
+          <a aria-label="Download Darkness intervals (CSV)" class="file-link" href="solar_dark_windows.csv" download>CSV <span aria-hidden="true">↓</span></a>
+        </article>
+        <article class="data-row" data-format="csv" data-group="night-planning">
+          <div class="dataset-copy">
+            <h4>Sun and twilight</h4>
+<p>Civil, nautical and astronomical twilight, including the following dawn.</p>            <details><summary>File details</summary><div class="file-details">
+              <code data-filename>sun_twilight.csv</code>
+              <p><strong>Published columns</strong></p>
+              <p data-fields>date, dusk_astronomical_local, dawn_astronomical_local, following_dawn_astronomical_local, dusk_civil_local, dawn_civil_local, following_dawn_civil_local, dusk_nautical_local, dawn_nautical_local, following_dawn_nautical_local</p>
+            </div></details>
+          </div>
+          <span class="records"><span data-records>365</span><small> records</small></span>
+          <span class="bytes">112.6 kB</span>
+          <a aria-label="Download Sun and twilight (CSV)" class="file-link" href="sun_twilight.csv" download>CSV <span aria-hidden="true">↓</span></a>
+        </article>
+      </section>
+      <section class="data-group" id="data-galactic-centre" data-category="galactic-centre">
+<span id="data-deep-sky"></span>        <h3>Galactic Centre</h3>
+        <article class="data-row" data-format="csv" data-group="galactic-centre">
+          <div class="dataset-copy">
+            <h4>Galactic Centre events and crossings</h4>
+<p>Refined crossings, transits and extrema for this location.</p>            <details><summary>File details</summary><div class="file-details">
+              <code data-filename>galactic_centre_events.csv</code>
+              <p><strong>Published columns</strong></p>
+              <p data-fields>observing_date, event, field, direction, threshold, timestamp_utc, timestamp_local, value</p>
+            </div></details>
+          </div>
+          <span class="records"><span data-records>9,859</span><small> records</small></span>
+          <span class="bytes">1.5 MB</span>
+          <a aria-label="Download Galactic Centre events and crossings (CSV)" class="file-link" href="galactic_centre_events.csv" download>CSV <span aria-hidden="true">↓</span></a>
+        </article>
+        <article class="data-row" data-format="csv" data-group="galactic-centre">
+          <div class="dataset-copy">
+            <h4>Galactic Centre minute samples</h4>
+<p>One-minute Sun, Moon and Galactic Centre circumstances.</p>            <details><summary>File details</summary><div class="file-details">
+              <code data-filename>galactic_centre_samples.csv.gz</code>
+              <p><strong>Published columns</strong></p>
+              <p data-fields>timestamp_utc, timestamp_local, observing_date, sun_altitude_deg, moon_altitude_deg, moon_azimuth_deg, moon_illumination_fraction, galactic_centre_altitude_deg, galactic_centre_azimuth_deg, moon_gc_separation_deg</p>
+            </div></details>
+          </div>
+          <span class="records"><span data-records>526,321</span><small> records</small></span>
+          <span class="bytes">28.0 MB</span>
+          <a aria-label="Download Galactic Centre minute samples (CSV.gz)" class="file-link" href="galactic_centre_samples.csv.gz" download>CSV.gz <span aria-hidden="true">↓</span></a>
+        </article>
+        <article class="data-row" data-format="csv" data-group="galactic-centre">
+          <div class="dataset-copy">
+            <h4>Milky Way monthly summary</h4>
+<p>Monthly Milky Way opportunity totals and maxima.</p>            <details><summary>File details</summary><div class="file-details">
+              <code data-filename>milky_way_monthly_summary.csv</code>
+              <p><strong>Published columns</strong></p>
+              <p data-fields>month, window_count, excellent_count, best_altitude_deg, excellent_altitude_count</p>
+            </div></details>
+          </div>
+          <span class="records"><span data-records>10</span><small> records</small></span>
+          <span class="bytes">365 Bytes</span>
+          <a aria-label="Download Milky Way monthly summary (CSV)" class="file-link" href="milky_way_monthly_summary.csv" download>CSV <span aria-hidden="true">↓</span></a>
+        </article>
+        <article class="data-row" data-format="csv" data-group="galactic-centre">
+          <div class="dataset-copy">
+            <h4>Milky Way core visibility</h4>
+<p>Computed Milky Way core observing windows.</p>            <details><summary>File details</summary><div class="file-details">
+              <code data-filename>milky_way_windows.csv</code>
+              <p><strong>Published columns</strong></p>
+              <p data-fields>date, start_local, end_local, duration_minutes, start_utc, end_utc, max_altitude_deg, quality, rating, lunar_policy, maximum_utc, maximum_local, start_azimuth_deg, end_azimuth_deg, moon_altitude_at_peak_deg, moon_illumination_at_peak, moon_gc_separation_at_peak_deg</p>
+            </div></details>
+          </div>
+          <span class="records"><span data-records>188</span><small> records</small></span>
+          <span class="bytes">63.5 kB</span>
+          <a aria-label="Download Milky Way core visibility (CSV)" class="file-link" href="milky_way_windows.csv" download>CSV <span aria-hidden="true">↓</span></a>
+        </article>
+      </section>
+      <section class="data-group" id="data-planets-and-satellites" data-category="planets-and-satellites">
+        <h3>Planets and satellites</h3>
+        <article class="data-row" data-format="csv" data-group="planets-and-satellites">
+          <div class="dataset-copy">
+            <h4>Jupiter grs events</h4>
+            <details><summary>File details</summary><div class="file-details">
+              <code data-filename>jupiter_grs_events.csv</code>
+              <p><strong>Published columns</strong></p>
+              <p data-fields>event, observing_date, timestamp_utc, timestamp_local, system_ii_meridian_deg, spot_longitude_deg, jupiter_altitude_deg, jupiter_azimuth_deg, sun_altitude_deg, twilight, meets_altitude_criteria</p>
+            </div></details>
+          </div>
+          <span class="records"><span data-records>365</span><small> records</small></span>
+          <span class="bytes">63.9 kB</span>
+          <a aria-label="Download Jupiter grs events (CSV)" class="file-link" href="jupiter_grs_events.csv" download>CSV <span aria-hidden="true">↓</span></a>
+        </article>
+        <article class="data-row" data-format="csv" data-group="planets-and-satellites">
+          <div class="dataset-copy">
+            <h4>Jupiter grs intervals</h4>
+            <details><summary>File details</summary><div class="file-details">
+              <code data-filename>jupiter_grs_intervals.csv</code>
+              <p><strong>Published columns</strong></p>
+              <p data-fields>type, observing_date, start_utc, start_local, end_utc, end_local, duration_seconds</p>
+            </div></details>
+          </div>
+          <span class="records"><span data-records>994</span><small> records</small></span>
+          <span class="bytes">165.3 kB</span>
+          <a aria-label="Download Jupiter grs intervals (CSV)" class="file-link" href="jupiter_grs_intervals.csv" download>CSV <span aria-hidden="true">↓</span></a>
+        </article>
+        <article class="data-row" data-format="csv" data-group="planets-and-satellites">
+          <div class="dataset-copy">
+            <h4>Jupiter moon offsets</h4>
+<p>Jupiter satellite positions at sampled times.</p>            <details><summary>File details</summary><div class="file-details">
+              <code data-filename>jupiter_moons.csv</code>
+              <p><strong>Published columns</strong></p>
+              <p data-fields>system, date, datetime_utc, datetime_local, moon, dra_arcsec, ddec_arcsec</p>
+            </div></details>
+          </div>
+          <span class="records"><span data-records>16,420</span><small> records</small></span>
+          <span class="bytes">1.4 MB</span>
+          <a aria-label="Download Jupiter moon offsets (CSV)" class="file-link" href="jupiter_moons.csv" download>CSV <span aria-hidden="true">↓</span></a>
+        </article>
+        <article class="data-row" data-format="csv" data-group="planets-and-satellites">
+          <div class="dataset-copy">
+            <h4>Planet observing events</h4>
+            <details><summary>File details</summary><div class="file-details">
+              <code data-filename>planet_observing_events.csv</code>
+              <p><strong>Published columns</strong></p>
+              <p data-fields>timestamp_utc, timestamp_local, observing_date, planet, event, altitude_deg, azimuth_deg, solar_elongation_deg, magnitude, moon_separation_deg, sun_altitude_deg, moon_altitude_deg, moon_illumination_fraction</p>
+            </div></details>
+          </div>
+          <span class="records"><span data-records>10,234</span><small> records</small></span>
+          <span class="bytes">1.8 MB</span>
+          <a aria-label="Download Planet observing events (CSV)" class="file-link" href="planet_observing_events.csv" download>CSV <span aria-hidden="true">↓</span></a>
+        </article>
+        <article class="data-row" data-format="csv" data-group="planets-and-satellites">
+          <div class="dataset-copy">
+            <h4>Planet observing intervals</h4>
+            <details><summary>File details</summary><div class="file-details">
+              <code data-filename>planet_observing_intervals.csv</code>
+              <p><strong>Published columns</strong></p>
+              <p data-fields>observing_date, planet, type, start_utc, start_local, end_utc, end_local, duration_seconds</p>
+            </div></details>
+          </div>
+          <span class="records"><span data-records>6,555</span><small> records</small></span>
+          <span class="bytes">1.1 MB</span>
+          <a aria-label="Download Planet observing intervals (CSV)" class="file-link" href="planet_observing_intervals.csv" download>CSV <span aria-hidden="true">↓</span></a>
+        </article>
+        <article class="data-row" data-format="csv" data-group="planets-and-satellites">
+          <div class="dataset-copy">
+            <h4>Planet observing nights</h4>
+            <details><summary>File details</summary><div class="file-details">
+              <code data-filename>planet_observing_nights.csv</code>
+              <p><strong>Published columns</strong></p>
+              <p data-fields>observing_date, planet, above_horizon_seconds, criteria_seconds, maximum_time_utc, maximum_time_local, maximum_altitude_deg, best_time_utc, best_time_local, best_altitude_deg, sun_altitude_deg, twilight, solar_elongation_deg, magnitude, airmass, altitude_rating</p>
+            </div></details>
+          </div>
+          <span class="records"><span data-records>2,555</span><small> records</small></span>
+          <span class="bytes">615.0 kB</span>
+          <a aria-label="Download Planet observing nights (CSV)" class="file-link" href="planet_observing_nights.csv" download>CSV <span aria-hidden="true">↓</span></a>
+        </article>
+        <article class="data-row" data-format="csv" data-group="planets-and-satellites">
+          <div class="dataset-copy">
+            <h4>Daily planet visibility</h4>
+<p>Daily planet visibility calculations.</p>            <details><summary>File details</summary><div class="file-details">
+              <code data-filename>planet_visibility_daily.csv</code>
+              <p><strong>Published columns</strong></p>
+              <p data-fields>date, planet, best_time_local, max_altitude_deg, solar_elong_deg, twilight_best_time_local, twilight_max_altitude_deg, visibility_rating, observation_period, sun_altitude_deg, all_day_best_time_local, all_day_max_altitude_deg</p>
+            </div></details>
+          </div>
+          <span class="records"><span data-records>2,555</span><small> records</small></span>
+          <span class="bytes">358.4 kB</span>
+          <a aria-label="Download Daily planet visibility (CSV)" class="file-link" href="planet_visibility_daily.csv" download>CSV <span aria-hidden="true">↓</span></a>
+        </article>
+        <article class="data-row" data-format="csv" data-group="planets-and-satellites">
+          <div class="dataset-copy">
+            <h4>Monthly planet visibility</h4>
+<p>Best monthly dates and ratings by planet.</p>            <details><summary>File details</summary><div class="file-details">
+              <code data-filename>planet_visibility_monthly_summary.csv</code>
+              <p><strong>Published columns</strong></p>
+              <p data-fields>month, planet, best_date, best_altitude_deg, rating, best_time_local, observation_period, solar_elong_deg</p>
+            </div></details>
+          </div>
+          <span class="records"><span data-records>84</span><small> records</small></span>
+          <span class="bytes">6.6 kB</span>
+          <a aria-label="Download Monthly planet visibility (CSV)" class="file-link" href="planet_visibility_monthly_summary.csv" download>CSV <span aria-hidden="true">↓</span></a>
+        </article>
+        <article class="data-row" data-format="csv" data-group="planets-and-satellites">
+          <div class="dataset-copy">
+            <h4>Satellite events</h4>
+            <details><summary>File details</summary><div class="file-details">
+              <code data-filename>satellite_events.csv</code>
+              <p><strong>Published columns</strong></p>
+              <p data-fields>system, moon, event, method, start_utc, start_local, end_utc, end_local, start_earliest_utc, start_latest_utc, end_earliest_utc, end_latest_utc, start_boundary, end_boundary, midpoint_altitude_deg, midpoint_azimuth_deg, midpoint_sun_altitude_deg, midpoint_twilight, midpoint_meets_altitude_criteria</p>
+            </div></details>
+          </div>
+          <span class="records"><span data-records>3,366</span><small> records</small></span>
+          <span class="bytes">1.0 MB</span>
+          <a aria-label="Download Satellite events (CSV)" class="file-link" href="satellite_events.csv" download>CSV <span aria-hidden="true">↓</span></a>
+        </article>
+        <article class="data-row" data-format="csv" data-group="planets-and-satellites">
+          <div class="dataset-copy">
+            <h4>Saturn moon offsets</h4>
+<p>Saturn satellite positions at sampled times.</p>            <details><summary>File details</summary><div class="file-details">
+              <code data-filename>saturn_moons.csv</code>
+              <p><strong>Published columns</strong></p>
+              <p data-fields>system, date, datetime_utc, datetime_local, moon, dra_arcsec, ddec_arcsec</p>
+            </div></details>
+          </div>
+          <span class="records"><span data-records>12,126</span><small> records</small></span>
+          <span class="bytes">1.0 MB</span>
+          <a aria-label="Download Saturn moon offsets (CSV)" class="file-link" href="saturn_moons.csv" download>CSV <span aria-hidden="true">↓</span></a>
+        </article>
+      </section>
+      <section class="data-group" id="data-events-and-targets" data-category="events-and-targets">
+        <h3>Events and targets</h3>
+        <article class="data-row" data-format="csv" data-group="events-and-targets">
+          <div class="dataset-copy">
+            <h4>Eclipses and planetary phenomena</h4>
+<p>Eclipses, elongations, oppositions and stationary dates.</p>            <details><summary>File details</summary><div class="file-details">
+              <code data-filename>astronomical_phenomena.csv</code>
+              <p><strong>Published columns</strong></p>
+              <p data-fields>datetime_local, category, target, event, value, visibility, altitude_deg, details</p>
+            </div></details>
+          </div>
+          <span class="records"><span data-records>32</span><small> records</small></span>
+          <span class="bytes">4.9 kB</span>
+          <a aria-label="Download Eclipses and planetary phenomena (CSV)" class="file-link" href="astronomical_phenomena.csv" download>CSV <span aria-hidden="true">↓</span></a>
+        </article>
+        <article class="data-row" data-format="csv" data-group="events-and-targets">
+          <div class="dataset-copy">
+            <h4>Comet opportunities</h4>
+<p>Comet calculations, including unavailable query results.</p>            <details><summary>File details</summary><div class="file-details">
+              <code data-filename>comets.csv</code>
+              <p><strong>Published columns</strong></p>
+              <p data-fields>target, best_datetime_utc, best_datetime_local, best_altitude_deg, best_apmag, solar_elong_deg, score, rating, amateur_chaseable, source, calc_status, magnitude_note</p>
+            </div></details>
+          </div>
+          <span class="records"><span data-records>61</span><small> records</small></span>
+          <span class="bytes">8.3 kB</span>
+          <a aria-label="Download Comet opportunities (CSV)" class="file-link" href="comets.csv" download>CSV <span aria-hidden="true">↓</span></a>
+        </article>
+        <article class="data-row" data-format="csv" data-group="events-and-targets">
+          <div class="dataset-copy">
+            <h4>Conjunctions</h4>
+<p>Computed close approaches and conjunction circumstances.</p>            <details><summary>File details</summary><div class="file-details">
+              <code data-filename>conjunctions.csv</code>
+              <p><strong>Published columns</strong></p>
+              <p data-fields>date_local, event_type, primary_body, secondary_body, separation_deg, event_time_local, alt_primary_deg, alt_secondary_deg, sun_altitude_deg, solar_elong_deg, moon_illumination_fraction, visibility_rating, score, is_solar_transit, safety_note</p>
+            </div></details>
+          </div>
+          <span class="records"><span data-records>133</span><small> records</small></span>
+          <span class="bytes">21.9 kB</span>
+          <a aria-label="Download Conjunctions (CSV)" class="file-link" href="conjunctions.csv" download>CSV <span aria-hidden="true">↓</span></a>
+        </article>
+        <article class="data-row" data-format="csv" data-group="events-and-targets">
+          <div class="dataset-copy">
+            <h4>Lunar occultations</h4>
+<p>Site-specific disappearance and reappearance predictions.</p>            <details><summary>File details</summary><div class="file-details">
+              <code data-filename>lunar_occultations.csv</code>
+              <p><strong>Published columns</strong></p>
+              <p data-fields>datetime_local, target, target_mag, moon_altitude_deg, limb, event_type, is_planetary, score</p>
+            </div></details>
+          </div>
+          <span class="records"><span data-records>628</span><small> records</small></span>
+          <span class="bytes">64.1 kB</span>
+          <a aria-label="Download Lunar occultations (CSV)" class="file-link" href="lunar_occultations.csv" download>CSV <span aria-hidden="true">↓</span></a>
+        </article>
+        <article class="data-row" data-format="csv" data-group="events-and-targets">
+          <div class="dataset-copy">
+            <h4>Meteor showers</h4>
+<p>Meteor shower peaks and local observing conditions.</p>            <details><summary>File details</summary><div class="file-details">
+              <code data-filename>meteor_showers.csv</code>
+              <p><strong>Published columns</strong></p>
+              <p data-fields>id, name, peak_date_local, radiant_alt_peak_deg, radiant_alt_predawn_deg, moon_illumination_fraction, zhr, score, rating, notes</p>
+            </div></details>
+          </div>
+          <span class="records"><span data-records>5</span><small> records</small></span>
+          <span class="bytes">663 Bytes</span>
+          <a aria-label="Download Meteor showers (CSV)" class="file-link" href="meteor_showers.csv" download>CSV <span aria-hidden="true">↓</span></a>
+        </article>
+        <article class="data-row" data-format="csv" data-group="events-and-targets">
+          <div class="dataset-copy">
+            <h4>Minor planet opportunities</h4>
+<p>Ranked minor-planet opportunities.</p>            <details><summary>File details</summary><div class="file-details">
+              <code data-filename>minor_planets.csv</code>
+              <p><strong>Published columns</strong></p>
+              <p data-fields>target, best_datetime_utc, best_datetime_local, best_altitude_deg, best_apmag, solar_elong_deg, score, rating</p>
+            </div></details>
+          </div>
+          <span class="records"><span data-records>6</span><small> records</small></span>
+          <span class="bytes">565 Bytes</span>
+          <a aria-label="Download Minor planet opportunities (CSV)" class="file-link" href="minor_planets.csv" download>CSV <span aria-hidden="true">↓</span></a>
+        </article>
+      </section>
+      <section class="data-group" id="data-planner-datasets" data-category="planner-datasets">
+<span id="data-supporting-and-provenance"></span>        <h3>Planner datasets</h3>
+        <article class="data-row" data-format="json" data-group="planner-datasets">
+          <div class="dataset-copy">
+            <h4>Planetary night tracks</h4>
+<p>Sample columns are defined in the planetary nights index.</p>            <details><summary>File details</summary><div class="file-details">
+              <code data-filename>planetary-nights-01.json.gz</code>
+              <p><strong>Published fields</strong></p>
+              <p data-fields>start_utc, step_seconds, common_fields, planet_fields, time_fields, times, common, planets, events, intervals</p>
+            </div></details>
+            <label class="shard-pick">Month <select data-shard aria-label="Planetary night tracks month" disabled>
+<option value="0">January</option><option value="1">February</option><option value="2">March</option><option value="3">April</option><option value="4">May</option><option value="5">June</option><option value="6">July</option><option value="7">August</option><option value="8">September</option><option value="9">October</option><option value="10">November</option><option value="11">December</option>            </select></label>
+            <script type="application/json">[{"bytes": 1620637, "count": 870, "fields": ["start_utc", "step_seconds", "common_fields", "planet_fields", "time_fields", "times", "common", "planets", "events", "intervals"], "filename": "planetary-nights-01.json.gz", "format": "JSON.gz", "month": "January"}, {"bytes": 1464254, "count": 784, "fields": ["start_utc", "step_seconds", "common_fields", "planet_fields", "time_fields", "times", "common", "planets", "events", "intervals"], "filename": "planetary-nights-02.json.gz", "format": "JSON.gz", "month": "February"}, {"bytes": 1615109, "count": 871, "fields": ["start_utc", "step_seconds", "common_fields", "planet_fields", "time_fields", "times", "common", "planets", "events", "intervals"], "filename": "planetary-nights-03.json.gz", "format": "JSON.gz", "month": "March"}, {"bytes": 1571138, "count": 842, "fields": ["start_utc", "step_seconds", "common_fields", "planet_fields", "time_fields", "times", "common", "planets", "events", "intervals"], "filename": "planetary-nights-04.json.gz", "format": "JSON.gz", "month": "April"}, {"bytes": 1607439, "count": 870, "fields": ["start_utc", "step_seconds", "common_fields", "planet_fields", "time_fields", "times", "common", "planets", "events", "intervals"], "filename": "planetary-nights-05.json.gz", "format": "JSON.gz", "month": "May"}, {"bytes": 1567552, "count": 845, "fields": ["start_utc", "step_seconds", "common_fields", "planet_fields", "time_fields", "times", "common", "planets", "events", "intervals"], "filename": "planetary-nights-06.json.gz", "format": "JSON.gz", "month": "June"}, {"bytes": 1617607, "count": 867, "fields": ["start_utc", "step_seconds", "common_fields", "planet_fields", "time_fields", "times", "common", "planets", "events", "intervals"], "filename": "planetary-nights-07.json.gz", "format": "JSON.gz", "month": "July"}, {"bytes": 1607213, "count": 867, "fields": ["start_utc", "step_seconds", "common_fields", "planet_fields", "time_fields", "times", "common", "planets", "events", "intervals"], "filename": "planetary-nights-08.json.gz", "format": "JSON.gz", "month": "August"}, {"bytes": 1547582, "count": 842, "fields": ["start_utc", "step_seconds", "common_fields", "planet_fields", "time_fields", "times", "common", "planets", "events", "intervals"], "filename": "planetary-nights-09.json.gz", "format": "JSON.gz", "month": "September"}, {"bytes": 1611326, "count": 870, "fields": ["start_utc", "step_seconds", "common_fields", "planet_fields", "time_fields", "times", "common", "planets", "events", "intervals"], "filename": "planetary-nights-10.json.gz", "format": "JSON.gz", "month": "October"}, {"bytes": 1560404, "count": 838, "fields": ["start_utc", "step_seconds", "common_fields", "planet_fields", "time_fields", "times", "common", "planets", "events", "intervals"], "filename": "planetary-nights-11.json.gz", "format": "JSON.gz", "month": "November"}, {"bytes": 1613582, "count": 868, "fields": ["start_utc", "step_seconds", "common_fields", "planet_fields", "time_fields", "times", "common", "planets", "events", "intervals"], "filename": "planetary-nights-12.json.gz", "format": "JSON.gz", "month": "December"}]</script>
+            <noscript><ul><li><a href="planetary-nights-01.json.gz" download>January JSON.gz</a></li><li><a href="planetary-nights-02.json.gz" download>February JSON.gz</a></li><li><a href="planetary-nights-03.json.gz" download>March JSON.gz</a></li><li><a href="planetary-nights-04.json.gz" download>April JSON.gz</a></li><li><a href="planetary-nights-05.json.gz" download>May JSON.gz</a></li><li><a href="planetary-nights-06.json.gz" download>June JSON.gz</a></li><li><a href="planetary-nights-07.json.gz" download>July JSON.gz</a></li><li><a href="planetary-nights-08.json.gz" download>August JSON.gz</a></li><li><a href="planetary-nights-09.json.gz" download>September JSON.gz</a></li><li><a href="planetary-nights-10.json.gz" download>October JSON.gz</a></li><li><a href="planetary-nights-11.json.gz" download>November JSON.gz</a></li><li><a href="planetary-nights-12.json.gz" download>December JSON.gz</a></li></ul></noscript>
+          </div>
+          <span class="records"><span data-records>870</span><small> records</small></span>
+          <span class="bytes">1.6 MB</span>
+          <a aria-label="Download Planetary night tracks, January (JSON.gz)" class="file-link" href="planetary-nights-01.json.gz" download>JSON.gz <span aria-hidden="true">↓</span></a>
+        </article>
+        <article class="data-row" data-format="json" data-group="planner-datasets">
+          <div class="dataset-copy">
+            <h4>Jupiter satellite tracks</h4>
+<p>Parent and satellite sample columns are defined in the satellite systems index.</p>            <details><summary>File details</summary><div class="file-details">
+              <code data-filename>satellite-jupiter-01.json.gz</code>
+              <p><strong>Published fields</strong></p>
+              <p data-fields>start_utc, step_seconds, parent, moons</p>
+            </div></details>
+            <label class="shard-pick">Month <select data-shard aria-label="Jupiter satellite tracks month" disabled>
+<option value="0">January</option><option value="1">February</option><option value="2">March</option><option value="3">April</option><option value="4">May</option><option value="5">June</option><option value="6">July</option><option value="7">August</option><option value="8">September</option><option value="9">October</option><option value="10">November</option><option value="11">December</option>            </select></label>
+            <script type="application/json">[{"bytes": 887160, "count": 4465, "fields": ["start_utc", "step_seconds", "parent", "moons"], "filename": "satellite-jupiter-01.json.gz", "format": "JSON.gz", "month": "January"}, {"bytes": 798307, "count": 4033, "fields": ["start_utc", "step_seconds", "parent", "moons"], "filename": "satellite-jupiter-02.json.gz", "format": "JSON.gz", "month": "February"}, {"bytes": 892639, "count": 4465, "fields": ["start_utc", "step_seconds", "parent", "moons"], "filename": "satellite-jupiter-03.json.gz", "format": "JSON.gz", "month": "March"}, {"bytes": 859092, "count": 4327, "fields": ["start_utc", "step_seconds", "parent", "moons"], "filename": "satellite-jupiter-04.json.gz", "format": "JSON.gz", "month": "April"}, {"bytes": 890442, "count": 4465, "fields": ["start_utc", "step_seconds", "parent", "moons"], "filename": "satellite-jupiter-05.json.gz", "format": "JSON.gz", "month": "May"}, {"bytes": 862767, "count": 4321, "fields": ["start_utc", "step_seconds", "parent", "moons"], "filename": "satellite-jupiter-06.json.gz", "format": "JSON.gz", "month": "June"}, {"bytes": 883173, "count": 4465, "fields": ["start_utc", "step_seconds", "parent", "moons"], "filename": "satellite-jupiter-07.json.gz", "format": "JSON.gz", "month": "July"}, {"bytes": 870340, "count": 4465, "fields": ["start_utc", "step_seconds", "parent", "moons"], "filename": "satellite-jupiter-08.json.gz", "format": "JSON.gz", "month": "August"}, {"bytes": 843327, "count": 4321, "fields": ["start_utc", "step_seconds", "parent", "moons"], "filename": "satellite-jupiter-09.json.gz", "format": "JSON.gz", "month": "September"}, {"bytes": 881386, "count": 4459, "fields": ["start_utc", "step_seconds", "parent", "moons"], "filename": "satellite-jupiter-10.json.gz", "format": "JSON.gz", "month": "October"}, {"bytes": 856792, "count": 4321, "fields": ["start_utc", "step_seconds", "parent", "moons"], "filename": "satellite-jupiter-11.json.gz", "format": "JSON.gz", "month": "November"}, {"bytes": 882066, "count": 4465, "fields": ["start_utc", "step_seconds", "parent", "moons"], "filename": "satellite-jupiter-12.json.gz", "format": "JSON.gz", "month": "December"}]</script>
+            <noscript><ul><li><a href="satellite-jupiter-01.json.gz" download>January JSON.gz</a></li><li><a href="satellite-jupiter-02.json.gz" download>February JSON.gz</a></li><li><a href="satellite-jupiter-03.json.gz" download>March JSON.gz</a></li><li><a href="satellite-jupiter-04.json.gz" download>April JSON.gz</a></li><li><a href="satellite-jupiter-05.json.gz" download>May JSON.gz</a></li><li><a href="satellite-jupiter-06.json.gz" download>June JSON.gz</a></li><li><a href="satellite-jupiter-07.json.gz" download>July JSON.gz</a></li><li><a href="satellite-jupiter-08.json.gz" download>August JSON.gz</a></li><li><a href="satellite-jupiter-09.json.gz" download>September JSON.gz</a></li><li><a href="satellite-jupiter-10.json.gz" download>October JSON.gz</a></li><li><a href="satellite-jupiter-11.json.gz" download>November JSON.gz</a></li><li><a href="satellite-jupiter-12.json.gz" download>December JSON.gz</a></li></ul></noscript>
+          </div>
+          <span class="records"><span data-records>4,465</span><small> records</small></span>
+          <span class="bytes">887.2 kB</span>
+          <a aria-label="Download Jupiter satellite tracks, January (JSON.gz)" class="file-link" href="satellite-jupiter-01.json.gz" download>JSON.gz <span aria-hidden="true">↓</span></a>
+        </article>
+        <article class="data-row" data-format="json" data-group="planner-datasets">
+          <div class="dataset-copy">
+            <h4>Saturn satellite tracks</h4>
+<p>Parent and satellite sample columns are defined in the satellite systems index.</p>            <details><summary>File details</summary><div class="file-details">
+              <code data-filename>satellite-saturn-01.json.gz</code>
+              <p><strong>Published fields</strong></p>
+              <p data-fields>start_utc, step_seconds, parent, moons</p>
+            </div></details>
+            <label class="shard-pick">Month <select data-shard aria-label="Saturn satellite tracks month" disabled>
+<option value="0">January</option><option value="1">February</option><option value="2">March</option><option value="3">April</option><option value="4">May</option><option value="5">June</option><option value="6">July</option><option value="7">August</option><option value="8">September</option><option value="9">October</option><option value="10">November</option><option value="11">December</option>            </select></label>
+            <script type="application/json">[{"bytes": 1099089, "count": 4465, "fields": ["start_utc", "step_seconds", "parent", "moons"], "filename": "satellite-saturn-01.json.gz", "format": "JSON.gz", "month": "January"}, {"bytes": 992109, "count": 4033, "fields": ["start_utc", "step_seconds", "parent", "moons"], "filename": "satellite-saturn-02.json.gz", "format": "JSON.gz", "month": "February"}, {"bytes": 1075362, "count": 4465, "fields": ["start_utc", "step_seconds", "parent", "moons"], "filename": "satellite-saturn-03.json.gz", "format": "JSON.gz", "month": "March"}, {"bytes": 1021266, "count": 4327, "fields": ["start_utc", "step_seconds", "parent", "moons"], "filename": "satellite-saturn-04.json.gz", "format": "JSON.gz", "month": "April"}, {"bytes": 1093562, "count": 4465, "fields": ["start_utc", "step_seconds", "parent", "moons"], "filename": "satellite-saturn-05.json.gz", "format": "JSON.gz", "month": "May"}, {"bytes": 1071277, "count": 4321, "fields": ["start_utc", "step_seconds", "parent", "moons"], "filename": "satellite-saturn-06.json.gz", "format": "JSON.gz", "month": "June"}, {"bytes": 1099071, "count": 4465, "fields": ["start_utc", "step_seconds", "parent", "moons"], "filename": "satellite-saturn-07.json.gz", "format": "JSON.gz", "month": "July"}, {"bytes": 1101522, "count": 4465, "fields": ["start_utc", "step_seconds", "parent", "moons"], "filename": "satellite-saturn-08.json.gz", "format": "JSON.gz", "month": "August"}, {"bytes": 1064444, "count": 4321, "fields": ["start_utc", "step_seconds", "parent", "moons"], "filename": "satellite-saturn-09.json.gz", "format": "JSON.gz", "month": "September"}, {"bytes": 1065362, "count": 4459, "fields": ["start_utc", "step_seconds", "parent", "moons"], "filename": "satellite-saturn-10.json.gz", "format": "JSON.gz", "month": "October"}, {"bytes": 1061454, "count": 4321, "fields": ["start_utc", "step_seconds", "parent", "moons"], "filename": "satellite-saturn-11.json.gz", "format": "JSON.gz", "month": "November"}, {"bytes": 1099355, "count": 4465, "fields": ["start_utc", "step_seconds", "parent", "moons"], "filename": "satellite-saturn-12.json.gz", "format": "JSON.gz", "month": "December"}]</script>
+            <noscript><ul><li><a href="satellite-saturn-01.json.gz" download>January JSON.gz</a></li><li><a href="satellite-saturn-02.json.gz" download>February JSON.gz</a></li><li><a href="satellite-saturn-03.json.gz" download>March JSON.gz</a></li><li><a href="satellite-saturn-04.json.gz" download>April JSON.gz</a></li><li><a href="satellite-saturn-05.json.gz" download>May JSON.gz</a></li><li><a href="satellite-saturn-06.json.gz" download>June JSON.gz</a></li><li><a href="satellite-saturn-07.json.gz" download>July JSON.gz</a></li><li><a href="satellite-saturn-08.json.gz" download>August JSON.gz</a></li><li><a href="satellite-saturn-09.json.gz" download>September JSON.gz</a></li><li><a href="satellite-saturn-10.json.gz" download>October JSON.gz</a></li><li><a href="satellite-saturn-11.json.gz" download>November JSON.gz</a></li><li><a href="satellite-saturn-12.json.gz" download>December JSON.gz</a></li></ul></noscript>
+          </div>
+          <span class="records"><span data-records>4,465</span><small> records</small></span>
+          <span class="bytes">1.1 MB</span>
+          <a aria-label="Download Saturn satellite tracks, January (JSON.gz)" class="file-link" href="satellite-saturn-01.json.gz" download>JSON.gz <span aria-hidden="true">↓</span></a>
+        </article>
+        <article class="data-row" data-format="json" data-group="planner-datasets">
+          <div class="dataset-copy">
+            <h4>Regional Today night summaries</h4>
+<p>Keyed by local evening date. Includes twilight, darkness, Moon information, and planetary and Galactic Centre windows. Instants use Unix milliseconds.</p>            <details><summary>File details</summary><div class="file-details">
+              <code data-filename>today/2027-01.json</code>
+              <p><strong>Published fields</strong></p>
+              <p data-fields>span, plot, dusk, dawn, dark, moonFree, moonEvents, phase, gc, planets, gcAvailable</p>
+            </div></details>
+            <label class="shard-pick">Month <select data-shard aria-label="Regional Today night summaries month" disabled>
+<option value="0">January</option><option value="1">February</option><option value="2">March</option><option value="3">April</option><option value="4">May</option><option value="5">June</option><option value="6">July</option><option value="7">August</option><option value="8">September</option><option value="9">October</option><option value="10">November</option><option value="11">December</option>            </select></label>
+            <script type="application/json">[{"bytes": 21750, "count": 31, "fields": ["span", "plot", "dusk", "dawn", "dark", "moonFree", "moonEvents", "phase", "gc", "planets", "gcAvailable"], "filename": "today/2027-01.json", "format": "JSON", "month": "January"}, {"bytes": 20738, "count": 28, "fields": ["span", "plot", "dusk", "dawn", "dark", "moonFree", "moonEvents", "phase", "gc", "planets", "gcAvailable"], "filename": "today/2027-02.json", "format": "JSON", "month": "February"}, {"bytes": 22783, "count": 31, "fields": ["span", "plot", "dusk", "dawn", "dark", "moonFree", "moonEvents", "phase", "gc", "planets", "gcAvailable"], "filename": "today/2027-03.json", "format": "JSON", "month": "March"}, {"bytes": 22236, "count": 30, "fields": ["span", "plot", "dusk", "dawn", "dark", "moonFree", "moonEvents", "phase", "gc", "planets", "gcAvailable"], "filename": "today/2027-04.json", "format": "JSON", "month": "April"}, {"bytes": 23017, "count": 31, "fields": ["span", "plot", "dusk", "dawn", "dark", "moonFree", "moonEvents", "phase", "gc", "planets", "gcAvailable"], "filename": "today/2027-05.json", "format": "JSON", "month": "May"}, {"bytes": 22656, "count": 30, "fields": ["span", "plot", "dusk", "dawn", "dark", "moonFree", "moonEvents", "phase", "gc", "planets", "gcAvailable"], "filename": "today/2027-06.json", "format": "JSON", "month": "June"}, {"bytes": 23146, "count": 31, "fields": ["span", "plot", "dusk", "dawn", "dark", "moonFree", "moonEvents", "phase", "gc", "planets", "gcAvailable"], "filename": "today/2027-07.json", "format": "JSON", "month": "July"}, {"bytes": 22280, "count": 31, "fields": ["span", "plot", "dusk", "dawn", "dark", "moonFree", "moonEvents", "phase", "gc", "planets", "gcAvailable"], "filename": "today/2027-08.json", "format": "JSON", "month": "August"}, {"bytes": 21958, "count": 30, "fields": ["span", "plot", "dusk", "dawn", "dark", "moonFree", "moonEvents", "phase", "gc", "planets", "gcAvailable"], "filename": "today/2027-09.json", "format": "JSON", "month": "September"}, {"bytes": 22904, "count": 31, "fields": ["span", "plot", "dusk", "dawn", "dark", "moonFree", "moonEvents", "phase", "gc", "planets", "gcAvailable"], "filename": "today/2027-10.json", "format": "JSON", "month": "October"}, {"bytes": 21278, "count": 30, "fields": ["span", "plot", "dusk", "dawn", "dark", "moonFree", "moonEvents", "phase", "gc", "planets", "gcAvailable"], "filename": "today/2027-11.json", "format": "JSON", "month": "November"}, {"bytes": 21547, "count": 31, "fields": ["span", "plot", "dusk", "dawn", "dark", "moonFree", "moonEvents", "phase", "gc", "planets", "gcAvailable"], "filename": "today/2027-12.json", "format": "JSON", "month": "December"}]</script>
+            <noscript><ul><li><a href="today/2027-01.json" download>January JSON</a></li><li><a href="today/2027-02.json" download>February JSON</a></li><li><a href="today/2027-03.json" download>March JSON</a></li><li><a href="today/2027-04.json" download>April JSON</a></li><li><a href="today/2027-05.json" download>May JSON</a></li><li><a href="today/2027-06.json" download>June JSON</a></li><li><a href="today/2027-07.json" download>July JSON</a></li><li><a href="today/2027-08.json" download>August JSON</a></li><li><a href="today/2027-09.json" download>September JSON</a></li><li><a href="today/2027-10.json" download>October JSON</a></li><li><a href="today/2027-11.json" download>November JSON</a></li><li><a href="today/2027-12.json" download>December JSON</a></li></ul></noscript>
+          </div>
+          <span class="records"><span data-records>31</span><small> records</small></span>
+          <span class="bytes">21.8 kB</span>
+          <a aria-label="Download Regional Today night summaries, January (JSON)" class="file-link" href="today/2027-01.json" download>JSON <span aria-hidden="true">↓</span></a>
+        </article>
+        <article class="data-row" data-format="json" data-group="planner-datasets">
+          <div class="dataset-copy">
+            <h4>Galactic centre policy</h4>
+<p>Observing thresholds, window ranking and lunar policy.</p>            <details><summary>File details</summary><div class="file-details">
+              <code data-filename>galactic_centre_policy.json</code>
+              <p><strong>Published fields</strong></p>
+              <p data-fields>excellent_altitude, lunar_policy, maximum_illumination, minimum_dark_minutes, moon_horizon, sun_altitude, useful_altitude</p>
+            </div></details>
+          </div>
+          <span class="records"><span data-records>–</span><small> records</small></span>
+          <span class="bytes">217 Bytes</span>
+          <a aria-label="Download Galactic centre policy (JSON)" class="file-link" href="galactic_centre_policy.json" download>JSON <span aria-hidden="true">↓</span></a>
+        </article>
+        <article class="data-row" data-format="json" data-group="planner-datasets">
+          <div class="dataset-copy">
+            <h4>Jupiter grs</h4>
+<p>System II model, validity period, central-meridian crossings and viewing intervals.</p>            <details><summary>File details</summary><div class="file-details">
+              <code data-filename>jupiter-grs.json.gz</code>
+              <p><strong>Published fields</strong></p>
+              <p data-fields>schema, site, year, timezone, status, model, model_sha256, rotation_source, track_fields, start_utc, step_seconds, track, events, intervals</p>
+            </div></details>
+          </div>
+          <span class="records"><span data-records>365</span><small> records</small></span>
+          <span class="bytes">941.4 kB</span>
+          <a aria-label="Download Jupiter grs (JSON.gz)" class="file-link" href="jupiter-grs.json.gz" download>JSON.gz <span aria-hidden="true">↓</span></a>
+        </article>
+        <article class="data-row" data-format="json" data-group="planner-datasets">
+          <div class="dataset-copy">
+            <h4>Planetary nights index</h4>
+<p>Edition, cadence, observing criteria and nightly summary fields.</p>            <details><summary>File details</summary><div class="file-details">
+              <code data-filename>planetary-nights-index.json.gz</code>
+              <p><strong>Published fields</strong></p>
+              <p data-fields>schema, year, site, timezone, criteria, summary_fields, summaries, months, model</p>
+            </div></details>
+          </div>
+          <span class="records"><span data-records>2,555</span><small> records</small></span>
+          <span class="bytes">171.7 kB</span>
+          <a aria-label="Download Planetary nights index (JSON.gz)" class="file-link" href="planetary-nights-index.json.gz" download>JSON.gz <span aria-hidden="true">↓</span></a>
+        </article>
+        <article class="data-row" data-format="json" data-group="planner-datasets">
+          <div class="dataset-copy">
+            <h4>Satellite events</h4>
+<p>Event field names and event intervals.</p>            <details><summary>File details</summary><div class="file-details">
+              <code data-filename>satellite-events.json.gz</code>
+              <p><strong>Published fields</strong></p>
+              <p data-fields>fields, events</p>
+            </div></details>
+          </div>
+          <span class="records"><span data-records>3,366</span><small> records</small></span>
+          <span class="bytes">155.6 kB</span>
+          <a aria-label="Download Satellite events (JSON.gz)" class="file-link" href="satellite-events.json.gz" download>JSON.gz <span aria-hidden="true">↓</span></a>
+        </article>
+        <article class="data-row" data-format="json" data-group="planner-datasets">
+          <div class="dataset-copy">
+            <h4>Satellite systems</h4>
+<p>System definitions, sample fields, units and monthly file names.</p>            <details><summary>File details</summary><div class="file-details">
+              <code data-filename>satellite-systems.json</code>
+              <p><strong>Published fields</strong></p>
+              <p data-fields>axes, cadence_seconds, contact_bracket_seconds, frame, geometry, interpolation, saturn_ring_radius_source, schema, shadow_model, site, systems, timezone, unsupported, year</p>
+            </div></details>
+          </div>
+          <span class="records"><span data-records>–</span><small> records</small></span>
+          <span class="bytes">45.8 kB</span>
+          <a aria-label="Download Satellite systems (JSON)" class="file-link" href="satellite-systems.json" download>JSON <span aria-hidden="true">↓</span></a>
+        </article>
+      </section>
+      <p hidden id="empty">No datasets match these filters.</p>
     </div>
   </div>
-  <figure class="editorial-hero__art" aria-hidden="true">
-    <img class="theme-art theme-art--light" src="../assets/art/heroes/southern-tasmania-light.webp" width="1440" height="480" alt="" fetchpriority="high">
-    <img class="theme-art theme-art--dark" src="../assets/art/heroes/southern-tasmania-dark.webp" width="1440" height="480" alt="" fetchpriority="high">
-  </figure>
-</header>
-    <nav class="dataset-group-nav" aria-label="Dataset groups">
-<a href="#data-night-planning">Night planning</a><a href="#data-deep-sky">Deep sky</a><a href="#data-planets-and-satellites">Planets and satellites</a><a href="#data-events-and-targets">Events and targets</a><a href="#data-supporting-and-provenance">Supporting and provenance</a>    </nav>
-
-    <div class="dataset-catalogue" id="dataset-catalogue">
-        <section class="dataset-library dataset-group-row" id="data-night-planning" aria-labelledby="data-group-1">
-          <header class="dataset-group-heading">
-            <span class="dataset-group-art" aria-hidden="true"><img class="theme-art theme-art--light" src="../assets/art/sun-light.webp" alt=""><img class="theme-art theme-art--dark" src="../assets/art/sun-dark.webp" alt=""></span>
-            <div><h2 id="data-group-1">Night planning</h2></div>
-          </header>
-          <div class="dataset-row-list">
-              <article class="dataset-row">
-                <p class="row-count">166109 records</p>
-                <div><h3>Rise, transit and set events</h3><p>Sun, Moon, planet and bright-star rise, upper-transit and set events.</p><details><summary>File details</summary><dl><div><dt>Filename</dt><dd><code>daily_ephemeris.csv.gz</code></dd></div><div><dt>Columns</dt><dd>Local date, Object class, Object id, Object name, Magnitude, Event type, Event time utc, Event time local, Azimuth deg, Altitude deg, Horizon state, Calculation basis</dd></div></dl></details></div>
-                <a class="download-link" href="daily_ephemeris.csv.gz" download>Download gzip <span aria-hidden="true">↓</span></a>
-              </article>
-              <article class="dataset-row">
-                <p class="row-count">268 records</p>
-                <div><h3>Low-Moon dark periods</h3><p>Darkness intervals that satisfy the edition’s lunar observing policy.</p><details><summary>File details</summary><dl><div><dt>Filename</dt><dd><code>moon_dark_windows.csv</code></dd></div><div><dt>Columns</dt><dd>Date, Start local, End local, Duration minutes, Start utc, End utc, Moon illumination, Lunar policy</dd></div></dl></details></div>
-                <a class="download-link" href="moon_dark_windows.csv" download>Download CSV <span aria-hidden="true">↓</span></a>
-              </article>
-              <article class="dataset-row">
-                <p class="row-count">365 records</p>
-                <div><h3>Moon phase and illumination</h3><p>Daily lunar phase index and illuminated fraction.</p><details><summary>File details</summary><dl><div><dt>Filename</dt><dd><code>moon_phase.csv</code></dd></div><div><dt>Columns</dt><dd>Date, Moon phase index, Moon illumination</dd></div></dl></details></div>
-                <a class="download-link" href="moon_phase.csv" download>Download CSV <span aria-hidden="true">↓</span></a>
-              </article>
-              <article class="dataset-row">
-                <p class="row-count">365 records</p>
-                <div><h3>Moonrise and moonset</h3><p>Local Moon rise and set times.</p><details><summary>File details</summary><dl><div><dt>Filename</dt><dd><code>moonrise_moonset.csv</code></dd></div><div><dt>Columns</dt><dd>Date, Moonrise local, Moonset local</dd></div></dl></details></div>
-                <a class="download-link" href="moonrise_moonset.csv" download>Download CSV <span aria-hidden="true">↓</span></a>
-              </article>
-              <article class="dataset-row">
-                <p class="row-count">365 records</p>
-                <div><h3>Darkness intervals</h3><p>Darkness intervals at the edition’s configured solar altitude.</p><details><summary>File details</summary><dl><div><dt>Filename</dt><dd><code>solar_dark_windows.csv</code></dd></div><div><dt>Columns</dt><dd>Date, Start local, End local, Duration minutes, Start utc, End utc</dd></div></dl></details></div>
-                <a class="download-link" href="solar_dark_windows.csv" download>Download CSV <span aria-hidden="true">↓</span></a>
-              </article>
-              <article class="dataset-row">
-                <p class="row-count">365 records</p>
-                <div><h3>Sun and twilight</h3><p>Civil, nautical and astronomical twilight, including the following dawn.</p><details><summary>File details</summary><dl><div><dt>Filename</dt><dd><code>sun_twilight.csv</code></dd></div><div><dt>Columns</dt><dd>Date, Dusk astronomical local, Dawn astronomical local, Following dawn astronomical local, Dusk civil local, Dawn civil local, Following dawn civil local, Dusk nautical local, Dawn nautical local, Following dawn nautical local</dd></div></dl></details></div>
-                <a class="download-link" href="sun_twilight.csv" download>Download CSV <span aria-hidden="true">↓</span></a>
-              </article>
-          </div>
-        </section>
-        <section class="dataset-library dataset-group-row" id="data-deep-sky" aria-labelledby="data-group-2">
-          <header class="dataset-group-heading">
-            <span class="dataset-group-art" aria-hidden="true"><img class="theme-art theme-art--light" src="../assets/art/galaxy-light.webp" alt=""><img class="theme-art theme-art--dark" src="../assets/art/galaxy-dark.webp" alt=""></span>
-            <div><h2 id="data-group-2">Deep sky</h2></div>
-          </header>
-          <div class="dataset-row-list">
-              <article class="dataset-row">
-                <p class="row-count">9859 records</p>
-                <div><h3>Galactic Centre events and crossings</h3><p>Refined crossings, transits and extrema for this location.</p><details><summary>File details</summary><dl><div><dt>Filename</dt><dd><code>galactic_centre_events.csv</code></dd></div><div><dt>Columns</dt><dd>Observing date, Event, Field, Direction, Threshold, Timestamp utc, Timestamp local, Value</dd></div></dl></details></div>
-                <a class="download-link" href="galactic_centre_events.csv" download>Download CSV <span aria-hidden="true">↓</span></a>
-              </article>
-              <article class="dataset-row">
-                <p class="row-count">526321 records</p>
-                <div><h3>Galactic Centre minute samples</h3><p>One-minute Sun, Moon and Galactic Centre circumstances.</p><details><summary>File details</summary><dl><div><dt>Filename</dt><dd><code>galactic_centre_samples.csv.gz</code></dd></div><div><dt>Columns</dt><dd>Timestamp utc, Timestamp local, Observing date, Sun altitude deg, Moon altitude deg, Moon azimuth deg, Moon illumination, Galactic centre altitude deg, Galactic centre azimuth deg, Moon gc separation deg</dd></div></dl></details></div>
-                <a class="download-link" href="galactic_centre_samples.csv.gz" download>Download gzip <span aria-hidden="true">↓</span></a>
-              </article>
-              <article class="dataset-row">
-                <p class="row-count">10 records</p>
-                <div><h3>Milky Way monthly summary</h3><p>Monthly Milky Way opportunity totals and maxima.</p><details><summary>File details</summary><dl><div><dt>Filename</dt><dd><code>milky_way_monthly_summary.csv</code></dd></div><div><dt>Columns</dt><dd>Month, Window count, Excellent count, Best altitude deg, Excellent altitude count</dd></div></dl></details></div>
-                <a class="download-link" href="milky_way_monthly_summary.csv" download>Download CSV <span aria-hidden="true">↓</span></a>
-              </article>
-              <article class="dataset-row">
-                <p class="row-count">188 records</p>
-                <div><h3>Milky Way core visibility</h3><p>Computed Milky Way core observing windows.</p><details><summary>File details</summary><dl><div><dt>Filename</dt><dd><code>milky_way_windows.csv</code></dd></div><div><dt>Columns</dt><dd>Date, Start local, End local, Duration minutes, Start utc, End utc, Max altitude deg, Quality, Rating, Lunar policy, Maximum utc, Maximum local, Start azimuth deg, End azimuth deg, Moon altitude at peak deg, Moon illumination at peak, Moon gc separation at peak deg</dd></div></dl></details></div>
-                <a class="download-link" href="milky_way_windows.csv" download>Download CSV <span aria-hidden="true">↓</span></a>
-              </article>
-          </div>
-        </section>
-        <section class="dataset-library dataset-group-row" id="data-planets-and-satellites" aria-labelledby="data-group-3">
-          <header class="dataset-group-heading">
-            <span class="dataset-group-art" aria-hidden="true"><img class="theme-art theme-art--light" src="../assets/art/planet-light.webp" alt=""><img class="theme-art theme-art--dark" src="../assets/art/planet-dark.webp" alt=""></span>
-            <div><h2 id="data-group-3">Planets and satellites</h2></div>
-          </header>
-          <div class="dataset-row-list">
-              <article class="dataset-row">
-                <p class="row-count">16420 records</p>
-                <div><h3>Jupiter moon offsets</h3><p>Jupiter satellite positions at sampled times.</p><details><summary>File details</summary><dl><div><dt>Filename</dt><dd><code>jupiter_moons.csv</code></dd></div><div><dt>Columns</dt><dd>System, Date, UTC date and time, Local date and time, Moon, Dra arcsec, Ddec arcsec</dd></div></dl></details></div>
-                <a class="download-link" href="jupiter_moons.csv" download>Download CSV <span aria-hidden="true">↓</span></a>
-              </article>
-              <article class="dataset-row">
-                <p class="row-count">2555 records</p>
-                <div><h3>Daily planet visibility</h3><p>Daily planet visibility calculations.</p><details><summary>File details</summary><dl><div><dt>Filename</dt><dd><code>planet_visibility_daily.csv</code></dd></div><div><dt>Columns</dt><dd>Date, Planet, Best time local, Max altitude deg, Solar elong deg, Twilight best time local, Twilight max altitude deg, Visibility rating, Observation period, Sun altitude deg, All day best time local, All day max altitude deg</dd></div></dl></details></div>
-                <a class="download-link" href="planet_visibility_daily.csv" download>Download CSV <span aria-hidden="true">↓</span></a>
-              </article>
-              <article class="dataset-row">
-                <p class="row-count">84 records</p>
-                <div><h3>Monthly planet visibility</h3><p>Best monthly dates and ratings by planet.</p><details><summary>File details</summary><dl><div><dt>Filename</dt><dd><code>planet_visibility_monthly_summary.csv</code></dd></div><div><dt>Columns</dt><dd>Month, Planet, Best date, Best altitude deg, Rating, Best time local, Observation period, Solar elong deg</dd></div></dl></details></div>
-                <a class="download-link" href="planet_visibility_monthly_summary.csv" download>Download CSV <span aria-hidden="true">↓</span></a>
-              </article>
-              <article class="dataset-row">
-                <p class="row-count">12126 records</p>
-                <div><h3>Saturn moon offsets</h3><p>Saturn satellite positions at sampled times.</p><details><summary>File details</summary><dl><div><dt>Filename</dt><dd><code>saturn_moons.csv</code></dd></div><div><dt>Columns</dt><dd>System, Date, UTC date and time, Local date and time, Moon, Dra arcsec, Ddec arcsec</dd></div></dl></details></div>
-                <a class="download-link" href="saturn_moons.csv" download>Download CSV <span aria-hidden="true">↓</span></a>
-              </article>
-          </div>
-        </section>
-        <section class="dataset-library dataset-group-row" id="data-events-and-targets" aria-labelledby="data-group-4">
-          <header class="dataset-group-heading">
-            <span class="dataset-group-art" aria-hidden="true"><img class="theme-art theme-art--light" src="../assets/art/comet-light.webp" alt=""><img class="theme-art theme-art--dark" src="../assets/art/comet-dark.webp" alt=""></span>
-            <div><h2 id="data-group-4">Events and targets</h2></div>
-          </header>
-          <div class="dataset-row-list">
-              <article class="dataset-row">
-                <p class="row-count">32 records</p>
-                <div><h3>Eclipses and planetary phenomena</h3><p>Eclipses, elongations, oppositions and stationary dates.</p><details><summary>File details</summary><dl><div><dt>Filename</dt><dd><code>astronomical_phenomena.csv</code></dd></div><div><dt>Columns</dt><dd>Local date and time, Category, Target, Event, Value, Visibility, Altitude deg, Details</dd></div></dl></details></div>
-                <a class="download-link" href="astronomical_phenomena.csv" download>Download CSV <span aria-hidden="true">↓</span></a>
-              </article>
-              <article class="dataset-row">
-                <p class="row-count">61 records</p>
-                <div><h3>Comet opportunities</h3><p>Comet calculations, including unavailable query results.</p><details><summary>File details</summary><dl><div><dt>Filename</dt><dd><code>comets.csv</code></dd></div><div><dt>Columns</dt><dd>Target, Best datetime utc, Best datetime local, Best altitude deg, Best apmag, Solar elong deg, Score, Rating, Amateur chaseable, Source, Calc status, Magnitude note</dd></div></dl></details></div>
-                <a class="download-link" href="comets.csv" download>Download CSV <span aria-hidden="true">↓</span></a>
-              </article>
-              <article class="dataset-row">
-                <p class="row-count">133 records</p>
-                <div><h3>Conjunctions</h3><p>Computed close approaches and conjunction circumstances.</p><details><summary>File details</summary><dl><div><dt>Filename</dt><dd><code>conjunctions.csv</code></dd></div><div><dt>Columns</dt><dd>Date local, Event type, Primary body, Secondary body, Separation deg, Event time local, Alt primary deg, Alt secondary deg, Sun altitude deg, Solar elong deg, Moon illumination, Visibility rating, Score, Is solar transit, Safety note</dd></div></dl></details></div>
-                <a class="download-link" href="conjunctions.csv" download>Download CSV <span aria-hidden="true">↓</span></a>
-              </article>
-              <article class="dataset-row">
-                <p class="row-count">628 records</p>
-                <div><h3>Lunar occultations</h3><p>Site-specific disappearance and reappearance predictions.</p><details><summary>File details</summary><dl><div><dt>Filename</dt><dd><code>lunar_occultations.csv</code></dd></div><div><dt>Columns</dt><dd>Local date and time, Target, Target mag, Moon altitude deg, Limb, Event type, Is planetary, Score</dd></div></dl></details></div>
-                <a class="download-link" href="lunar_occultations.csv" download>Download CSV <span aria-hidden="true">↓</span></a>
-              </article>
-              <article class="dataset-row">
-                <p class="row-count">5 records</p>
-                <div><h3>Meteor showers</h3><p>Meteor shower peaks and local observing conditions.</p><details><summary>File details</summary><dl><div><dt>Filename</dt><dd><code>meteor_showers.csv</code></dd></div><div><dt>Columns</dt><dd>ID, Name, Peak date local, Radiant alt peak deg, Radiant alt predawn deg, Moon illumination, Zenithal hourly rate, Score, Rating, Notes</dd></div></dl></details></div>
-                <a class="download-link" href="meteor_showers.csv" download>Download CSV <span aria-hidden="true">↓</span></a>
-              </article>
-              <article class="dataset-row">
-                <p class="row-count">6 records</p>
-                <div><h3>Minor planet opportunities</h3><p>Ranked minor-planet opportunities.</p><details><summary>File details</summary><dl><div><dt>Filename</dt><dd><code>minor_planets.csv</code></dd></div><div><dt>Columns</dt><dd>Target, Best datetime utc, Best datetime local, Best altitude deg, Best apmag, Solar elong deg, Score, Rating</dd></div></dl></details></div>
-                <a class="download-link" href="minor_planets.csv" download>Download CSV <span aria-hidden="true">↓</span></a>
-              </article>
-          </div>
-        </section>
-        <section class="dataset-library dataset-group-row" id="data-supporting-and-provenance" aria-labelledby="data-group-5">
-          <header class="dataset-group-heading">
-            <span class="dataset-group-art" aria-hidden="true"><img class="theme-art theme-art--light" src="../assets/art/document-light.webp" alt=""><img class="theme-art theme-art--dark" src="../assets/art/document-dark.webp" alt=""></span>
-            <div><h2 id="data-group-5">Supporting and provenance</h2></div>
-          </header>
-          <div class="dataset-row-list">
-              <article class="dataset-row">
-                <p class="row-count">365 records</p>
-                <div><h3>Jupiter grs events</h3><p>Supporting data with 11 columns.</p><details><summary>File details</summary><dl><div><dt>Filename</dt><dd><code>jupiter_grs_events.csv</code></dd></div><div><dt>Columns</dt><dd>Event, Observing date, Timestamp utc, Timestamp local, System ii meridian deg, Spot longitude deg, Jupiter altitude deg, Jupiter azimuth deg, Sun altitude deg, Twilight, Meets altitude criteria</dd></div></dl></details></div>
-                <a class="download-link" href="jupiter_grs_events.csv" download>Download CSV <span aria-hidden="true">↓</span></a>
-              </article>
-              <article class="dataset-row">
-                <p class="row-count">994 records</p>
-                <div><h3>Jupiter grs intervals</h3><p>Supporting data with 7 columns.</p><details><summary>File details</summary><dl><div><dt>Filename</dt><dd><code>jupiter_grs_intervals.csv</code></dd></div><div><dt>Columns</dt><dd>Type, Observing date, Start utc, Start local, End utc, End local, Duration seconds</dd></div></dl></details></div>
-                <a class="download-link" href="jupiter_grs_intervals.csv" download>Download CSV <span aria-hidden="true">↓</span></a>
-              </article>
-              <article class="dataset-row">
-                <p class="row-count">10234 records</p>
-                <div><h3>Planet observing events</h3><p>Supporting data with 13 columns.</p><details><summary>File details</summary><dl><div><dt>Filename</dt><dd><code>planet_observing_events.csv</code></dd></div><div><dt>Columns</dt><dd>Timestamp utc, Timestamp local, Observing date, Planet, Event, Altitude deg, Azimuth deg, Solar elongation deg, Magnitude, Moon separation deg, Sun altitude deg, Moon altitude deg, Moon illumination</dd></div></dl></details></div>
-                <a class="download-link" href="planet_observing_events.csv" download>Download CSV <span aria-hidden="true">↓</span></a>
-              </article>
-              <article class="dataset-row">
-                <p class="row-count">6555 records</p>
-                <div><h3>Planet observing intervals</h3><p>Supporting data with 8 columns.</p><details><summary>File details</summary><dl><div><dt>Filename</dt><dd><code>planet_observing_intervals.csv</code></dd></div><div><dt>Columns</dt><dd>Observing date, Planet, Type, Start utc, Start local, End utc, End local, Duration seconds</dd></div></dl></details></div>
-                <a class="download-link" href="planet_observing_intervals.csv" download>Download CSV <span aria-hidden="true">↓</span></a>
-              </article>
-              <article class="dataset-row">
-                <p class="row-count">2555 records</p>
-                <div><h3>Planet observing nights</h3><p>Supporting data with 16 columns.</p><details><summary>File details</summary><dl><div><dt>Filename</dt><dd><code>planet_observing_nights.csv</code></dd></div><div><dt>Columns</dt><dd>Observing date, Planet, Above horizon seconds, Criteria seconds, Maximum time utc, Maximum time local, Maximum altitude deg, Best time utc, Best time local, Best altitude deg, Sun altitude deg, Twilight, Solar elongation deg, Magnitude, Airmass, Altitude rating</dd></div></dl></details></div>
-                <a class="download-link" href="planet_observing_nights.csv" download>Download CSV <span aria-hidden="true">↓</span></a>
-              </article>
-              <article class="dataset-row">
-                <p class="row-count">3366 records</p>
-                <div><h3>Satellite events</h3><p>Supporting data with 19 columns.</p><details><summary>File details</summary><dl><div><dt>Filename</dt><dd><code>satellite_events.csv</code></dd></div><div><dt>Columns</dt><dd>System, Moon, Event, Method, Start utc, Start local, End utc, End local, Start earliest utc, Start latest utc, End earliest utc, End latest utc, Start boundary, End boundary, Midpoint altitude deg, Midpoint azimuth deg, Midpoint sun altitude deg, Midpoint twilight, Midpoint meets altitude criteria</dd></div></dl></details></div>
-                <a class="download-link" href="satellite_events.csv" download>Download CSV <span aria-hidden="true">↓</span></a>
-              </article>
-          </div>
-        </section>
-    </div>
-  </div>
+</section>
+<section class="band provenance">
+  <h2>Sources and methods</h2>
+  <p>File sizes refer to the download. Record counts refer to tabular rows or the principal list of records in structured files.</p>
+  <p><a href="../index.html#months">Monthly observing guides →</a> · <a href="#sources-disclaimers">Sources &amp; Disclaimers</a></p>
+</section>
     </main>
 <footer class="site-footer">
   <div class="site-footer__inner">
@@ -268,11 +634,23 @@
     </div>
     <div class="site-footer__meta">
 <span>Southern Tasmania, Australia</span><span>2027</span>      <a href="https://chipsncode.com/">A Chips’nCode project</a>
-    </div>
+<a href="#sources-disclaimers" id="sourcesLink">Sources &amp; Disclaimers</a>    </div>
     <div class="site-footer__notes" aria-label="Identity translations">
       <p id="identity-title-note"><span aria-hidden="true">*</span> Nabhastala means “a place in the sky.”</p>
       <p id="identity-motto-note"><span aria-hidden="true">†</span> <span lang="sa-Latn">Triṣu diganteṣv ekaṃ nabhaḥ</span> means “one sky at three horizons.”</p>
     </div>
   </div>
-</footer>  </body>
+</footer><dialog id="sources-disclaimers" aria-labelledby="almanac-sources-title">
+  <h2 id="almanac-sources-title">Sources &amp; Disclaimers</h2>
+  <p>Times refer to the observing location. Astronomical darkness uses the published solar threshold. Low-Moon periods follow the edition’s lunar observing policy. Planet ratings describe altitude under the published solar criterion.</p>
+  <p>Positions and viewing windows are estimates. Terrain, weather and local horizons affect visibility.</p>
+  <ul>
+    <li><a href="https://rhodesmill.org/skyfield/">Skyfield</a> and <a href="https://ssd.jpl.nasa.gov/horizons/">JPL Horizons</a></li>
+    <li><a href="https://github.com/Marzogh/nabhastala/tree/main/docs">Calculation and data documentation</a></li>
+    <li><a href="../assets/fonts/OFL-Atkinson-Hyperlegible.txt">Atkinson Hyperlegible licence</a></li>
+    <li><a href="../assets/fonts/OFL-Noto-Sans-Devanagari.txt">Noto Sans Devanagari licence</a></li>
+  </ul>
+  <form method="dialog"><button type="submit">Close</button></form>
+</dialog>
+  </body>
 </html>
