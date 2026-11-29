@@ -29,7 +29,16 @@
       <div><dt>Scope</dt><dd>Night planning, Moon, Galactic Centre, planets and events</dd></div>
     </dl>
 
-    <h2>Priority observations</h2>
+    <div class="cover-note">Monthly sheets give local dates and times. CSV tables: {{ data_page }}.</div>
+  </section>
+
+  {% include "_field_instructions.html" %}
+
+  <section class="page">
+    <header class="running-head"><span>{{ year }} FIELD EDITION</span><span>{{ site_name }}</span></header>
+    <p class="eyebrow">ANNUAL EVENTS</p>
+    <h1>Observing highlights</h1>
+    <p class="intro">Dates are local. See the monthly pages for observing times and target details.</p>
     <table class="technical-table highlights">
       <thead><tr><th>No.</th><th>Date</th><th>Category</th><th>Observation</th><th>Rating</th></tr></thead>
       <tbody>
@@ -41,14 +50,13 @@
           <td><strong>{{ item.title }}</strong><br>{{ item.reason }}</td>
           <td class="rating">{{ item.rating|upper }}</td>
         </tr>
+      {% else %}
+        <tr><td colspan="5">No published highlights.</td></tr>
       {% endfor %}
       </tbody>
     </table>
 
-    <div class="cover-note">Monthly sheets give local dates and times. CSV tables: {{ data_page }}.</div>
   </section>
-
-  {% include "_field_instructions.html" %}
 
   <section class="page annual-page">
     <header class="running-head"><span>{{ year }} FIELD EDITION</span><span>{{ site_name }}</span></header>

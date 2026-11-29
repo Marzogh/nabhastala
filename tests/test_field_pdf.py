@@ -68,6 +68,8 @@ def test_field_pdf_uses_dedicated_curated_print_composition(
         html = html_path.read_text(encoding="utf-8")
         assert "2027 observing almanac" in html
         assert "Annual summary" in html
+        assert html.index("Using this field edition") < html.index("Observing highlights") < html.index("Annual summary")
+        assert "Priority observations" not in html
         assert "Galactic Centre observing time" in html
         assert 'width="1.7"' in html and 'fill="#273b2b"' in html
         assert html.count('class="page month-page"') == 12

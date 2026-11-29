@@ -159,9 +159,31 @@ def _best_milky_windows(year: int, data_dir: Path) -> dict[int, dict[str, str]]:
 
 
 def _planet_oppositions(year: int, data_dir: Path) -> dict[int, dict[str, str]]:
-    """Find outer-planet opposition dates from maximum annual solar elongation."""
+    """Use published opposition dates and same-date observing samples."""
+    daily = _read_rows(data_dir, "planet_visibility_daily.csv")
+    if (data_dir / "astronomical_phenomena.csv").is_file():
+        samples = {(row.get("planet"), row.get("date")): row for row in daily}
+        events = sorted(
+            (row for row in _read_rows(data_dir, "astronomical_phenomena.csv")
+             if row.get("event") == "Opposition"
+             and row.get("datetime_local", "").startswith(f"{year}-")
+             and row.get("target")),
+            key=lambda row: row["datetime_local"],
+        )
+        by_month: dict[int, dict[str, str]] = {}
+        for event in events:
+            local_date = date.fromisoformat(event["datetime_local"][:10])
+            planet = event["target"]
+            by_month.setdefault(local_date.month, {
+                **samples.get((planet, local_date.isoformat()), {}),
+                "planet": planet,
+                "date": local_date.isoformat(),
+            })
+        return by_month
+
+    # Old editions without a phenomena table only have daily elongations.
     best_by_planet: dict[str, dict[str, str]] = {}
-    for row in _read_rows(data_dir, "planet_visibility_daily.csv"):
+    for row in daily:
         date_value = row.get("date", "")
         planet = row.get("planet", "")
         elongation = _number(row.get("solar_elong_deg"))

@@ -269,3 +269,23 @@ def test_annual_calendar_includes_published_events_without_a_total_cap(tmp_path:
     assert events[1].date_local == "2027-01-06T21:00:00+05:30"
     assert events[1].category == "Conjunctions"
     assert events[-1].title == "Total lunar eclipse"
+
+
+def test_opposition_summary_uses_published_date_over_highest_elongation(tmp_path: Path) -> None:
+    _write_csv(tmp_path, "astronomical_phenomena.csv", [{
+        "datetime_local": "2027-09-29T00:18:00+10:00",
+        "event": "Opposition", "target": "Neptune", "visibility": "Best annual placement",
+    }])
+    _write_csv(tmp_path, "planet_visibility_daily.csv", [
+        {
+            "date": "2027-09-28", "planet": "Neptune", "solar_elong_deg": 179,
+            "twilight_best_time_local": "2027-09-28T23:30:00+10:00",
+        },
+        {
+            "date": "2027-09-29", "planet": "Neptune", "solar_elong_deg": 178.9,
+            "twilight_best_time_local": "2027-09-29T23:20:00+10:00",
+        },
+    ])
+    overview = build_annual_overview(2027, "se_qld", tmp_path)
+    assert overview.highlights[0].date_local == "2027-09-29T00:18:00+10:00"
+    assert overview.months[8].verdict == "Neptune reaches opposition on 29 Sep 2027 and is highest around 11:20 pm."
