@@ -82,9 +82,5 @@
   <div class="legend planet-legend"><span>E evening</span><span>O overnight</span><span>P predawn</span><span>Altitude ratings describe geometric placement.</span></div>
 </section>
 {% include "_almanac_tools.html" %}
-<section class="band" id="downloads">
-  <div class="section-head"><h2>Field edition and data</h2></div>
-  <div class="download-line">{% include "_field_downloads.html" %}<a href="data/index.html">Browse the data library →</a></div>
-  <div class="downloads">{% for label, filename in edition_downloads %}<a href="data/{{ filename }}" download>{{ label }} CSV ↓</a>{% endfor %}</div>
-</section>
+{% include "_annual_downloads.html" %}
 {% endblock %}

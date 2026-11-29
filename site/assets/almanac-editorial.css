@@ -838,11 +838,25 @@
 .almanac-annual main .p-n {
   opacity: .8;
 }
-.almanac-annual main .download-line {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  flex-wrap: wrap;
+.almanac-editorial main .field-edition-links {
+  display: inline-grid;
+  grid-auto-flow: column;
+  gap: 12px;
+  max-width: 100%;
+}
+.almanac-editorial main .field-edition-links .open {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  text-align: center;
+}
+.almanac-annual main section + .field-data {
+  margin-top: 28px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+.almanac-annual main .field-data .downloads {
+  margin-top: 12px;
 }
 .almanac-annual main .planet-legend {
   gap: 15px;
@@ -935,9 +949,8 @@
     grid-template-columns: 56px 1fr 16px;
     gap: 8px;
   }
-  .almanac-annual main .download-line {
-    align-items: flex-start;
-    flex-direction: column;
+  .almanac-editorial main .field-edition-links {
+    grid-auto-flow: row;
   }
   .almanac-annual main .region-head h1 {
     font-size: 58px;
@@ -976,9 +989,6 @@
   max-width: 67ch;
   color: var(--soft);
   font-size: 17px;
-}
-.almanac-library main .library-intro .open {
-  white-space: nowrap;
 }
 .almanac-library main .filters {
   display: flex;
