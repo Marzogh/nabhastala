@@ -123,6 +123,7 @@ export function drawChart(
     selected,
     printing,
     colourIndex,
+    view,
   },
 ) {
   const w = Math.max(
@@ -171,6 +172,10 @@ export function drawChart(
   c.clearRect(0, 0, 800, 800);
   c.fillStyle = printing ? "#fff" : color("paper");
   c.fillRect(0, 0, 800, 800);
+  if (view && !printing) {
+    c.translate(view.x, view.y);
+    c.scale(view.scale, view.scale);
+  }
   c.beginPath();
   c.arc(C, C, R, 0, Math.PI * 2);
   c.fillStyle = sky;

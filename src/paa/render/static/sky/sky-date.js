@@ -75,5 +75,10 @@ export function createDatePicker(inputs, editions, sites) {
     return clamp(time, bounds.start, bounds.stop - 1);
   }
 
-  return { show, onChange, value, supports, closest, range, hasSite: (site) => bySite.has(site) };
+  function limits(site) {
+    const available = [...(bySite.get(site)?.values() ?? [])].sort((a, b) => a.year - b.year);
+    return available.length ? [available[0].first, available.at(-1).last] : null;
+  }
+
+  return { show, onChange, value, supports, closest, range, limits, hasSite: (site) => bySite.has(site) };
 }

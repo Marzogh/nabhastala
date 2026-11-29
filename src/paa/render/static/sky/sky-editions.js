@@ -4,14 +4,16 @@ import {
   loadMilky,
   planetColors,
   skyCondition,
-} from "./sky-canvas.js";
+} from "./sky-canvas.js?v=instrument-v2";
+import { createChartView } from "./sky-view.js";
 import {
   clearPlanetPortrait,
   listMediaCredits,
   showObjectMedia,
 } from "./sky-media.js";
 import { readEditions, setOptions } from "../edition-nav.js";
-import { createDatePicker } from "./sky-date.js";
+import { createDatePicker } from "./sky-date.js?v=mobile-observing";
+import { createChartControls } from "./sky-controls.js";
 import { localInstants, localTime, watchVisibleMinutes } from "./sky-time.js";
 
 import {
@@ -73,6 +75,18 @@ let active,
 let boundaryYear;
 let playback, noticeTimer, recording = false, fixedEvents, searchIndex = -1;
 
+function nameLocations() {
+  for (const option of siteInput.options) {
+    const optionSite = sites.get(option.value);
+    option.textContent = optionSite.shortName;
+  }
+}
+
+const controls = createChartControls({
+  chooseDate: (date) => manualInput(date),
+});
+const chartView = createChartView($("sky"), schedule);
+
 function format(time, short = false) {
   return new Intl.DateTimeFormat("en-AU", {
     timeZone: sites.get(site).zone,
@@ -132,7 +146,7 @@ function showOffset(choices) {
 }
 
 function updateClock(syncInputs = true) {
-  const { name, zone } = sites.get(site);
+  const { name, shortName, zone } = sites.get(site);
   const local = localTime(instant, zone);
   const timezone = new Intl.DateTimeFormat("en-AU", {
     timeZone: zone,
@@ -144,33 +158,33 @@ function updateClock(syncInputs = true) {
     $("time").setCustomValidity("");
     showOffset(localInstants(local.date, local.time, zone));
   }
-  $("timeLabel").textContent = `Local time (${timezone})`;
   $("printStatus").textContent = `${name} · ${format(instant)} ${timezone}`;
   const mode = live ? "Live · " : "";
   $("status").textContent = mode + format(instant) + " " + timezone;
-  $("now").disabled = !datePicker.supports(site, Date.now());
+  const canUseNow = datePicker.supports(site, Date.now());
+  $("now").disabled = !canUseNow;
+  controls.clock({
+    location: shortName,
+    localDate: local.date,
+    localClock: local.time,
+    timezone,
+    live,
+    limits: datePicker.limits(site),
+  });
   $("now").setAttribute("aria-pressed", String(live));
   return local;
-}
-
-function refreshHero() {
-  const theme = document.documentElement.dataset.theme;
-  const dark = theme === "dark" ||
-    (!theme && matchMedia("(prefers-color-scheme: dark)").matches);
-  const file = sites.get(site).slug + (dark ? "-dark.webp" : "-light.webp");
-  $("heroImage").src = new URL("../art/heroes/" + file, import.meta.url);
 }
 
 function updateSite() {
   const locations = [...sites].filter(([id]) => datePicker.hasSite(id));
   setOptions(siteInput, locations.map(([id, entry]) => [id, entry.name]), site);
   siteInput.disabled = locations.length < 2;
+  nameLocations();
   const location = sites.get(site);
   $("footerSite").textContent = location.name;
   const back = $("backLink");
   back.textContent = `‹ ${location.shortName} Today`;
   back.href = new URL("../index.html", editionPath(site, homeYear));
-  refreshHero();
 }
 
 function updateLinks(year, date) {
@@ -265,7 +279,9 @@ function writeURL(method = "replaceState") {
 }
 
 function showUnavailable() {
+  lastReadout = undefined;
   stopPlayback();
+  controls.unavailable();
   $("status").textContent += ". Sky data unavailable for this date.";
   $("skyState").textContent = "Sky data unavailable";
   for (const id of ["alt", "az", "vis", "rise", "transit", "set"]) {
@@ -489,13 +505,23 @@ function renderReadout(sun) {
     if (body.id === focused) button.focus({ preventScroll: true });
   }
   $("skyState").textContent = skyCondition(sun);
+  controls.object({
+    id: object.id,
+    name: object.name,
+    type: Number.isFinite(position.mag) ? `${object.type} · Magnitude ${position.mag.toFixed(1)}` : object.type,
+    visibility: $("vis").textContent,
+    photo: media[object.id]?.local,
+  });
 }
+
+let lastReadout;
 
 function draw() {
   if (!active || !catalogue) return;
   const { hits: markers, sun } = drawChart({
     canvas: $("sky"),
     options: {
+      compact: true,
       ...Object.fromEntries(toggles.map((id) => [id, $(id).checked])),
       magnitude: Number($("mag").value),
       deepMagnitude: Number($("dsoMag").value),
@@ -511,9 +537,16 @@ function draw() {
     selected,
     printing,
     colourIndex: chartColours,
+    view: chartView.transform(),
   });
   hits = markers;
-  renderReadout(sun);
+  const changed = lastReadout?.active !== active || lastReadout.instant !== instant ||
+    lastReadout.selected !== selected || lastReadout.events !== active.events ||
+    lastReadout.nextEvents !== active.nextEvents;
+  if (changed) {
+    renderReadout(sun);
+    lastReadout = { active, instant, selected, events: active.events, nextEvents: active.nextEvents };
+  }
 }
 
 function schedule() {
@@ -530,6 +563,7 @@ function select(object) {
   $("search").value = object.name;
   if (object.kind === "deep") $("deep").checked = true;
   closeSearch();
+  controls.select();
   writeURL();
   schedule();
 }
@@ -572,7 +606,6 @@ function showSearch() {
 function stopPlayback() {
   clearInterval(playback);
   playback = null;
-  $("play").textContent = "▶";
   $("play").setAttribute("aria-pressed", "false");
   $("play").setAttribute("aria-label", "Play animation");
 }
@@ -589,9 +622,9 @@ function resumeLive() {
   setTime(Date.now(), "pushState");
 }
 
-function manualInput() {
+function manualInput(date = datePicker.value()) {
   const zone = sites.get(site).zone;
-  const choices = localInstants(datePicker.value(), $("time").value, zone);
+  const choices = localInstants(date, $("time").value, zone);
   stopPlayback();
   live = false;
   if (!choices.length) {
@@ -718,7 +751,7 @@ function wireControls() {
       manualInput();
     }
   });
-  $("time").addEventListener("change", manualInput);
+  $("time").addEventListener("change", () => manualInput());
   $("offset").addEventListener("change", () => {
     live = false;
     setTime(Number($("offset").value), "pushState");
@@ -741,7 +774,6 @@ function wireControls() {
     updateClock();
     writeURL("pushState");
     playback = setInterval(() => step(1), 500);
-    $("play").textContent = "Ⅱ";
     $("play").setAttribute("aria-pressed", "true");
     $("play").setAttribute("aria-label", "Pause animation");
   });
@@ -778,27 +810,26 @@ function wireControls() {
     if (!event.target.closest(".searchfield")) closeSearch();
   });
   $("sky").addEventListener("click", (event) => {
-    const rect = $("sky").getBoundingClientRect();
-    const x = (event.clientX - rect.left) * 800 / rect.width;
-    const y = (event.clientY - rect.top) * 800 / rect.height;
+    const point = chartView.hitPoint(event);
+    if (!point) return;
+    const { x, y, tolerance } = point;
     const target =
       hits.map((hit) => ({ hit, distance: Math.hypot(x - hit.x, y - hit.y) }))
-        .filter(({ distance, hit }) => distance < Math.max(9, hit.r + 5))
+        .filter(({ distance, hit }) => distance < Math.max(tolerance, hit.r + 5 / chartView.transform().scale))
         .sort((a, b) => a.distance - b.distance)[0];
     if (target) select(target.hit.o);
   });
   $("full").addEventListener("click", async () => {
+    if (controls.fullscreen()) return;
     try {
       if (document.fullscreenElement) await document.exitFullscreen();
       else await $("instrument").requestFullscreen();
     } catch {
-      toast("Fullscreen is unavailable in this browser.");
+      controls.expand();
     }
   });
   document.addEventListener("fullscreenchange", () => {
-    $("full").textContent = document.fullscreenElement
-      ? "Exit fullscreen"
-      : "⛶ Fullscreen";
+    controls.updateFullscreen();
     schedule();
   });
   $("share").addEventListener("click", async () => {
@@ -829,10 +860,7 @@ function wireControls() {
     event.preventDefault();
     $("sources-disclaimers").showModal();
   });
-  const themeChanged = () => {
-    refreshHero();
-    schedule();
-  };
+  const themeChanged = schedule;
   new MutationObserver(themeChanged).observe(document.documentElement, {
     attributes: true,
     attributeFilter: ["data-theme"],
@@ -885,5 +913,7 @@ try {
 } catch (error) {
   console.error(error);
   $("status").textContent =
-    "The chart could not be loaded. Open a static monthly chart below.";
+    "The chart could not be loaded. Open a static monthly chart.";
+  $("skyState").textContent = "Sky data unavailable";
+  controls.unavailable();
 }

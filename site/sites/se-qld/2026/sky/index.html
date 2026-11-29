@@ -38,8 +38,8 @@
     <script defer src="../../../../assets/charts.js?v=ui-refine-1"></script>
     <script defer src="../../../../assets/conditions.js?v=regional-today"></script>
     <script type="module" src="../../../../assets/edition-nav.js"></script>
-  <link rel="stylesheet" href="../../../../assets/sky/sky.css">
-  <script type="module" src="../../../../assets/sky/sky-editions.js"></script>
+<link rel="stylesheet" href="../../../../assets/sky/sky.css?v=instrument-v2">
+<script type="module" src="../../../../assets/sky/sky-editions.js?v=instrument-v2"></script>
     <link rel="canonical" href="https://chipsncode.com/nabhastala/sites/se-qld/2026/sky/">
   </head>
   <body>
@@ -83,85 +83,44 @@
   </div>
 </header>    <main id="main-content" tabindex="-1">
 <div class="sky-instrument" id="sky-instrument" data-site="se_qld" data-year="2026" data-edition-catalog="../../../../edition-catalog.json">
-<section class="hero">
-  <div>
+  <div class="page-title">
 <a class="back" id="backLink" href="../../index.html">‹ South East Queensland Today</a>    <h1>Night sky chart</h1>
-    <div class="sky-edition-controls">
-      <label for="site" class="visually-hidden">Location</label>
-      <select id="site" disabled>
-<option value="se_qld" data-timezone="Australia/Brisbane" data-slug="se-qld" data-short-name="South East Queensland" selected>South East Queensland, Australia</option><option value="southern_tasmania" data-timezone="Australia/Hobart" data-slug="southern-tasmania" data-short-name="Southern Tasmania">Southern Tasmania, Australia</option><option value="malabar_coast" data-timezone="Asia/Kolkata" data-slug="malabar-coast" data-short-name="Malabar Coast">Malabar Coast, India</option>      </select>
-    </div>
   </div>
-  <figure class="hero-figure">
-    <img id="heroImage" alt="" src="../../../../assets/art/heroes/se-qld-light.webp">
-  </figure>
-</section>
-<section id="instrument">
-<div class="controlbar">
-<fieldset class="chart-date">
-  <legend>Date</legend>
-  <select id="date-year" aria-label="Year" disabled><option>2026</option></select>
-  <select id="date-month" aria-label="Month" disabled></select>
-  <select id="date-day" aria-label="Day" disabled></select>
-</fieldset>
-<label class="field">
-<span id="timeLabel">Local time</span>
-<input id="time" data-sky-time type="time" step="60">
-</label>
-<label class="field" id="offsetField" hidden><span>UTC offset</span><select id="offset"></select></label>
-<div class="field searchfield">
-<span>
-<label for="search">Find object</label>
-</span>
-<div class="searchbox">
-<input id="search" type="search" placeholder="Star, planet, M42…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="results">
-<button type="button" id="find" title="Find object">Find</button>
-</div>
-<div class="results" id="results" role="listbox" hidden>
-</div>
-</div>
-<div class="field">
-<span>Time controls</span>
-<div class="transport">
-<button id="prev" title="Step backwards" aria-label="Step backwards">◀◀</button>
-<button id="play" title="Play or pause" aria-label="Play animation" aria-pressed="false">▶</button>
-<button id="next" title="Step forwards" aria-label="Step forwards">▶▶</button>
-</div>
-</div>
-<label class="field">
-<span>Step</span>
-<select id="step">
-<option value="1">1 min</option>
-<option value="5">5 min</option>
-<option value="10" selected>10 min</option>
-<option value="30">30 min</option>
-<option value="60">1 hour</option>
-<option value="1440">1 day</option>
-</select>
-</label>
-<button id="now">↻ Now</button>
-</div>
-<div class="utility">
-<button id="print">Print chart</button>
-<button id="full">⛶ Fullscreen</button>
-<button id="share">Copy chart link</button>
-<span class="status" id="status" role="status">Loading the sky chart…</span>
-</div>
-<div class="printonly" id="printStatus">
-</div>
-<div class="workbench">
-<div class="chart-column">
-<div class="chart-heading">
-<strong id="skyState"></strong>
-<span>Azimuthal equidistant · East left</span>
-</div>
-<div class="canvas-wrap">
-<canvas id="sky" width="800" height="800" tabindex="0" aria-label="Interactive overhead sky chart. Choose an object using Find object for keyboard access.">
-</canvas>
-</div>
-<div class="chartfoot">
-<span>Click a star, planet or deep-sky object to inspect it.</span>
-<div class="magkey" aria-label="Star magnitude key">
+  <div class="mobile-context">
+    <button type="button" class="bare context-place" data-panel="time" aria-controls="panel-time" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M19 10c0 5-7 10-7 10s-7-5-7-10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2"/>
+</svg><strong id="context-place"></strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="m6 9 6 6 6-6"/>
+</svg></button>
+    <button type="button" class="bare context-date" data-panel="time" aria-controls="panel-time" aria-expanded="false"><span id="context-date"></span><span id="context-clock"></span></button>
+  </div>
+  <button type="button" class="bare" id="sky-menu-toggle" aria-label="Site navigation" aria-expanded="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M4 6h16M4 12h16M4 18h16"/>
+</svg></button>
+  <section id="instrument">
+    <div class="printonly" id="printStatus"></div>
+    <div class="workbench">
+      <div class="chart-column">
+        <div class="chart-heading">
+          <strong id="skyState"></strong><span>Azimuthal equidistant · East left</span>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="sky" width="800" height="800" tabindex="0" aria-label="Interactive overhead sky chart. Use Find to select an object. Press plus or minus to zoom, arrow keys to pan, and zero to reset."></canvas>
+          <div class="zoom-tools" aria-label="Chart zoom">
+            <button id="zoomIn" type="button" class="bare" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M12 5v14M5 12h14"/>
+</svg></button>
+            <button id="zoomOut" type="button" class="bare" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M5 12h14"/>
+</svg></button>
+            <button id="zoomReset" type="button" class="bare" aria-label="Reset chart view" title="Reset chart view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M4 11a8 8 0 1 1 2 6M4 5v6h6"/>
+</svg></button>
+            <output id="zoomReadout" aria-live="polite">1×</output>
+          </div>
+        </div>
+        <div class="chartfoot">
+          <div class="magkey" aria-label="Star magnitude key">
 <span>
 <i style="width:10px;height:10px">
 </i>0</span>
@@ -176,12 +135,109 @@
 </i>3</span>
 <span>
 <i style="width:2px;height:2px">
-</i>5</span>
-</div>
-</div>
-</div>
-<aside class="side">
-<section class="section">
+</i>5</span></div>
+        </div>
+        <button type="button" class="bare mobile-object" id="mobileObject" data-panel="object" aria-controls="panel-object" aria-expanded="false" hidden>
+          <span id="mobile-thumbnail"></span>
+          <span><strong id="mobile-object-name"></strong><small id="mobile-object-status"></small></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="m9 5 7 7-7 7"/>
+</svg>
+        </button>
+      </div>
+      <aside class="side" aria-label="Observing controls">
+        <div id="desktop-time">
+          <div id="timeReadout" class="time-readout">
+            <div class="readout-top"><span>Observing location</span><span id="clock-mode">Live</span></div>
+            <div class="location-line"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M19 10c0 5-7 10-7 10s-7-5-7-10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2"/>
+</svg><select id="site" aria-label="Observing location" disabled>
+<option value="se_qld" data-timezone="Australia/Brisbane" data-slug="se-qld" data-short-name="South East Queensland" selected>South East Queensland, Australia</option><option value="southern_tasmania" data-timezone="Australia/Hobart" data-slug="southern-tasmania" data-short-name="Southern Tasmania">Southern Tasmania, Australia</option><option value="malabar_coast" data-timezone="Asia/Kolkata" data-slug="malabar-coast" data-short-name="Malabar Coast">Malabar Coast, India</option>      </select></div>
+            <div class="date-line">
+              <label class="date-edit"><span id="date-display"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<rect x="4" y="6" width="16" height="14" rx="2"/><path d="M8 3v6m8-6v6M4 11h16"/>
+</svg><input type="date" id="date" aria-label="Observing date" disabled></label>
+              <span id="time-zone"></span>
+            </div>
+            <div class="clock-line">
+              <label class="clock-edit"><span id="clock-display"></span><input id="time" data-sky-time aria-label="Local observing time" type="time" step="60"></label>
+              <button id="now" class="bare" type="button">Now</button>
+            </div>
+            <label class="field" id="offsetField" hidden><span>UTC offset</span><select id="offset"></select></label>
+            <div class="playback-line">
+              <div class="transport" aria-label="Playback">
+                <button id="prev" type="button" class="bare" aria-label="Step backwards" title="Step backwards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="m15 5-8 7 8 7M5 5v14"/>
+</svg></button>
+                <button id="play" type="button" class="bare" aria-label="Play animation" aria-pressed="false"><span class="play-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M8 5v14l11-7Z" fill="currentColor"/>
+</svg></span><span class="pause-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M9 5v14m6-14v14" stroke-width="2.7"/>
+</svg></span></button>
+                <button id="next" type="button" class="bare" aria-label="Step forwards" title="Step forwards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="m9 5 8 7-8 7m10-14v14"/>
+</svg></button>
+              </div>
+              <label class="step-line"><span>Step</span> <select id="step" aria-label="Step interval">
+<option value="1">1 min</option>
+<option value="5">5 min</option>
+<option value="10" selected>10 min</option>
+<option value="30">30 min</option>
+<option value="60">1 hour</option>
+<option value="1440">1 day</option>
+</select></label>
+            </div>
+            <div hidden><fieldset class="chart-date">
+  <legend>Date</legend>
+  <select id="date-year" aria-label="Year" disabled><option>2026</option></select>
+  <select id="date-month" aria-label="Month" disabled></select>
+  <select id="date-day" aria-label="Day" disabled></select>
+</fieldset></div>
+          </div>
+        </div>
+        <nav class="toolstrip" aria-label="Chart tools">
+          <button type="button" class="tool bare" data-panel="find" aria-controls="panel-find" aria-expanded="false">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.5 15.5 4 4"/>
+</svg><span>Find</span>
+</button>
+          <button type="button" class="tool bare" data-panel="layers" aria-controls="panel-layers" aria-expanded="false">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="m12 3 9 5-9 5-9-5zm-9 9 9 5 9-5M3 16l9 5 9-5"/>
+</svg><span>Layers</span>
+</button>
+          <button type="button" class="tool bare" data-panel="object" aria-controls="panel-object" aria-expanded="false">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>
+</svg><span>Objects</span>
+</button>
+          <button type="button" class="tool bare" data-panel="time" aria-controls="panel-time" aria-expanded="false">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>
+</svg><span>Time</span>
+</button>
+          <button type="button" class="tool bare" data-panel="more" aria-controls="panel-more" aria-expanded="false">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>
+</svg><span>More</span>
+</button>
+        </nav>
+        <div id="desktop-panel">
+          <div class="panel-host" id="panelHost" aria-label="Chart tool panel">
+            <h2 id="panel-title" tabindex="-1">Selected object</h2>
+            <section id="panel-time" hidden></section>
+            <section id="panel-find" hidden>
+              <div class="searchfield">
+                <div class="searchbox">
+                  <input type="search" id="search" aria-label="Find object" placeholder="Star, planet, M42…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="results">
+                  <button id="find" type="button" class="bare" aria-label="Find object" title="Find object"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.5 15.5 4 4"/>
+</svg></button>
+                </div>
+                <div class="results" id="results" role="listbox" hidden></div>
+              </div>
+            </section>
+            <section id="panel-object"><section class="section">
 <div class="obj-heading">
 <div class="object-icon" id="objIcon">
 <svg id="mediaFallback" viewBox="0 0 480 270" role="img">
@@ -229,13 +285,11 @@
 <span id="set">—</span>
 </div>
 </section>
-<section class="section">
-<h3>Above the horizon</h3>
-<div id="bodyList">
-</div>
-</section>
-<section class="section">
-<h3>Display options</h3>
+<details class="body-list-disclosure">
+  <summary>Above the horizon</summary>
+  <div id="bodyList"></div>
+</details></section>
+            <section id="panel-layers" hidden><section class="section" id="sky-display-options">
 <div class="options">
 <label>
 <input id="lines" type="checkbox" checked>Constellation lines</label>
@@ -263,13 +317,36 @@
 <output id="dsoMagValue">8.5</output>
 </label>
 
-</section>
-</aside>
-</div>
-</section><details class="static-sky-fallback">
+</section></section>
+            <section id="panel-more" hidden>
+              <div class="action-list">
+                <button id="full" type="button" class="bare" aria-label="Fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M9 4H4v5m11-5h5v5m0 6v5h-5M4 15v5h5"/>
+</svg><span>Fullscreen</span></button>
+                <button id="print" type="button" class="bare" aria-label="Print chart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M6 8V3h12v5M6 17H3v-7h18v7h-3M6 14h12v7H6z"/>
+</svg><span>Print chart</span></button>
+                <button id="share" type="button" class="bare" aria-label="Copy chart link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="m9 15 6-6m-3 8-2 2a4 4 0 0 1-6-6l3-3m5-3 2-2a4 4 0 0 1 6 6l-3 3"/>
+</svg><span>Copy chart link</span></button>
+              </div>
+              <details class="static-sky-fallback">
   <summary>Static monthly charts</summary>
   <ul><li><a href="../charts/sky/month-01.svg">January</a></li><li><a href="../charts/sky/month-02.svg">February</a></li><li><a href="../charts/sky/month-03.svg">March</a></li><li><a href="../charts/sky/month-04.svg">April</a></li><li><a href="../charts/sky/month-05.svg">May</a></li><li><a href="../charts/sky/month-06.svg">June</a></li><li><a href="../charts/sky/month-07.svg">July</a></li><li><a href="../charts/sky/month-08.svg">August</a></li><li><a href="../charts/sky/month-09.svg">September</a></li><li><a href="../charts/sky/month-10.svg">October</a></li><li><a href="../charts/sky/month-11.svg">November</a></li><li><a href="../charts/sky/month-12.svg">December</a></li></ul>
 </details>
+            </section>
+          </div>
+        </div>
+      </aside>
+    </div>
+    <dialog id="tool-sheet" aria-label="Chart tool">
+      <button id="close-panel" type="button" class="bare" aria-label="Close panel" title="Close panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="m6 6 12 12M6 18 18 6"/>
+</svg></button>
+    </dialog>
+    <span class="visually-hidden" id="status" role="status">Loading the sky chart…</span>
+  </section>
+  <noscript>Enable JavaScript for the interactive chart. <a href="../months/01.html">Browse monthly charts</a>.</noscript>
 <dialog id="shareDialog" aria-labelledby="shareTitle">
   <form method="dialog">
     <label id="shareTitle" for="shareLink">Chart link</label>

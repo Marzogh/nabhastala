@@ -75,6 +75,12 @@ async function screenshot(page, name) {
     const element = (id) => page.locator("#" + id);
     const text = (id, value) =>
       element(id).filter({ hasText: value }).waitFor();
+    const openPanel = async (panel) => {
+      if (panel === "time" && await element("time").isVisible()) return;
+      if (!await element("panel-" + panel).isVisible()) {
+        await page.locator(`.tool[data-panel="${panel}"]`).click();
+      }
+    };
     const time = () => element("time").inputValue();
     const date = async () =>
       (await Promise.all(
@@ -85,7 +91,7 @@ async function screenshot(page, name) {
     const availableYears = () =>
       element("date-year").locator("option")
         .evaluateAll((options) => options.map((option) => option.value));
-    const ready = () => text("alt", /°/);
+    const ready = () => element("alt").filter({ hasText: /°/ }).waitFor({ state: "attached" });
     const go = async (url) => {
       await page.goto(url.href);
       await ready();
@@ -132,6 +138,7 @@ async function screenshot(page, name) {
     const before = await time();
     await page.clock.fastForward(20_000);
     assert.notEqual(await time(), before);
+    await openPanel("time");
     await element("prev").click();
     const fixed = await time();
     await page.clock.fastForward(60_000);
@@ -139,11 +146,13 @@ async function screenshot(page, name) {
     await page.reload();
     await ready();
     assert.equal(await time(), fixed);
+    await openPanel("time");
     await element("now").click();
     await text("status", /Live/);
     assert.doesNotMatch(page.url(), /[?&](date|time|offset)=/);
     await go(sky(paths[1], "2026-04-05", "02:30"));
     assert.match(page.url(), /offset=%2B11%3A00/);
+    await openPanel("time");
     await element("offset").selectOption({ index: 1 });
     assert.match(page.url(), /offset=%2B10%3A00/);
     await element("site").selectOption("malabar_coast");
@@ -160,6 +169,7 @@ async function screenshot(page, name) {
     await page.goto(sky(paths[1], "2026-10-04", "02:30").href);
     await text("toast", /unavailable/);
     await go(sky(paths[0], "2026-12-31", "23:55"));
+    await openPanel("time");
     await element("next").click();
     const multiYear = process.env.SKY_2027 === "1";
     assert.deepEqual(
@@ -176,9 +186,9 @@ async function screenshot(page, name) {
           .pathname,
         new URL("../index.html", edition(paths[0])).pathname,
       );
-      await element("date-year").selectOption("2026");
+      await element("date").fill("2026-01-01");
       assert.equal(await date(), "2026-01-01");
-      await element("date-month").selectOption("02");
+      await element("date").fill("2026-02-01");
       assert.deepEqual(
         await element("date-day").locator("option").evaluateAll((options) =>
           options.map((option) => Number(option.value))
@@ -214,7 +224,8 @@ async function screenshot(page, name) {
       );
     assert.deepEqual(await choices("date-month"), ["02", "03"]);
     assert.deepEqual(await choices("date-day"), ["26", "27", "28"]);
-    await element("date-month").selectOption("03");
+    await openPanel("time");
+    await element("date").fill("2026-03-03");
     assert.equal(await date(), "2026-03-03");
     assert.deepEqual(await choices("date-day"), ["01", "02", "03"]);
     await page.unroute("**/edition-catalog.json");
@@ -281,6 +292,7 @@ async function screenshot(page, name) {
         y: (400 - radius * Math.cos(azimuth * degrees)) * scale,
       };
     });
+    await openPanel("find");
     await element("search").fill("Sirius");
     await element("find").click();
     await text("objName", "Sirius");
@@ -294,7 +306,9 @@ async function screenshot(page, name) {
     await theme.click();
     await page.waitForTimeout(100);
     assert.equal(await pixel(), field);
+    await page.evaluate(() => scrollTo(0, 0));
     await screenshot(page, "desktop-dark-neptune");
+    await openPanel("layers");
     await element("milky").uncheck();
     await page.waitForTimeout(100);
     assert.notEqual(await pixel(), field);
@@ -334,9 +348,11 @@ async function screenshot(page, name) {
         ["M42", "Orion Nebula", false],
       ]
     ) {
+      await openPanel("find");
       await element("search").fill(query);
       await element("search").press("ArrowDown");
       await element("search").press("Enter");
+      await openPanel("object");
       await text("objName", expected);
       const image = element(
         expected === "Saturn" && hasPortraits ? "planetPortrait" : "mediaImage",
@@ -361,39 +377,32 @@ async function screenshot(page, name) {
         "object-" + query.replaceAll(" ", "-").toLowerCase(),
       );
     }
+    await openPanel("object");
+    await page.locator(".body-list-disclosure summary").click();
     const visibleBody = page.locator("#bodyList button").first();
     const visibleName = await visibleBody.getAttribute("data-body");
     await visibleBody.click();
     await page.locator(
       `#bodyList button[data-body="${visibleName}"][aria-pressed="true"]`,
     ).waitFor();
+    await openPanel("time");
     await element("step").selectOption("5");
     const beforePlayback = await time();
     await element("play").click();
     await page.clock.fastForward(600);
     await element("play").click();
     assert.notEqual(await time(), beforePlayback);
+    await openPanel("more");
     await element("full").click();
-    const exitFull = page.getByRole("button", { name: "Exit fullscreen" });
-    const unavailableFull = element("toast").filter({
-      hasText: "Fullscreen is unavailable",
-    });
-    await exitFull.or(unavailableFull).waitFor();
-    if (await exitFull.isVisible()) {
-      assert.equal(
-        await page.evaluate(() => document.fullscreenElement?.id),
-        "instrument",
-      );
-      await exitFull.click();
-      await element("full").filter({ hasText: "⛶ Fullscreen" }).waitFor();
-      assert.equal(await page.evaluate(() => document.fullscreenElement), null);
-    } else {
-      assert.equal(await page.evaluate(() => document.fullscreenElement), null);
-      console.log(
-        "Chrome declined native fullscreen; verified the existing unavailable state",
-      );
-    }
+    await page.getByRole("button", { name: "Exit fullscreen" }).waitFor();
+    assert.ok(await page.evaluate(() =>
+      document.fullscreenElement?.id === "instrument" ||
+      document.documentElement.classList.contains("sky-expanded")
+    ));
+    await element("full").click();
+    await page.getByRole("button", { name: "Fullscreen", exact: true }).waitFor();
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await openPanel("more");
     await element("share").click();
     await text("toast", /copied/);
     const link = await page.evaluate(() => navigator.clipboard.readText());
@@ -405,9 +414,10 @@ async function screenshot(page, name) {
     await page.evaluate(() => {
       window.print = () => window.dispatchEvent(new Event("beforeprint"));
     });
+    await openPanel("more");
     await element("print").click();
     await page.emulateMedia({ media: "print" });
-    assert.equal(await page.locator(".controlbar").isVisible(), false);
+    assert.equal(await page.locator(".toolstrip").isVisible(), false);
     assert.match(
       await element("printStatus").innerText(),
       /South East Queensland/,
@@ -435,6 +445,60 @@ async function screenshot(page, name) {
       );
       await screenshot(page, "mobile-" + expected.toLowerCase());
     }
+    console.log("Checking portrait controls in all regional editions");
+    await page.setViewportSize({ width: 390, height: 844 });
+    for (const region of paths) {
+      for (const year of [2026, ...(process.env.SKY_2027 === "1" ? [2027] : [])]) {
+        await go(new URL(`sky/index.html?date=${year}-11-15&time=21:55&object=Saturn`, edition(region, year)));
+        const canvas = await element("sky").boundingBox();
+        assert.ok(canvas.y + canvas.height < 844);
+        assert.equal(await element("time").isVisible(), false);
+        assert.equal(await element("mobile-object-name").innerText(), "Saturn");
+      }
+    }
+    await go(sky(paths[0], "2026-11-15", "21:55"));
+    await openPanel("time");
+    await text("clock-display", /^21:55$/);
+    assert.equal(await element("date").inputValue(), "2026-11-15");
+    await element("step").selectOption("5");
+    await element("next").click();
+    assert.equal(await time(), "22:00");
+    await element("date").fill("2026-11-16");
+    assert.equal(await date(), "2026-11-16");
+    await element("play").click();
+    await page.clock.fastForward(600);
+    assert.notEqual(await time(), "22:00");
+    await element("play").click();
+    await element("now").click();
+    await text("clock-mode", /^Live$/);
+    await element("close-panel").click();
+    await openPanel("find");
+    assert.equal(await element("search").evaluate((input) => input === document.activeElement), true);
+    await element("search").fill("Sirius");
+    await element("find").click();
+    await text("mobile-object-name", "Sirius");
+    await element("mobileObject").click();
+    await text("objName", "Sirius");
+    await page.keyboard.press("Escape");
+    await openPanel("layers");
+    const selectedTime = await time();
+    await element("milky").uncheck();
+    assert.equal(await time(), selectedTime);
+    await page.keyboard.press("Escape");
+    await openPanel("more");
+    assert.equal(await element("share").isVisible(), true);
+    assert.equal(await element("print").isVisible(), true);
+    await page.evaluate(() => {
+      document.querySelector("#instrument").requestFullscreen =
+        () => Promise.reject(new Error("Native fullscreen unavailable"));
+    });
+    await element("full").click();
+    await page.locator("html.sky-expanded").waitFor();
+    await openPanel("more");
+    await element("full").click();
+    await page.locator("html:not(.sky-expanded)").waitFor();
+
+    await page.setViewportSize({ width: 1420, height: 1050 });
     console.log("Checking opt-in solar feed and archived fallback");
     assert.equal(solarRequests, 0);
     await page.route((url) => url.href.split("?")[0] === solarFeed, (route) => {
@@ -452,6 +516,7 @@ async function screenshot(page, name) {
         edition(paths[0]),
       ),
     );
+    await openPanel("object");
     await text("solarImageLabel", "Latest NASA SDO image");
     await element("solarLive").waitFor({ state: "visible" });
     assert.equal(solarRequests, 1);
@@ -461,9 +526,11 @@ async function screenshot(page, name) {
     );
     await page.clock.fastForward(5 * 60 * 1000);
     await refresh;
+    await openPanel("find");
     await element("search").fill("Neptune");
     await element("find").click();
     await text("objName", "Neptune");
+    await openPanel("object");
     assert.equal(await element("solarLive").isVisible(), false);
     assert.equal(await element("solarImageLabel").isVisible(), false);
     await page.clock.fastForward(5 * 60 * 1000);

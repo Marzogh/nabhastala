@@ -1,0 +1,42 @@
+{% macro icon(name) -%}
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  {% if name == 'menu' %}<path d="M4 6h16M4 12h16M4 18h16"/>
+  {% elif name == 'search' %}<circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.5 15.5 4 4"/>
+  {% elif name == 'display' %}<path d="M4 6h5m4 0h7M4 12h11m4 0h1M4 18h3m4 0h9M9 3v6m7 0v6m-8 0v6"/>
+  {% elif name == 'full' %}<path d="M9 4H4v5m11-5h5v5m0 6v5h-5M4 15v5h5"/>
+  {% elif name == 'more' %}<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>
+  {% elif name == 'down' %}<path d="m6 9 6 6 6-6"/>
+  {% elif name == 'right' %}<path d="m9 5 7 7-7 7"/>
+  {% elif name == 'close' %}<path d="m6 6 12 12M6 18 18 6"/>
+  {% elif name == 'pin' %}<path d="M19 10c0 5-7 10-7 10s-7-5-7-10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2"/>
+  {% elif name == 'previous' %}<path d="m15 5-8 7 8 7M5 5v14"/>
+  {% elif name == 'next' %}<path d="m9 5 8 7-8 7m10-14v14"/>
+  {% elif name == 'play' %}<path d="M8 5v14l11-7Z" fill="currentColor"/>
+  {% elif name == 'pause' %}<path d="M9 5v14m6-14v14" stroke-width="2.7"/>
+  {% elif name == 'layers' %}<path d="m12 3 9 5-9 5-9-5zm-9 9 9 5 9-5M3 16l9 5 9-5"/>
+  {% elif name == 'objects' %}<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>
+  {% elif name == 'time' %}<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>
+  {% elif name == 'calendar' %}<rect x="4" y="6" width="16" height="14" rx="2"/><path d="M8 3v6m8-6v6M4 11h16"/>
+  {% elif name == 'plus' %}<path d="M12 5v14M5 12h14"/>
+  {% elif name == 'minus' %}<path d="M5 12h14"/>
+  {% elif name == 'reset' %}<path d="M4 11a8 8 0 1 1 2 6M4 5v6h6"/>
+  {% elif name == 'print' %}<path d="M6 8V3h12v5M6 17H3v-7h18v7h-3M6 14h12v7H6z"/>
+  {% elif name == 'link' %}<path d="m9 15 6-6m-3 8-2 2a4 4 0 0 1-6-6l3-3m5-3 2-2a4 4 0 0 1 6 6l-3 3"/>
+  {% endif %}
+</svg>
+{%- endmacro %}
+
+
+{% macro tool(panel, symbol, label) -%}
+<button type="button" class="tool bare" data-panel="{{ panel }}" aria-controls="panel-{{ panel }}" aria-expanded="false">
+  {{ icon(symbol) }}<span>{{ label }}</span>
+</button>
+{%- endmacro %}
+
+{% macro action(id, symbol, label) -%}
+<button id="{{ id }}" type="button" class="bare" aria-label="{{ label }}">{{ icon(symbol) }}<span>{{ label }}</span></button>
+{%- endmacro %}
+
+{% macro icon_button(id, symbol, label) -%}
+<button id="{{ id }}" type="button" class="bare" aria-label="{{ label }}" title="{{ label }}">{{ icon(symbol) }}</button>
+{%- endmacro %}

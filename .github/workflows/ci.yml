@@ -13,3 +13,29 @@ jobs:
       - run: python -m pip install --upgrade pip
       - run: pip install -e .[dev]
       - run: pytest -q
+  sky-browser:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install -e .[dev]
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - name: Render and test published sky editions
+        run: |
+          python -u scripts/preview_sky.py site "$RUNNER_TEMP/sky-preview"
+          python -u -m http.server 8767 --bind 127.0.0.1 --directory "$RUNNER_TEMP/sky-preview" >"$RUNNER_TEMP/sky-http.log" 2>&1 &
+          server=$!
+          trap 'kill "$server"; tail -30 "$RUNNER_TEMP/sky-http.log"' EXIT
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:8767/edition-catalog.json >/dev/null; then break; fi
+            sleep 1
+          done
+          export SKY_2027=1
+          node tests/sky_browser.cjs
+          node tests/sky_instrument_browser.cjs

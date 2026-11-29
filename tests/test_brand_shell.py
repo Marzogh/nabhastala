@@ -108,9 +108,10 @@ def test_sky_finder_is_linked_and_has_a_static_fallback(tmp_path: Path) -> None:
     assert 'href="sky/index.html"' in annual.read_text(encoding="utf-8")
     assert ">Night sky chart<" in html
     assert 'id="date-year"' in html
-    assert 'type="date"' not in html
+    assert 'type="date" id="date" aria-label="Observing date" disabled' in html
     assert 'data-sky-time' in html
-    assert 'src="../../../assets/sky/sky-editions.js"' in html
+    assert 'src="../../../assets/sky/sky-editions.js?' in html
+    assert 'href="../../../assets/sky/sky.css?v=instrument-v2"' in html
     assert 'id="search"' in html
     assert 'id="transit"' in html
     assert 'id="sources-disclaimers"' in html
