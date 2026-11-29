@@ -1,99 +1,96 @@
-{% extends "base.html" %}
+{% extends "_almanac_layout.html" %}
 {% block content %}
-  <div class="page-shell annual-overview editorial-page">
-    {% include "_page_header.html" %}
-    {% include "_month_nav.html" %}
-    <a class="context-link" href="sky/index.html?now=1">View sky chart →</a>
-
-    <section class="annual-highlights editorial-band" aria-labelledby="annual-highlights-title">
-      <header class="section-heading section-heading--split">
-        <h2 id="annual-highlights-title">Best observing opportunities</h2>
-        <a class="context-link" href="#monthly-guides">See all twelve months →</a>
-      </header>
-      {% if overview.highlights %}
-        <ol class="annual-feature-grid">
-          {% for highlight in overview.highlights %}
-            <li class="tone-{{ rating_tone(highlight.rating) }}">
-              <span class="annual-feature__number">{{ "%02d"|format(loop.index) }}</span>
-              <p class="annual-feature__category">{{ highlight.category }}</p>
-              <h3>{{ highlight.title }}</h3>
-              <time datetime="{{ highlight.date_local }}">{{ format_local_date(highlight.date_local) }}</time>
-              <p>{{ highlight.reason }}</p>
-            </li>
-          {% endfor %}
-        </ol>
-      {% else %}<p class="empty-state">No highlights available.</p>{% endif %}
-    </section>
-
-    <section class="seasonal-sky" aria-labelledby="seasonal-sky-title">
-      <header class="section-heading"><h2 id="seasonal-sky-title">Annual visibility</h2></header>
-
-      {% if has_planner|default(false) %}
-      <article aria-labelledby="milky-instrument-title">
-        <h3 id="milky-instrument-title">Galactic Centre observing planner</h3>
-        <p>Explore the visibility of the Galactic Centre throughout the year and plan individual observing nights.</p>
-        <a class="context-link" href="galactic-centre/index.html">Explore Galactic Centre visibility →</a>
-        {% if charts %}<a class="context-link" href="{{ charts[0].src }}" download>Download Galactic Centre chart</a>{% endif %}
-      </article>
-      {% else %}
-      <article class="instrument-card" aria-labelledby="milky-instrument-title">
-        <header class="instrument-heading"><div><h3 id="milky-instrument-title">Galactic Centre visibility</h3><p>Galactic Centre at least {{ "%g"|format(instruments.milky_way.minimum_altitude) }}° high, with the Sun at or below {{ "%g"|format(instruments.milky_way.darkness_altitude) }}°. The Moon is below the horizon{% if instruments.milky_way.allow_faint_moon %} or at most {{ "%g"|format(instruments.milky_way.moon_cutoff_percent) }}% illuminated{% endif %}.</p></div><div class="chart-controls" aria-label="Milky Way chart controls"><button type="button" data-chart-scroll="back" data-chart-target="milky-year-chart" aria-label="Scroll chart back">←</button><button type="button" data-chart-scroll="forward" data-chart-target="milky-year-chart" aria-label="Scroll chart forward">→</button></div></header>
-        {% if instruments.milky_way.windows %}
-          <div class="scroll-instrument" id="milky-year-chart" tabindex="0" aria-label="Scrollable Milky Way observing windows for {{ year }}">
-            <div class="milky-year-chart" style="--year-days: {{ instruments.milky_way.year_days }}">
-              <div class="milky-year-chart__months" aria-hidden="true">{% for tick in instruments.milky_way.month_ticks %}<span style="--day: {{ tick.day }}">{{ tick.label }}</span>{% endfor %}</div>
-              <div class="milky-year-chart__axis" aria-hidden="true"><span>6 pm</span><span>midnight</span><span>6 am</span></div>
-              <div class="milky-year-chart__plot">
-                {% for window in instruments.milky_way.windows %}<span class="milky-window milky-window--{{ window.rating }}" style="--day: {{ window.day }}; --start: {{ window.start_pct }}%; --height: {{ window.height_pct }}%" aria-hidden="true"><i>{{ format_local_date(window.date) }}<br>{{ format_local_time(window.start_local) }}–{{ format_local_time(window.end_local) }}<br>{{ format_duration_minutes(window.duration_minutes) }} · {{ window.max_altitude_deg|round|int }}° · {{ window.rating|title }}</i></span>{% endfor %}
-              </div>
-            </div>
-          </div>
-          <div class="instrument-legend"><span class="legend-limited">Limited: under 2h or below 30°</span><span class="legend-fair">Fair: at least 2h and 30°</span><span class="legend-good">Good: at least 4h and 45°</span><span class="legend-excellent">Excellent: at least 7h and 60°</span></div>
-          <ol class="milky-month-summary" aria-label="Best Milky Way window in each available month">{% for window in instruments.milky_way.summaries %}<li class="tone-{{ rating_tone(window.rating) }}"><strong>{{ window.month_name }}</strong><time datetime="{{ window.date }}">{{ format_local_date(window.date) }}</time><span>{{ format_local_time(window.start_local) }}–{{ format_local_time(window.end_local) }}</span><small>{{ format_duration_minutes(window.duration_minutes) }} · {{ window.max_altitude_deg|round|int }}° · {{ window.rating|title }}</small></li>{% endfor %}</ol>
-        {% else %}<p class="empty-state">No Galactic Centre window available.</p>{% endif %}
-        <a class="context-link" href="data/milky_way_windows.csv" download>Download Galactic Centre CSV →</a>
-      </article>
-      {% endif %}
-
-      <article class="instrument-card" aria-labelledby="planet-instrument-title">
-        <header class="instrument-heading"><div><h3 id="planet-instrument-title">Planet visibility by month</h3><p>Each cell gives the best altitude with the Sun at least 4° below the horizon. E, O and P mean evening, overnight and predawn.</p></div><div class="chart-controls" aria-label="Planet chart controls"><button type="button" data-chart-scroll="back" data-chart-target="planet-year-chart" aria-label="Scroll chart back">←</button><button type="button" data-chart-scroll="forward" data-chart-target="planet-year-chart" aria-label="Scroll chart forward">→</button></div></header>
-        <div class="scroll-instrument" id="planet-year-chart" tabindex="0" aria-label="Scrollable annual planet visibility chart">
-          <div class="planet-year-chart">
-            <div class="planet-lane planet-lane--head"><strong>Planet</strong>{% for month in instruments.planets.months %}<span>{{ month }}</span>{% endfor %}</div>
-            {% for lane in instruments.planets.lanes %}<div class="planet-lane"><strong><img class="planet-icon" src="assets/art/planet-{{ lane.planet|lower }}.png" alt="" aria-hidden="true">{{ lane.planet }}</strong>{% for cell in lane.months %}{% if cell and cell.altitude_deg is not none %}<span class="planet-cell tone-{{ rating_tone(cell.rating) }}" tabindex="0" aria-label="{{ lane.planet }}, {{ instruments.planets.months[loop.index0] }}, {{ cell.rating }}, {{ cell.period }}, {{ cell.altitude_deg|round|int }} degrees on {{ format_local_date(cell.best_date) }} at {{ format_local_time(cell.best_time_local) }}"><i aria-hidden="true">{{ cell.period[0]|upper }}</i><b>{{ cell.altitude_deg|round|int }}°</b><small>{{ cell.rating|title }}</small></span>{% else %}<span class="planet-cell planet-cell--empty">Not available</span>{% endif %}{% endfor %}</div>{% endfor %}
-          </div>
-        </div>
-        <div class="instrument-legend"><span>E evening</span><span>O overnight</span><span>P predawn</span></div>
-        <a class="context-link" href="data/planet_visibility_monthly_summary.csv" download>Download planet CSV →</a>
-      </article>
-
-      <section class="moon-system-section" aria-labelledby="moon-system-title">
-        <header class="section-heading"><h3 id="moon-system-title">Jupiter and Saturn moons</h3><p>Choose a date. The centre line marks the planet; west is left and east is right.</p></header>
-        <div class="moon-system-grid">
-          {% for system in instruments.moon_systems %}<article class="moon-system" data-moon-system data-moon-src="{{ system.data_href }}"><h4>{{ system.system }}</h4>{% if system.has_nights %}<label for="{{ system.system|lower }}-moon-date">Observing date</label><input id="{{ system.system|lower }}-moon-date" type="date" min="{{ system.year }}-01-01" max="{{ system.year }}-12-31" value="{{ system.default_date }}" data-site-timezone="{{ site_timezone }}" data-moon-date><p class="moon-chart-status" aria-live="polite" data-moon-status>Loading moon positions…</p><figure class="moon-track"><svg viewBox="0 0 800 430" role="img" aria-label="{{ system.system }} moon positions through the selected night" data-moon-chart></svg><figcaption data-moon-caption></figcaption></figure><ul class="moon-key" data-moon-key></ul><noscript><p class="field-note">The date selector requires JavaScript. Download the CSV below.</p></noscript>{% else %}<p class="empty-state">No moon positions available.</p>{% endif %}<a class="context-link" href="data/{{ system.system|lower }}_moons.csv" download>Download {{ system.system }} moon CSV →</a></article>{% endfor %}
-        </div>
-      </section>
-    </section>
-
-    <section class="month-index" id="monthly-guides" aria-labelledby="month-index-title">
-      <header class="section-heading"><h2 id="month-index-title">Monthly guides</h2></header>
-      <div class="month-ledger-heading" aria-hidden="true"><span>Month</span><span>Main opportunity</span><span>Best low-Moon period</span><span></span></div>
-      <ol class="month-ledger">
-        {% for month in overview.months %}
-          <li><a class="month-ledger-row" href="{{ month.href }}" aria-label="Open {{ month.month_name }} field guide">
-            <span class="month-ledger-row__month"><small>{{ "%02d"|format(month.month) }}</small><strong>{{ month.month_name }}</strong></span>
-            <span class="month-ledger-row__opportunity"><small>{{ month.lead_category }}</small><span>{{ month.index_summary }}</span></span>
-            <span class="month-ledger-row__dark"><small>Best low-Moon period</small><span>{{ month.index_dark_window or "Not available" }}</span></span>
-            <span class="month-ledger-row__arrow" aria-hidden="true">→</span>
-          </a></li>
-        {% endfor %}
-      </ol>
-    </section>
-
-    <aside class="data-callout illustrated-callout" aria-labelledby="data-callout-title">
-      <span class="callout-art" aria-hidden="true"><img class="theme-art theme-art--light" src="{{ asset_prefix }}art/telescope-light.webp" alt=""><img class="theme-art theme-art--dark" src="{{ asset_prefix }}art/telescope-dark.webp" alt=""></span>
-      <div><h2 id="data-callout-title">Downloads</h2>{% if pdf_href %}<p><a class="context-link" href="{{ pdf_href }}">Field edition PDF →</a></p>{% endif %}</div>
-      <a href="data/index.html">Browse data and downloads <span aria-hidden="true">→</span></a>
+{% include "_almanac_hero.html" %}
+{% include "_almanac_month_strip.html" %}
+<section class="band" id="year-overview" data-year-overview data-year="{{ year }}" data-zone="{{ site_timezone }}" data-has-core="{{ 'yes' if has_planner else 'no' }}">
+  <div class="section-head">
+    <div><h2>The year at a glance</h2><p class="muted small">Average hours per observing night, including nights with no usable window.</p></div>
+    {% if has_planner %}<a href="galactic-centre/index.html">Open Galactic Centre planner →</a>{% endif %}
+  </div>
+  <div class="year-layout">
+    <div class="year-chart">
+      <div class="chart-header" aria-hidden="true"><span></span><div class="scale">{% for tick in duration_ticks %}<span>{{ tick }}{% if loop.last %}h{% endif %}</span>{% endfor %}</div><div class="value-labels"><span>Dark</span><span>Low Moon</span><span>Core</span></div></div>
+      {% for row in measures %}
+      <button type="button" class="year-row" data-month="{{ row.month }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"
+              aria-label="{{ row.name }}, average hours per night: astronomical darkness {{ '%.1f'|format(row.means[0]/60) if row.means[0] is not none else 'unavailable' }}, low-Moon darkness {{ '%.1f'|format(row.means[1]/60) if row.means[1] is not none else 'unavailable' }}, Galactic Centre {{ '%.1f'|format(row.means[2]/60) if row.means[2] is not none else 'unavailable' }}">
+        <span class="month-abbr">{{ row.name[:3] }}</span>
+        <span class="bars" aria-hidden="true">{% for value in row.means %}<i class="{{ ('astro','low','core')[loop.index0] }}" style="--w:{{ (value or 0) / (duration_ticks[-1]*60) * 100 }}%"></i>{% endfor %}</span>
+        <span class="year-values">{% for value in row.means %}<b>{{ '%.1f'|format(value/60) if value is not none else '–' }}</b>{% endfor %}</span>
+      </button>
+      {% endfor %}
+      <div class="legend"><span><i class="key astro"></i>Astronomical darkness</span><span><i class="key low"></i>Low-Moon darkness</span><span><i class="key core"></i>Galactic Centre window</span></div>
+    </div>
+    <aside class="detail year-detail" aria-live="polite">
+      {% set first = measures[0] %}
+      <p class="eyebrow">Selected month</p><h3 id="selectedMonth">{{ first.name }}</h3>
+      <div class="nightduration" id="meanDark">{{ format_duration_minutes(first.means[0]) if first.means[0] is not none else 'Unavailable' }}</div>
+      <p class="muted small">Average astronomical darkness per night</p>
+      <dl class="facts" id="monthFacts"></dl>
+      <a class="open" id="openMonth" href="months/01.html">Open January guide →</a>
+      <div class="month-detail-links">
+        {% if has_planner %}<a id="gcMonth" href="galactic-centre/index.html?date={{ year }}-01-01">Galactic Centre planner →</a>{% endif %}
+        <a id="skyMonth" href="sky/index.html?date={{ year }}-01-15&amp;time=22:00">Mid-month reference sky →</a>
+      </div>
     </aside>
   </div>
+  <script type="application/json" id="annual-measures">{{ measures|tojson }}</script>
+</section>
+<section class="band" id="months">
+  <span id="monthly-guides"></span>
+  <div class="section-head"><h2>Monthly observing guides</h2><p class="muted small">Select a month to plan individual nights.</p></div>
+  <div class="ledger">
+    <div class="ledger-head"><span>Month</span><span>Observing opportunity</span><span>Best low-Moon period</span><span></span></div>
+    {% for month in overview.months %}
+    {% set best = measures[loop.index0].best_dark %}
+    <a class="ledger-row" href="{{ month.href }}">
+      <span class="ledger-month"><small>{{ '%02d'|format(month.month) }}</small><strong>{{ month.month_name }}</strong></span>
+      <span><small>{{ month.lead_category }}</small>
+      {% set event = opposition_by_month.get(month.month) %}
+      {% if event %}{{ event[0] }} · {{ format_local_date(event[1]) }} at {{ format_local_time(event[1]) }}{% else %}{{ month.index_summary }}{% endif %}</span>
+      <span class="ledger-dark">{% if best %}<strong>{{ format_local_date(best.date) }}</strong><small>{{ format_duration_minutes(best.duration_minutes|float) }}</small>{% else %}{{ 'No window' if measures[loop.index0].means[1] is not none else 'Unavailable' }}{% endif %}</span>
+      <span aria-hidden="true">→</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+<section class="band" id="events">
+  <div class="section-head"><h2>Observing highlights</h2><p class="muted small">Selected events · local dates</p></div>
+  <ol class="list annual-events">
+    {% for item in overview.highlights|sort(attribute='date_local') %}
+    <li class="event-row"><time>{{ format_local_date(item.date_local) }}</time><div><h3>{{ item.title }}</h3><p>{{ item.reason }}</p></div><a aria-label="Open observing guide for {{ format_local_date(item.date_local) }}" href="months/{{ item.date_local[5:7] }}.html">→</a></li>
+    {% else %}<li>No published highlights.</li>{% endfor %}
+  </ol>
+</section>
+<section class="band" id="planets">
+  <div class="section-head">
+    <div><h2>Planet visibility by month</h2><p class="muted small">Best altitude with the Sun at least 4° below the horizon.</p></div>
+    {% if has_planets %}<a href="planetary-observing/index.html">Open planetary planner →</a>{% endif %}
+  </div>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Planet visibility by month">
+    <table class="annual-planets">
+      <thead><tr><th scope="col">Planet</th>{% for m in month_links %}<th scope="col">{{ m.label }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for planet, rows in matrix.items() %}
+        <tr><th scope="row">{{ planet }}</th>
+        {% for row in rows %}
+        {% set month = measures[loop.index0] %}
+        {% set level = {'excellent':'x','good':'g','fair':'f','poor':'p'}.get(row.get('rating'), 'n') %}
+        {% set altitude = row.get('best_altitude_deg') %}
+        {% set period = row.get('observation_period') %}
+        <td><a class="pcell p-{{ level }}" href="{{ month_links[loop.index0].href }}#planets" aria-label="{{ planet }}, {{ month.name }}: {{ (altitude ~ '°, ' ~ row.rating ~ ', ' ~ (period or 'period unavailable')) if altitude else 'unavailable' }}. Open monthly guide.">
+          <b>{{ ('%.0f°'|format(altitude|float)) if altitude else '–' }}</b><small>{{ (period[0]|upper ~ ' · ') if period else '' }}{{ row.get('rating', 'Unavailable')|capitalize }}</small>
+        </a></td>
+        {% endfor %}</tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="legend planet-legend"><span>E evening</span><span>O overnight</span><span>P predawn</span><span>Altitude ratings describe geometric placement.</span></div>
+</section>
+{% include "_almanac_tools.html" %}
+<section class="band" id="downloads">
+  <div class="section-head"><h2>Field edition and data</h2></div>
+  <div class="download-line">{% if pdf_href %}<a class="open" href="{{ pdf_href }}">Download A4 field edition (PDF) ↓</a>{% endif %}<a href="data/index.html">Browse the data library →</a></div>
+  <div class="downloads">{% for label, filename in edition_downloads %}<a href="data/{{ filename }}" download>{{ label }} CSV ↓</a>{% endfor %}</div>
+</section>
 {% endblock %}

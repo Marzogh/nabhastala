@@ -176,12 +176,12 @@ def test_rendered_month_is_a_field_guide_with_contextual_downloads(tmp_path: Pat
     html = (annual.parent / "months" / "01.html").read_text(encoding="utf-8")
 
     assert "Galactic Centre viewing is best" in html
-    assert ">Night planner<" in html
-    assert "data-night-planner" in html
-    assert 'type="date"' in html
-    assert 'data-site-timezone="Australia/Brisbane"' in html
-    assert "Galactic Centre sessions" in html
-    assert ">Planet visibility<" in html
+    assert ">Choose an observing night<" in html
+    assert "data-month-overview" in html
+    assert html.count('class="day" data-night=') == 31
+    assert 'data-zone="Australia/Brisbane"' in html
+    assert ">Galactic Centre<" in html
+    assert "Planet visibility this month" in html
     assert 'href="../data/moon_dark_windows.csv" download' in html
     assert "query_failed" not in html
-    assert "<table" not in html
+    assert 'class="planet-table"' in html

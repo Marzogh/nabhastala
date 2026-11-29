@@ -55,16 +55,15 @@ def test_annual_page_is_an_editorial_overview_not_a_dataset_dump(tmp_path: Path)
     annual = _render_fixture(tmp_path)
     html = annual.read_text(encoding="utf-8")
 
-    assert "Best observing opportunities" in html
-    assert "Best observing opportunities in 2027" not in html
-    assert "<h1>Field almanac</h1>" in html
-    assert "Monthly guides" in html
+    assert "The year at a glance" in html
+    assert "<h1>2027</h1>" in html
+    assert "Monthly observing guides" in html
     assert 'href="data/index.html"' in html
-    assert html.count('class="month-ledger-row"') == 12
+    assert html.count('class="ledger-row"') == 12
     assert 'src="assets/art/heroes/se-qld-light.webp"' in html
     assert 'src="assets/art/heroes/se-qld-dark.webp"' in html
-    assert 'src="assets/art/planet-jupiter.png"' in html
-    assert "<table" not in html
+    assert html.count('class="pcell ') == 84
+    assert 'href="months/01.html#planets"' in html
     assert "dataset-list" not in html
 
 
@@ -80,16 +79,15 @@ def test_monthly_pages_use_relative_assets_and_work_without_javascript(tmp_path:
     assert 'href="../almanac.html"' in html
     assert 'href="../data/index.html"' in html
     assert "The date selector requires JavaScript" in html
-    assert ">Night planner<" in html
-    assert "January highlights" in html
+    assert ">Choose an observing night<" in html
+    assert "Events and highlights" in html
     assert ">Current conditions<" in html
-    assert "Sky chart: 15 Jan 2027, 10 pm" in html
+    assert "Monthly reference sky" in html
     assert 'href="../sky/index.html?date=2027-01-15&amp;time=22:00"' in html
     assert "Show static monthly chart" in html
     assert '<details class="monthly-sky-disclosure">' in html
     assert '<details class="monthly-sky-disclosure" open>' not in html
     assert 'src="../charts/sky/month-01.svg"' in html
-    assert 'data-planet-icon-base="../assets/art"' in html
     assert "planetIcon" in (annual.parent / "assets" / "charts.js").read_text(
         encoding="utf-8"
     )
@@ -97,7 +95,8 @@ def test_monthly_pages_use_relative_assets_and_work_without_javascript(tmp_path:
     for planet in ("mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune"):
         assert (annual.parent / "assets" / "art" / f"planet-{planet}.png").exists()
     assert "1 Jan" in html
-    assert "<table" not in html
+    assert 'class="planet-table"' in html
+    assert html.count('class="day" data-night=') == 31
     assert len(list((annual.parent / "months").glob("*.html"))) == 12
 
 
@@ -213,7 +212,7 @@ def test_data_library_links_complete_csv_without_rendering_its_rows(tmp_path: Pa
 
     assert library.exists()
     assert "Sun and twilight" in html
-    assert "1 records" in html
+    assert ">1</span><small> records" in html
     assert 'href="sun_twilight.csv" download' in html
     assert "2027-01-01T19:14:00+10:00" not in html
     assert 'href="../almanac.html"' in html

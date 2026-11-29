@@ -1,0 +1,3 @@
+<nav class="month-nav" aria-label="Monthly observing guides">
+  {% for m in month_links %}<a href="{{ m.href }}"{% if active_month == m.number %} aria-current="page"{% endif %}>{{ m.label }}</a>{% endfor %}
+</nav>

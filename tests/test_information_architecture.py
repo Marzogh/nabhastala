@@ -115,11 +115,11 @@ def test_core_views_need_no_javascript_and_reflow_rules_are_scoped(tmp_path: Pat
 
     annual_html = annual.read_text(encoding="utf-8")
     month_html = month.read_text(encoding="utf-8")
-    assert "Best observing opportunities" in annual_html
-    assert ">Night planner<" in month_html
-    assert "Best low-Moon dark periods this month" in month_html
+    assert "The year at a glance" in annual_html
+    assert ">Choose an observing night<" in month_html
+    assert "Best dark periods" in month_html
     assert "<noscript" in annual_html + month_html
-    assert 'class="js-only"' not in annual_html + month_html
+    assert 'class="ledger-row"' in annual_html
     assert "min-width: 20rem" not in css
     assert "@media (max-width: 52rem)" in css
     assert "@media (max-width: 36rem)" in css
@@ -146,14 +146,14 @@ def test_data_library_groups_files_and_discloses_schema_without_rows(tmp_path: P
     html = (annual.parent / "data" / "index.html").read_text(encoding="utf-8")
 
     assert "Night planning" in html
-    assert "Deep sky" in html
+    assert "Galactic Centre" in html
     assert "Planets and satellites" in html
     assert "Events and targets" in html
     assert "Supporting and provenance" not in html
     assert "File details" in html
     assert "<details>" in html
     assert "<summary>File details</summary>" in html
-    assert "Dusk astronomical local" in html
+    assert "dusk_astronomical_local" in html
     assert "2027-01-01T19:14:00+10:00" not in html
     assert "<script>unsafe</script>" not in html
     assert 'href="comets.csv" download' in html

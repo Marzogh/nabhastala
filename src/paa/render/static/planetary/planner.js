@@ -1,3 +1,4 @@
+import { updatePlannerLinks } from "../edition-nav.js";
 import { localInstants, localTime } from "../sky/sky-time.js";
 import {
   activeAt,
@@ -92,6 +93,8 @@ const initialNight = requestedIndex >= 0 && requestedIndex < TOTAL &&
     iso(dateOf(requestedIndex)) === requestedDate
   ? requestedIndex
   : 40;
+// A dated entry opens both planner panels on the same observing evening.
+if (requestedDate === iso(dateOf(initialNight))) $("night").value = requestedDate;
 let data = {},
   ready = false,
   selected = initialNight,
@@ -277,6 +280,7 @@ function renderSelection() {
     $("selPoint").setAttribute("cy", top + (p + .5) * row);
   }
   $("day").value = selected;
+  updatePlannerLinks(iso(d));
   $("dayLabel").textContent = fmtDate(d, true);
   $("planetTitle").textContent = planet;
   $("planetPhoto").src = PHOTOS[planet];
@@ -447,6 +451,7 @@ async function readNight() {
     $("satNote").textContent = `Select an observing date in ${year}.`;
     return;
   }
+  updatePlannerLinks(day);
   if (!satIndex) {
     $("satNote").textContent = "Satellite ephemerides unavailable.";
     return;

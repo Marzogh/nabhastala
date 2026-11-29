@@ -1,0 +1,1 @@
+<a class="{{ 'back' if sky_sources|default(false) else 'back-link' }}"{% if sky_sources|default(false) %} id="backLink"{% endif %} href="{{ today_href }}">‹ {{ site_name.rsplit(', ', 1)[0] }} Today</a>

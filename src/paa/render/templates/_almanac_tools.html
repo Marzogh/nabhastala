@@ -1,0 +1,18 @@
+<section class="band" id="tools">
+  <div class="section-head"><h2>Explore further</h2>{% if active_month %}<a href="{{ annual_href }}">{{ year }} annual almanac →</a>{% endif %}</div>
+  <div class="tools">
+    {% for item in tools %}
+    <article class="tool">
+      <img src="{{ shared_assets }}art/tools/{{ item.art }}.png" width="72" height="72" alt="" loading="lazy">
+      <div><a href="{{ item.href }}"{% if item.art == "sky-chart" and not active_month %} aria-label="View sky chart"{% endif %}>{{ item.title }}</a><p>{{ item.description }}</p></div>
+    </article>
+    {% endfor %}
+  </div>
+  {% if active_month %}
+  <p><a href="../sky/index.html?now=1">View sky chart →</a></p>
+  <details class="monthly-sky-disclosure">
+    <summary>Show static monthly chart</summary>
+    <figure class="monthly-sky-chart"><img src="../charts/sky/month-{{ '%02d'|format(active_month) }}.svg" alt="Reference sky chart for {{ guide.month_name }} at 10 pm"><figcaption>North is at the top and east is on the left.</figcaption></figure>
+  </details>
+  {% endif %}
+</section>

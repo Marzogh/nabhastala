@@ -1,31 +1,74 @@
-{% extends "base.html" %}
+{% extends "_almanac_layout.html" %}
 {% block content %}
-  <div class="page-shell data-library-page editorial-page">
-    <a class="back-link" href="{{ annual_href }}">← Annual almanac</a>
-    {% include "_page_header.html" %}
-
-    <nav class="dataset-group-nav" aria-label="Dataset groups">
-      {% for group in groups %}<a href="#data-{{ group.name|lower|replace(' ', '-') }}">{{ group.name }}</a>{% endfor %}
-    </nav>
-
-    <div class="dataset-catalogue" id="dataset-catalogue">
+{% include "_almanac_hero.html" %}
+<section class="library-intro">
+  <p>Published astronomical calculations for {{ region.short_name }}. Download tabular data for analysis or use the structured files that power the observing tools.</p>
+  {% if pdf_href %}<a class="open" href="{{ pdf_href }}">Field edition PDF ↓</a>{% endif %}
+</section>
+<section class="band library" id="catalogue" data-library>
+  <span id="dataset-catalogue"></span>
+  <div class="section-head"><h2>Browse datasets</h2><span class="muted small" id="resultCount" role="status">{{ dataset_count }} datasets</span></div>
+  <div class="filters" hidden>
+    <label class="search-label">Search datasets<input autocomplete="off" id="search" placeholder="Search titles, filenames or fields" type="search"></label>
+    <label>Format<select id="format"><option value="all">All formats</option><option value="csv">CSV (including gzip)</option><option value="json">JSON (including gzip)</option></select></label>
+    <button id="reset" type="button">Clear filters</button>
+  </div>
+  <div class="library-layout">
+    <aside>
+      <nav aria-label="Dataset categories" class="category-list">
+        <p class="eyebrow">Browse by subject</p>
+        <button aria-pressed="true" data-group="all" type="button" hidden>All datasets <span>{{ dataset_count }}</span></button>
+        {% for group in groups %}<a class="category-fallback" href="#data-{{ group.id }}">{{ group.name }}</a>
+        <button aria-pressed="false" data-group="{{ group.id }}" type="button" hidden>{{ group.name }} <span>{{ group.datasets|length }}</span></button>{% endfor %}
+      </nav>
+      <div class="method-links">
+        <h3>Documentation</h3>
+        <a href="https://github.com/Marzogh/nabhastala/blob/main/docs/galactic-centre-data.md">Galactic Centre methodology</a>
+        <a href="https://github.com/Marzogh/nabhastala/blob/main/docs/planetary-planner-data.md">Planetary and satellite data</a>
+        <a href="https://github.com/Marzogh/nabhastala/blob/main/docs/ANNUAL_WORKFLOW.md">Build and release workflow</a>
+        <a href="https://github.com/Marzogh/nabhastala">Source repository ↗</a>
+      </div>
+    </aside>
+    <div class="catalogue-list">
+      <div class="data-head" aria-hidden="true"><span>Dataset</span><span>Records</span><span>File size</span><span>Download</span></div>
       {% for group in groups %}
-        <section class="dataset-library dataset-group-row" id="data-{{ group.name|lower|replace(' ', '-') }}" aria-labelledby="data-group-{{ loop.index }}">
-          <header class="dataset-group-heading">
-            <span class="dataset-group-art" aria-hidden="true"><img class="theme-art theme-art--light" src="{{ asset_prefix }}art/{{ group.art }}-light.webp" alt=""><img class="theme-art theme-art--dark" src="{{ asset_prefix }}art/{{ group.art }}-dark.webp" alt=""></span>
-            <div><h2 id="data-group-{{ loop.index }}">{{ group.name }}</h2></div>
-          </header>
-          <div class="dataset-row-list">
-            {% for dataset in group.datasets %}
-              <article class="dataset-row">
-                <p class="row-count">{{ dataset.record_count }} records</p>
-                <div><h3>{{ dataset.title }}</h3><p>{{ dataset.description }}</p><details><summary>File details</summary><dl><div><dt>Filename</dt><dd><code>{{ dataset.filename }}</code></dd></div><div><dt>Columns</dt><dd>{{ dataset.columns|join(", ") if dataset.columns else "No column header available" }}</dd></div></dl></details></div>
-                <a class="download-link" href="{{ dataset.filename }}" download>{{ dataset.download_label }} <span aria-hidden="true">↓</span></a>
-              </article>
-            {% endfor %}
+      <section class="data-group" id="data-{{ group.id }}" data-category="{{ group.id }}">
+        {% if group.id == 'galactic-centre' %}<span id="data-deep-sky"></span>{% endif %}
+        {% if group.id == 'planner-datasets' %}<span id="data-supporting-and-provenance"></span>{% endif %}
+        <h3>{{ group.name }}</h3>
+        {% for dataset in group.datasets %}
+        {% set file = dataset.files[0] %}
+        <article class="data-row" data-format="{{ 'csv' if file.format.startswith('CSV') else 'json' }}" data-group="{{ group.id }}">
+          <div class="dataset-copy">
+            <h4>{{ dataset.title }}</h4>
+            {% if dataset.description %}<p>{{ dataset.description }}</p>{% endif %}
+            <details><summary>File details</summary><div class="file-details">
+              <code data-filename>{{ file.filename }}</code>
+              <p><strong>Published {{ 'columns' if file.format.startswith('CSV') else 'fields' }}</strong></p>
+              <p data-fields>{{ file.fields|join(', ') if file.fields else 'Unavailable' }}</p>
+            </div></details>
+            {% if dataset.files|length > 1 %}
+            <label class="shard-pick">Month <select data-shard aria-label="{{ dataset.title }} month" disabled>
+              {% for shard in dataset.files %}<option value="{{ loop.index0 }}">{{ shard.month }}</option>{% endfor %}
+            </select></label>
+            <script type="application/json">{{ dataset.files|tojson }}</script>
+            <noscript><ul>{% for shard in dataset.files %}<li><a href="{{ shard.filename }}" download>{{ shard.month }} {{ shard.format }}</a></li>{% endfor %}</ul></noscript>
+            {% endif %}
           </div>
-        </section>
-      {% else %}<p class="empty-state">No CSV files available.</p>{% endfor %}
+          <span class="records"><span data-records>{{ '{:,}'.format(file.count) if file.count is not none else '–' }}</span><small> records</small></span>
+          <span class="bytes">{{ file.bytes|filesizeformat }}</span>
+          <a aria-label="Download {{ dataset.title }}{% if file.month %}, {{ file.month }}{% endif %} ({{ file.format }})" class="file-link" href="{{ file.filename }}" download>{{ file.format }} <span aria-hidden="true">↓</span></a>
+        </article>
+        {% endfor %}
+      </section>
+      {% endfor %}
+      <p hidden id="empty">No datasets match these filters.</p>
     </div>
   </div>
+</section>
+<section class="band provenance">
+  <h2>Sources and methods</h2>
+  <p>File sizes refer to the download. Record counts refer to tabular rows or the principal list of records in structured files.</p>
+  <p><a href="../almanac.html#months">Monthly observing guides →</a> · <a href="#sources-disclaimers">Sources &amp; Disclaimers</a></p>
+</section>
 {% endblock %}

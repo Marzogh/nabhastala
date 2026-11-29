@@ -29,6 +29,7 @@ const instrument = $("sky-instrument");
 const siteInput = $("site");
 const sites = new Map(Array.from(siteInput.options, (option) => [option.value, {
   name: option.textContent,
+  shortName: option.dataset.shortName,
   zone: option.dataset.timezone,
   slug: option.dataset.slug,
 }]));
@@ -50,6 +51,7 @@ const toggles = [
 ];
 const missing = "—";
 const editions = new Map();
+const editionRoutes = new Map();
 const planetaryEditions = new Set();
 let datePicker,
   stars,
@@ -163,33 +165,58 @@ function updateSite() {
   const locations = [...sites].filter(([id]) => datePicker.hasSite(id));
   setOptions(siteInput, locations.map(([id, entry]) => [id, entry.name]), site);
   siteInput.disabled = locations.length < 2;
-  $("footerSite").textContent = sites.get(site).name;
+  const location = sites.get(site);
+  $("footerSite").textContent = location.name;
+  const back = $("backLink");
+  back.textContent = `‹ ${location.shortName} Today`;
+  back.href = new URL("../index.html", editionPath(site, homeYear));
   refreshHero();
 }
 
-function updateLinks(year) {
+function updateLinks(year, date) {
   const path = editionPath(site, year);
-  const annual = new URL(publicPaths ? "index.html" : "almanac.html", path);
-  $("backLink").href = annual;
-  const links = document.querySelectorAll(".site-nav a");
-  links[0].href = annual;
-  links[1].href = new URL("months/01.html", path);
-  links[2].href = new URL("sky/index.html", path);
-  links[3].href = new URL("data/index.html", path);
-  const today = document.querySelector('[data-view-link="today"]');
-  if (today) today.href = new URL("../index.html", path);
-  let planetary = document.querySelector('[data-view-link="planetary"]');
-  if (planetaryEditions.has(`${site}/${year}`)) {
-    if (!planetary) {
-      planetary = document.createElement("a");
-      planetary.dataset.viewLink = "planetary";
-      planetary.textContent = "Planets";
-      document.querySelector("[data-theme-toggle]").before(planetary);
+  const entry = editionRoutes.get(`${site}/${year}`);
+  if (!entry) return;
+  const annual = new URL(entry.annual, catalogueURL);
+  const month = Number(date.slice(0, 4)) === year
+    ? entry.months[date.slice(5, 7)]
+    : null;
+  const night = observingDate(instant, sites.get(site).zone);
+  const observingEdition = editionRoutes.get(`${site}/${night.slice(0, 4)}`);
+  const today = new URL(
+    entry.today || "../index.html",
+    entry.today ? catalogueURL : path,
+  );
+  $("backLink").href = today;
+  for (
+    const [view, target] of Object.entries({
+      annual,
+      months: month ? new URL(month, catalogueURL) : new URL("#months", annual),
+      sky: entry.sky?.url,
+      data: entry.data,
+      today,
+      galacticCentre: observingEdition?.galacticCentre,
+      planetary: observingEdition?.planetary,
+    })
+  ) {
+    let anchor = document.querySelector(`.site-nav [data-view-link="${view}"]`);
+    if (!anchor && target && ["galacticCentre", "planetary"].includes(view)) {
+      anchor = document.createElement("a");
+      anchor.dataset.viewLink = view;
+      anchor.textContent = view === "planetary" ? "Planets" : "Galactic Centre";
+      document.querySelector("[data-theme-toggle]").before(anchor);
     }
-    planetary.href = new URL("planetary-observing/index.html", path);
-    planetary.hidden = false;
-  } else if (planetary) {
-    planetary.hidden = true;
+    if (!anchor) continue;
+    anchor.hidden = !target;
+    if (!target) {
+      anchor.removeAttribute("href");
+      continue;
+    }
+    const url = new URL(target, catalogueURL);
+    if (["galacticCentre", "planetary"].includes(view)) {
+      url.searchParams.set("date", night);
+    }
+    anchor.href = url;
   }
   document.querySelectorAll(".static-sky-fallback li a").forEach((link, i) => {
     link.href = new URL(
@@ -277,6 +304,7 @@ async function setTime(time, historyMethod) {
   writeURL(historyMethod);
   if (targetEdition === key) {
     if (active) {
+      updateLinks(active.year, date);
       loadEvents(active);
       schedule();
     } else if (unavailable) {
@@ -296,7 +324,7 @@ async function setTime(time, historyMethod) {
     const edition = await getEdition(site, boundary ? boundaryYear : year);
     if (version !== loadVersion) return;
     active = edition;
-    updateLinks(edition.year);
+    updateLinks(edition.year, localTime(instant, sites.get(site).zone).date);
     loadEvents(edition);
     schedule();
   } catch {
@@ -828,6 +856,7 @@ try {
     readEditions(catalogueURL),
   ]);
   for (const entry of availableEditions) {
+    editionRoutes.set(`${entry.site}/${entry.year}`, entry);
     if (entry.planetary) planetaryEditions.add(`${entry.site}/${entry.year}`);
   }
   datePicker = createDatePicker(
