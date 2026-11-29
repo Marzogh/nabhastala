@@ -24,7 +24,6 @@ from paa.render.almanac_views import (
     build_month_guide,
     build_observing_instruments,
 )
-from paa.render.field_covers import PHOTO_CREDIT
 from paa.render.editorial_data import (
     annual_measures,
     data_catalogue,
@@ -424,7 +423,6 @@ def _render_data_library(
             page_kicker=f"{year} edition",
             pdf_href="../" + pdf_href if pdf_href else None,
             photo_pdf_href="../" + photo_pdf_href if photo_pdf_href else None,
-            photo_credit=PHOTO_CREDIT,
             dataset_count=sum(len(group["datasets"]) for group in groups),
             edition_view="data",
             page_description=f"CSV astronomy data for {site_name}, {year}.",
@@ -830,7 +828,6 @@ def render_annual_html(
         page_description=f"{year} astronomy data and observing times for {common['site_name']}.",
         pdf_href=pdf_href,
         photo_pdf_href=photo_pdf_href,
-        photo_credit=PHOTO_CREDIT,
         overview=overview,
         opposition_by_month=opposition_by_month,
         measures=measures,
