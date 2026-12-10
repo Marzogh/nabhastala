@@ -819,7 +819,7 @@ try {
   $("minDuration").step = 15;
   preferenceInputs(policy);
   $("gc-policy").textContent =
-    `This edition uses Sun altitude at or below ${policy.sun_altitude}°, Galactic Centre altitude of at least ${policy.useful_altitude}°, and at least ${policy.minimum_dark_minutes} minutes of Moon-eligible darkness. The Moon horizon is ${policy.moon_horizon}°.`;
+    `Sun ${Math.abs(policy.sun_altitude)}° or more below the horizon. Galactic Centre ${policy.useful_altitude}° or more above it. At least ${policy.minimum_dark_minutes} min of low-Moon darkness. Moon horizon ${policy.moon_horizon}°.`;
   makeOrientation();
   wireControls();
   syncZoom();

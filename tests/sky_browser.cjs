@@ -409,7 +409,7 @@ async function screenshot(page, name) {
     const link = await page.evaluate(() => navigator.clipboard.readText());
     assert.match(link, /date=2026-11-15&time=22%3A\d\d&offset=%2B10%3A00/);
     await element("sourcesLink").click();
-    await page.getByRole("dialog", { name: "Sources & Disclaimers" }).waitFor();
+    await page.getByRole("dialog", { name: "Sources and methods" }).waitFor();
     await page.keyboard.press("Escape");
     assert.equal(await element("sources-disclaimers").isVisible(), false);
     await page.evaluate(() => {

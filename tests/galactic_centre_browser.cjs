@@ -16,7 +16,7 @@ const base = (site) =>
   );
 const route = (site, date) =>
   new URL("galactic-centre/" + (date ? "?date=" + date : ""), base(site));
-const dialog = "Sources & Disclaimers";
+const dialog = "Sources and methods";
 
 async function open(page, site, date) {
   await page.goto(route(site, date).href);

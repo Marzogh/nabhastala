@@ -236,7 +236,7 @@ async function main() {
         await page.locator("html").getAttribute("data-theme"),
         "light",
       );
-      await page.getByRole("link", { name: "Sources & Disclaimers" }).click();
+      await page.getByRole("link", { name: "Sources and methods" }).click();
       await page.locator("dialog[open]").waitFor();
       await page.keyboard.press("Escape");
       await page.locator("dialog[open]").waitFor({ state: "hidden" });

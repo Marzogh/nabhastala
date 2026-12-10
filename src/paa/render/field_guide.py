@@ -15,9 +15,17 @@ from paa.render.field_pointings import prepare_pointings
 
 EVENT_LABELS = {
     "transit": "Crosses the disc",
-    "occultation": "Passes behind the planet",
+    "occultation": "Passes behind {planet}",
     "umbral_eclipse": "Enters the planet’s shadow",
     "shadow_axis_transit": "Its shadow crosses the disc",
+}
+
+FEATURE_ART = {
+    "Meteor shower": "art/meteor-shower.webp",
+    "Meteor showers": "art/meteor-shower.webp",
+    "Galactic Centre": "art/tools/galactic-centre.png",
+    "Milky Way": "art/tools/galactic-centre.png",
+    "Comets": "art/comet-light.webp",
 }
 
 
@@ -81,7 +89,7 @@ def _satellites(data):
         rank = complete, altitude, -start.timestamp()
         if key not in winners or rank > winners[key][0]:
             winners[key] = rank, dict(
-                target=planet, label=row["moon"], detail=EVENT_LABELS[event],
+                target=planet, label=row["moon"], detail=EVENT_LABELS[event].format(planet=planet),
                 image=f"planetary/moons/{row['moon'].lower()}-icon.webp",
                 start=start, end=end, instant=_midpoint(start, end),
                 usable=None if complete else (usable_start, usable_end), altitude=altitude,
@@ -131,7 +139,7 @@ def _other_targets(guide, data):
                 equipment="binoculars" if kind == "minor planet" and magnitude <= 8 else "telescope",
                 detail=f"Mag. {magnitude:.1f}" + (" predicted" if kind == "comet" else ""),
             ))
-    occultations = {(item.title.removesuffix(" lunar occultation"), item.date_local[:10])
+    occultations = {(item.target, item.date_local[:10])
                     for item in guide.other_opportunities if item.category == "Occultations"}
     for row in _read_rows(data, "lunar_occultations.csv"):
         instant = row["datetime_local"]
@@ -140,9 +148,10 @@ def _other_targets(guide, data):
         pair = row["target"], instant[:10]
         if pair not in occultations and not _truthy(row["is_planetary"]):
             continue
-        handled.add((f"{row['target']} lunar occultation", instant[:10]))
+        handled.add((f"Moon covers {row['target']}", instant[:10]))
         rows.append(dict(
-            target="Moon", label=row["target"], instant=_instant(instant), equipment="telescope",
+            target="Moon", label=row["target"], instant=_instant(instant),
+            kind="lunar occultation",
             detail=f"{row['event_type'].removeprefix('Geometric ')} · {row['limb']}",
             **({"altitude": float(row["moon_altitude_deg"])} if row.get("moon_altitude_deg") else {}),
         ))
@@ -187,13 +196,18 @@ def field_guide_data(year, site_id, output, config_dir, *, guides=None, database
                 row["coordinate_time"] = _time(row["instant"], zone, date=start_date != point_date)
                 row["visible_window"] = _window(*row["usable"], zone) if row["usable"] else ""
             points.append(row)
-        featured = next((p["image"] for p in planets if guide.verdict.startswith(p["target"] + ":")), "")
-        if not featured and events:
-            target = max(events, key=lambda r: r["altitude"])["target"].lower()
-            featured = f"sky/bodies/{target}.webp"
+        lead_planet = guide.lead_planet.lower()
+        featured = (
+            f"sky/bodies/{lead_planet}.webp"
+            if lead_planet in PLANETS else FEATURE_ART.get(guide.lead_category, "")
+        )
         months[guide.month] = dict(
             planets=planets, satellites=sorted(events, key=lambda r: (r["target"], r["instant"])),
-            other=sorted(other, key=lambda r: r["instant"]), featured=featured,
+            other=sorted((row for row in other if row.get("kind") != "lunar occultation"),
+                         key=lambda row: row["instant"]),
+            occultations=sorted((row for row in other if row.get("kind") == "lunar occultation"),
+                                key=lambda row: row["instant"]),
+            featured=featured,
             leads=[item for item in guide.other_opportunities
                    if item.title not in handled and (item.title, item.date_local[:10]) not in handled],
         )

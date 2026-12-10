@@ -1,28 +1,20 @@
 <dialog id="sources-disclaimers" aria-labelledby="sourcesTitle">
   <div class="sources-head">
-    <h2 id="sourcesTitle">Sources &amp; Disclaimers</h2>
+    <h2 id="sourcesTitle">Sources and methods</h2>
     <form method="dialog"><button type="submit" autofocus>Close</button></form>
   </div>
   <div class="sources-content">
     {% if root_prefix|default %}
     <h3>Tonight and weather</h3>
-    <p>Observing nights run from local noon to the following local noon.
-      Twilight and lunar crossings come from the almanac. Moon-free darkness requires
-      the Moon to be below the almanac horizon during astronomical darkness.
-      The lunar diagram shows the published daily illumination sample.</p>
-    <p>Galactic Centre windows follow the edition’s observing criteria. The planetary
-      best times use the almanac’s altitude and solar-altitude criteria. A best time
-      does not establish naked-eye visibility.</p>
-    <p>Weather uses <a href="https://open-meteo.com/">Open-Meteo</a> forecasts for the
-      configured site. The forecast timestamp is independent of the selected chart time.</p>
+    <p>Observing nights run noon to noon. Moon-free darkness means the Moon is below the horizon during astronomical darkness.</p>
+    <p><a href="https://open-meteo.com/">Open-Meteo</a> weather follows the forecast time shown.</p>
     {% endif %}
     <h3>Positions and events</h3>
     <p>Positions use <a href="https://rhodesmill.org/skyfield/">Skyfield</a>,
       the <a href="https://ssd.jpl.nasa.gov/planets/eph_export.html">JPL DE440s ephemeris</a>
       and the <a href="https://www.cosmos.esa.int/web/hipparcos/catalogues">ESA Hipparcos catalogue</a>.
       Plotted altitudes are geometric. Rise and set times use the almanac’s standard horizon
-      thresholds. The chart omits stellar parallax and does not model local terrain
-      or weather. Actual rise and set times can vary with atmospheric refraction.</p>
+      thresholds. Refraction can shift the actual times.</p>
     <p>Deep-sky coordinates and measured stellar colours come from the
       <a href="https://github.com/ofrohn/d3-celestial/tree/master/data">D3-Celestial data</a>.
       Hipparcos supplies additional measured stellar colours. The deep-sky list

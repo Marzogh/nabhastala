@@ -38,17 +38,18 @@
 </section>
 <section class="band" id="months">
   <span id="monthly-guides"></span>
-  <div class="section-head"><h2>Monthly observing guides</h2><p class="muted small">Select a month to plan individual nights.</p></div>
+  <div class="section-head"><h2>Monthly observing guides</h2></div>
   <div class="ledger">
-    <div class="ledger-head"><span>Month</span><span>Observing opportunity</span><span>Best low-Moon period</span><span></span></div>
+    <div class="ledger-head"><span>Month</span><span>Events and targets</span><span>Longest low-Moon dark period</span><span></span></div>
     {% for month in overview.months %}
-    {% set best = measures[loop.index0].best_dark %}
     <a class="ledger-row" href="{{ month.href }}">
-      <span class="ledger-month"><small>{{ '%02d'|format(month.month) }}</small><strong>{{ month.month_name }}</strong></span>
-      <span><small>{{ month.lead_category }}</small>
-      {% set event = opposition_by_month.get(month.month) %}
-      {% if event %}{{ event[0] }} · {{ format_local_date(event[1]) }} at {{ format_local_time(event[1]) }}{% else %}{{ month.index_summary }}{% endif %}</span>
-      <span class="ledger-dark">{% if best %}<strong>{{ format_local_date(best.date) }}</strong><small>{{ format_duration_minutes(best.duration_minutes|float) }}</small>{% else %}{{ 'No window' if measures[loop.index0].means[1] is not none else 'Unavailable' }}{% endif %}</span>
+      <span class="ledger-month"><strong>{{ month.month_name }}</strong></span>
+      <span class="ledger-events">
+        {% for item in month.calendar_events %}
+        <span class="ledger-event"><strong><time datetime="{{ item.date_local }}">{{ format_local_date(item.date_local) }}</time> · {{ item.title }}</strong><small>{{ item.reason }}</small></span>
+        {% else %}—{% endfor %}
+      </span>
+      <span class="ledger-dark">{{ month.dark_period or '—' }}</span>
       <span aria-hidden="true">→</span>
     </a>
     {% endfor %}

@@ -128,7 +128,7 @@ async function confirmMoonEvents(page) {
     const active = 720 +
       5 * Math.ceil((Date.parse(event.start_utc) - night) / 300000);
     await slider(page, "satTime", active - 5);
-    const label = type.replaceAll("_", " ");
+    const label = type === "occultation" ? "occultation · behind jupiter" : type.replaceAll("_", " ");
     await page.waitForFunction(
       ([moon, label]) =>
         [...document.querySelectorAll("#satEventList tbody tr")]
@@ -337,11 +337,7 @@ async function verifyGeometry(page) {
             planets.find((n) => n.toLowerCase() === noBest.planet)
           }"]`,
         ).click();
-        await slider(
-          page,
-          "day",
-          (Date.parse(noBest.observing_date) - Date.UTC(year, 0, 1)) / 86400000,
-        );
+        await page.getByLabel("Selected date").fill(noBest.observing_date);
         assert.equal(
           await page.locator("#planetFacts dd").first().textContent(),
           "—",
@@ -351,13 +347,8 @@ async function verifyGeometry(page) {
         const actual = published.months.length;
         assert.equal(actual, 12);
         await chooseSystem(page, "Saturn");
-        for (
-          const [date, index] of [[`${year}-01-01`, 0], [`${year}-02-01`, 31], [
-            `${year}-12-31`,
-            364,
-          ]]
-        ) {
-          await slider(page, "day", index);
+        for (const date of [`${year}-01-01`, `${year}-02-01`, `${year}-12-31`]) {
+          await page.getByLabel("Selected date").fill(date);
           await page.locator("#planetNightPlot polyline").waitFor();
           await chooseNight(page, date);
           assert.equal(
@@ -427,11 +418,56 @@ async function verifyGeometry(page) {
       await page.locator("#timeMode").getAttribute("aria-pressed"),
       "true",
     );
+    const annual = page.locator("#annual");
+    const headerDate = page.getByLabel("Selected date");
+    const datePreview = page.locator("#annualDatePreview");
+    assert.equal(await page.getByRole("slider", { name: "Scroll through year" }).count(), 0);
+    assert.equal(await page.locator("#visibility .section-head input[type=date]").count(), 1);
+    assert.equal(await page.locator("#visibility input[type=range]").count(), 0);
+    assert.equal(await headerDate.inputValue(), "2027-02-10");
+    assert.equal(await page.locator("#annualZone").textContent(), "AEST");
+    await annual.scrollIntoViewIfNeeded();
+    let plot = await annual.boundingBox();
+    const dot = await page.locator("#selPoint").boundingBox();
+    await page.mouse.move(dot.x + dot.width / 2, dot.y + dot.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(dot.x + dot.width / 2 + plot.width / 8, dot.y + dot.height / 2, { steps: 5 });
+    await datePreview.waitFor({ state: "visible" });
+    const draggedDate = await headerDate.inputValue();
+    assert.notEqual(draggedDate, "2027-02-10");
+    const label = new Intl.DateTimeFormat("en-AU", {
+      day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
+    }).format(new Date(draggedDate + "T00:00:00Z"));
+    assert.equal(await datePreview.textContent(), label);
+    assert.equal(await page.locator("#planetTitle").textContent(), "Jupiter");
+    await page.mouse.up();
+    await datePreview.waitFor({ state: "hidden" });
+
     await page.getByRole("button", { name: "Zoom in" }).click();
-    assert.equal(await page.locator("#pan").isEnabled(), true);
-    await slider(page, "pan", 110);
+    await annual.scrollIntoViewIfNeeded();
+    plot = await annual.boundingBox();
+    const dateBeforePan = await headerDate.inputValue();
+    const rangeBeforePan = await page.locator("#range").textContent();
+    await page.mouse.move(plot.x + plot.width * .85, plot.y + plot.height * .8);
+    await page.mouse.down();
+    await page.mouse.move(plot.x + plot.width * .2, plot.y + plot.height * .8, { steps: 5 });
+    await page.mouse.up();
+    assert.notEqual(await page.locator("#range").textContent(), rangeBeforePan);
+    assert.equal(await headerDate.inputValue(), dateBeforePan);
+    await page.locator("#selPoint").waitFor({ state: "hidden" });
+    await headerDate.focus();
+    assert.equal(await headerDate.evaluate(input => document.activeElement === input), true);
+    await headerDate.fill("2027-01-01");
+    await page.locator("#selPoint").waitFor({ state: "visible" });
+    assert.equal(await headerDate.inputValue(), "2027-01-01");
+    assert.match(await page.locator("#range").textContent(), /^1 Jan/);
+    await datePreview.waitFor({ state: "hidden" });
+    await headerDate.fill("2026-12-31");
+    assert.equal(await headerDate.evaluate(input => input.validity.rangeUnderflow), true);
+    await page.getByRole("button", { name: "Zoom in" }).focus();
+    assert.equal(await headerDate.inputValue(), "2027-01-01");
     await page.getByRole("button", { name: "Full year" }).click();
-    assert.equal(await page.locator("#pan").isDisabled(), true);
+    console.log("[browser] Annual date handle, bounded header date picker and independent zoomed panning");
     assert.equal(await page.locator("#optMag").textContent(), "211.7×");
     assert.equal(await page.locator("#optTrue").textContent(), "13.61′");
     await page.locator("#openOptics").click();
@@ -530,7 +566,8 @@ async function verifyGeometry(page) {
     }, livePhoto);
     await liveSky.locator("#site").selectOption("southern_tasmania");
     await liveSky.locator("#planetPortrait").waitFor();
-    await liveSky.locator("#date-year").selectOption("2026");
+    await liveSky.getByLabel("Observing date").fill("2026-02-10");
+    await liveSky.waitForFunction(() => document.querySelector("#date-year").value === "2026");
     await liveSky.locator("#planetPortrait").waitFor();
     await liveSky.close();
     console.log(
@@ -552,6 +589,7 @@ async function verifyGeometry(page) {
     );
     await fallback.goto(skyURL.href);
     await fallback.locator("#planetPortrait").waitFor();
+    await fallback.locator('[data-panel="find"]').click();
     await fallback.locator("#search").fill("Saturn");
     await fallback.locator("#find").click();
     await fallback.locator("#objName").filter({ hasText: "Saturn" }).waitFor();
@@ -575,6 +613,7 @@ async function verifyGeometry(page) {
     await switching.goto(skyURL.href);
     await requested;
     assert.equal(await switching.locator("#planetImageLabel").textContent(), "Archival image");
+    await switching.locator('[data-panel="find"]').click();
     await switching.locator("#search").fill("Neptune");
     await switching.locator("#find").click();
     await switching.locator("#objName").filter({ hasText: "Neptune" }).waitFor();

@@ -223,7 +223,8 @@ def test_occultation_contacts_form_one_ranked_observing_event(tmp_path: Path) ->
 
     assert len(occultations) == 1
     assert occultations[0].rating == "fair"
-    assert "1:58 am to 3:01 am" in occultations[0].reason
+    assert occultations[0].title == "Moon covers Antares"
+    assert "Disappears 1:58 am · Reappears 3:01 am" in occultations[0].reason
 
 
 def test_annual_calendar_includes_published_events_without_a_total_cap(tmp_path: Path) -> None:
@@ -260,7 +261,11 @@ def test_annual_calendar_includes_published_events_without_a_total_cap(tmp_path:
         conjunction("2027-01-06", 0.5, 8),
         conjunction("2027-02-05", 0.3, 8, altitude=-1),
     ])
-    events = build_annual_overview(2027, "malabar_coast", data).highlights
+    overview = build_annual_overview(2027, "malabar_coast", data)
+    events = overview.highlights
+    assert overview.months[0].calendar_events == events[:2]
+    assert overview.months[7].calendar_events == (events[-1],)
+    assert not overview.months[8].calendar_events
     assert len(events) == 8
     assert [item.title for item in events if item.event_type == "Opposition"] == [
         f"{planet} opposition" for planet in planets
@@ -288,4 +293,6 @@ def test_opposition_summary_uses_published_date_over_highest_elongation(tmp_path
     ])
     overview = build_annual_overview(2027, "se_qld", tmp_path)
     assert overview.highlights[0].date_local == "2027-09-29T00:18:00+10:00"
+    assert overview.months[8].lead_planet == "Neptune"
+    assert overview.months[7].lead_planet == ""
     assert overview.months[8].verdict == "Neptune reaches opposition on 29 Sep 2027 and is highest around 11:20 pm."

@@ -23,7 +23,6 @@
   {% for row in rows %}
     <tr>
       <td>{% if row.image is defined %}<img class="field-object" src="{{ art_uri }}/{{ row.image }}" alt="">{% endif %}<strong>{{ row.label|default(row.target) }}</strong>{{ equipment(row.equipment|default(''), art_uri) }}
-        {% if row.target == 'Moon' %}<span class="field-detail">Point at the Moon.</span>{% endif %}
         {% if row.detail %}<span class="field-detail">{{ row.detail }}</span>{% endif %}
       </td>
       <td>{{ row.window|default(row.time) }}

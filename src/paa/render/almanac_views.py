@@ -136,6 +136,16 @@ def _short_time(value: str) -> str:
     return f"{hour}:{moment.minute:02d} {suffix}"
 
 
+def _local_window(start: str, end: str) -> str:
+    if not start or not end:
+        return ""
+    start_label = f"{_index_date(start)} {_short_time(start)}"
+    end_label = _short_time(end)
+    if end[:10] != start[:10]:
+        end_label = f"{_index_date(end)} {end_label}"
+    return f"{start_label} to {end_label}"
+
+
 def _milky_session_rank(row: dict) -> tuple[int, float, float]:
     duration = _number(row.get("duration_minutes")) or 0
     altitude = _number(row.get("max_altitude_deg"))
@@ -413,10 +423,13 @@ def _candidate_rows(data_dir: Path) -> list[OpportunityView]:
             OpportunityView(
                 key=f"milky-way-{source_order}",
                 category="Milky Way",
-                title="Milky Way core window",
+                title="Galactic Centre",
                 date_local=row.get("date") or row.get("start_local", ""),
                 rating=rating,
-                reason=f"{_duration(row.get('duration_minutes'))} with {_degrees(row.get('max_altitude_deg'))}.",
+                reason=(
+                    f"{_local_window(row.get('start_local', ''), row.get('end_local', ''))}"
+                    f" · {_degrees(row.get('max_altitude_deg'))} at highest"
+                ),
                 score=_number(row.get("max_altitude_deg")),
                 source_order=source_order,
                 complete=bool(row.get("start_local") and row.get("end_local")),
@@ -451,7 +464,7 @@ def _candidate_rows(data_dir: Path) -> list[OpportunityView]:
                 title=row.get("name", ""),
                 date_local=row.get("peak_date_local", ""),
                 rating=row.get("rating", ""),
-                reason=f"Peak conditions: {moon_note}; {_degrees(row.get('radiant_alt_predawn_deg'))} predawn.",
+                reason=f"Peak · {moon_note} · radiant {_degrees(row.get('radiant_alt_predawn_deg'))} before dawn.",
                 score=_number(row.get("score")),
                 source_order=source_order,
                 complete=bool(row.get("peak_date_local")),
@@ -495,24 +508,28 @@ def _candidate_rows(data_dir: Path) -> list[OpportunityView]:
         occultation_groups[(row.get("target", ""), row.get("datetime_local", "")[:10])].append(row)
     for rows in occultation_groups.values():
         rows.sort(key=lambda item: item.get("datetime_local", ""))
-        row = next(
-            (
-                item
-                for item in rows
-                if "disappearance" in item.get("event_type", "").lower()
-            ),
-            rows[0],
-        )
-        times = " to ".join(_short_time(item.get("datetime_local", "")) for item in rows)
-        altitude = _degrees(row.get("moon_altitude_deg"))
+        row = rows[0]
+        contacts = []
+        for contact in rows:
+            phase = contact.get("event_type", "").lower()
+            label = "Reappears" if "reappearance" in phase else "Disappears"
+            stamp = contact.get("datetime_local", "")
+            if stamp:
+                rounded = _round_contact_time(stamp)
+                day = f"{_index_date(rounded)} " if rounded[:10] != stamp[:10] else ""
+                contacts.append(f"{label} {day}{_short_time(rounded)}")
+        target = row.get("target", "").strip()
+        altitude = _number(row.get("moon_altitude_deg"))
+        altitude_note = f" · Moon altitude {altitude:.0f}° at first contact" if altitude is not None else ""
         candidates.append(
             OpportunityView(
                 key=f"occultation-{source_order}",
                 category="Occultations",
-                title=f"{row.get('target', '').strip()} lunar occultation".strip(),
+                title=f"Moon covers {target}",
+                target=target,
                 date_local=row.get("datetime_local", ""),
                 rating=row.get("score", "fair"),
-                reason=f"{times}; Moon at {altitude} for the first listed contact.",
+                reason=f"{' · '.join(contacts)}{altitude_note}.",
                 score=None,
                 source_order=source_order,
                 complete=bool(row.get("datetime_local") and row.get("target")),
@@ -532,7 +549,7 @@ def _candidate_rows(data_dir: Path) -> list[OpportunityView]:
                 rating = row.get("observing_rating", "poor")
                 date_local = best or date_local
                 reason_parts = [
-                    f"{row.get('value', '')} at {_short_time(_round_eclipse_time(best))}" if best else "",
+                    f"{row.get('value', '')} at {_short_time(_round_contact_time(best))}" if best else "",
                     row.get("details", "").rstrip("."),
                 ]
             else:
@@ -572,6 +589,7 @@ def _candidate_rows(data_dir: Path) -> list[OpportunityView]:
                 observable=visible,
                 complete=bool(row.get("datetime_local") and event),
                 event_type=event,
+                target=row.get("target", ""),
             )
         )
         source_order += 1
@@ -719,17 +737,10 @@ def _annual_conjunctions(year: int, data_dir: Path) -> list[OpportunityView]:
     return results
 
 
-def _annual_highlights(
+def _dated_annual_events(
     year: int, data_dir: Path, candidates: list[OpportunityView],
 ) -> tuple[OpportunityView, ...]:
-    """Include significant events, then representative seasonal opportunities.
-
-    Use computed eclipse observing ratings and retain meteor peaks with
-    a radiant above the horizon at peak or predawn. Include greatest elongation
-    as a geometric milestone, with the published morning/evening circumstance.
-    Keep one best example per recurring opportunity category so nightly windows
-    and monthly altitude samples do not dominate the event calendar.
-    """
+    """Keep eclipses worth observing, planet milestones and locally visible radiants."""
     visible_meteors = {
         f"meteor-{row.get('id', '')}"
         for row in _read_rows(data_dir, "meteor_showers.csv")
@@ -738,7 +749,7 @@ def _annual_highlights(
     }
     edition = [
         item for item in candidates
-        if item.date_local.startswith(f"{year}-") and opportunity_is_eligible(item)
+        if opportunity_is_eligible(item)
     ]
     events = [
         item for item in edition
@@ -747,22 +758,29 @@ def _annual_highlights(
         or item.event_type in {"Greatest eastern elongation", "Greatest western elongation"}
         or item.key in visible_meteors
     ]
-    recurring = {"Planets", "Milky Way", "Comets", "Minor planets", "Occultations"}
-    representatives: dict[str, OpportunityView] = {}
-    for item in rank_opportunities(edition, limit=len(edition)):
-        if item.category in recurring:
+    return (*events, *_annual_conjunctions(year, data_dir))
+
+
+def _seasonal_representatives(
+    candidates: list[OpportunityView], *, include_planets: bool = False,
+) -> tuple[OpportunityView, ...]:
+    categories = {"Milky Way", "Comets", "Minor planets", "Occultations"}
+    if include_planets:
+        categories.add("Planets")
+    representatives = {}
+    for item in rank_opportunities(candidates, limit=len(candidates)):
+        if item.category in categories:
             representatives.setdefault(item.category, item)
-    highlights = [*events, *representatives.values(), *_annual_conjunctions(year, data_dir)]
-    return tuple(sorted(highlights, key=lambda item: (item.date_local, item.title.casefold())))
+    return tuple(representatives.values())
 
 
-def _round_eclipse_time(stamp: str) -> str:
+def _round_contact_time(stamp: str) -> str:
     return (datetime.fromisoformat(stamp) + timedelta(seconds=30)).isoformat(timespec="minutes")
 
 
 def _eclipse_table(year: int, data_dir: Path) -> tuple[EclipseView, ...]:
     def local_time(stamp: str, event_day: str) -> str:
-        rounded = _round_eclipse_time(stamp)
+        rounded = _round_contact_time(stamp)
         time = f"{rounded[11:16]} UTC{rounded[16:]}"
         return f"{_index_date(rounded)} {time}" if rounded[:10] != event_day else time
 
@@ -795,7 +813,12 @@ def _eclipse_table(year: int, data_dir: Path) -> tuple[EclipseView, ...]:
 
 def build_annual_overview(year: int, site_id: str, data_dir: Path) -> AnnualOverviewView:
     candidates = _candidate_rows(data_dir)
-    highlights = _annual_highlights(year, data_dir, candidates)
+    edition_candidates = [item for item in candidates if item.date_local.startswith(f"{year}-")]
+    dated_events = _dated_annual_events(year, data_dir, edition_candidates)
+    highlights = tuple(sorted(
+        [*dated_events, *_seasonal_representatives(edition_candidates, include_planets=True)],
+        key=lambda item: (item.date_local, item.title.casefold()),
+    ))
 
     moon_by_month: dict[int, dict[str, str]] = {}
     for row in _read_rows(data_dir, "moon_phase.csv"):
@@ -841,14 +864,16 @@ def build_annual_overview(year: int, site_id: str, data_dir: Path) -> AnnualOver
             index_dark = f"{_index_date(dark['date'])} · {_duration(dark.get('duration_minutes'))}"
 
         month_candidates = [
-            candidate for candidate in candidates if candidate.date_local[5:7] == f"{month:02d}"
+            candidate for candidate in edition_candidates if candidate.date_local[5:7] == f"{month:02d}"
         ]
         month_highlights = rank_diverse_opportunities(month_candidates, limit=2)
         opposition = oppositions_by_month.get(month)
         meteor = meteors_by_month.get(month)
         milky = milky_by_month.get(month)
+        lead_planet = ""
         if opposition:
-            planet = opposition.get("planet", "A planet")
+            lead_planet = opposition.get("planet", "")
+            planet = lead_planet or "A planet"
             best_time = opposition.get("twilight_best_time_local") or opposition.get(
                 "best_time_local", ""
             )
@@ -902,6 +927,10 @@ def build_annual_overview(year: int, site_id: str, data_dir: Path) -> AnnualOver
         elif month_highlights:
             rating = month_highlights[0].rating.lower()
             lead_category = month_highlights[0].category
+            if lead_category == "Planets":
+                lead_planet = month_highlights[0].title
+            elif lead_category == "Planetary events":
+                lead_planet = month_highlights[0].target
             verdict = f"{month_highlights[0].title}: {month_highlights[0].reason}"
             index_summary = (
                 f"{month_highlights[0].title} · "
@@ -918,6 +947,16 @@ def build_annual_overview(year: int, site_id: str, data_dir: Path) -> AnnualOver
             verdict = "No major event listed."
             index_summary = "No major event listed"
 
+        calendar_events = sorted(
+            [*(item for item in dated_events if item.date_local[5:7] == f"{month:02d}"),
+             *_seasonal_representatives(month_candidates)],
+            key=lambda item: (item.date_local, item.title.casefold()),
+        )
+        dark_period = ""
+        if dark:
+            interval = _local_window(dark.get("start_local", ""), dark.get("end_local", ""))
+            dark_period = f"{interval or _index_date(dark['date'])} · {_duration(dark.get('duration_minutes'))}"
+
         months.append(
             MonthSummaryView(
                 month=month,
@@ -932,6 +971,10 @@ def build_annual_overview(year: int, site_id: str, data_dir: Path) -> AnnualOver
                 index_summary=index_summary,
                 index_dark_window=index_dark,
                 moon_illumination=illumination,
+                calendar_events=tuple(calendar_events),
+                dark_period=dark_period,
+                least_moon_date=moon["date"] if moon else "",
+                lead_planet=lead_planet,
             )
         )
 
@@ -1285,6 +1328,8 @@ def build_month_guide(
         site_id=site_id,
         site_slug=public_site_slug(site_id),
         verdict=verdict,
+        lead_planet=annual_month.lead_planet,
+        lead_category=annual_month.lead_category,
         highlights=highlights,
         rating=rating,
         month_name=calendar.month_name[month],

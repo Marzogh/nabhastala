@@ -12,29 +12,31 @@
 
   {% include "_field_instructions.html" %}
 
-  <section class="page">
+  {% for months in overview.months|batch(4) %}
+  <section class="page annual-page">
     <header class="running-head"><span>{{ year }} FIELD EDITION</span><span>{{ site_name }}</span></header>
-    <p class="eyebrow">ANNUAL EVENTS</p>
-    <h1>Observing highlights</h1>
-    <p class="intro">Dates are local. See the monthly pages for observing times and target details.</p>
-    <table class="technical-table highlights">
-      <thead><tr><th>No.</th><th>Date</th><th>Category</th><th>Observation</th><th>Rating</th></tr></thead>
+    <h1>Annual summary</h1>
+    <p class="intro">{{ months[0].month_name }} to {{ months[-1].month_name }} · Local times</p>
+
+    <table class="technical-table year-table">
+      <thead><tr><th scope="col">Month</th><th scope="col">Events and targets</th><th scope="col">Longest low-Moon dark period</th><th scope="col">Lowest Moon illumination</th></tr></thead>
       <tbody>
-      {% for item in overview.highlights %}
+      {% for month in months %}
         <tr>
-          <td>{{ "%02d"|format(loop.index) }}</td>
-          <td>{{ format_local_date(item.date_local, include_year=True) }}</td>
-          <td>{{ item.category }}</td>
-          <td><strong>{{ item.title }}</strong><br>{{ item.reason }}</td>
-          <td class="rating">{{ item.rating|upper }}</td>
+          <th scope="row">{{ month.month_name }}</th>
+          <td>
+            {% for item in month.calendar_events %}
+            <div class="annual-event"><b>{{ format_local_date(item.date_local) }}</b><span><strong>{{ item.title }}</strong> · {{ item.reason }}</span></div>
+            {% else %}—{% endfor %}
+          </td>
+          <td>{{ month.dark_period or "—" }}</td>
+          <td>{% if month.least_moon_date %}{{ format_local_date(month.least_moon_date) }} · {{ '%.0f'|format(month.moon_illumination * 100) }}% lit{% else %}—{% endif %}</td>
         </tr>
-      {% else %}
-        <tr><td colspan="5">No published highlights.</td></tr>
       {% endfor %}
       </tbody>
     </table>
-
   </section>
+  {% endfor %}
 
   {% if overview.eclipses %}
   <section class="page">
@@ -44,34 +46,9 @@
   </section>
   {% endif %}
 
-  <section class="page annual-page">
-    <header class="running-head"><span>{{ year }} FIELD EDITION</span><span>{{ site_name }}</span></header>
-    <p class="eyebrow">ANNUAL INDEX</p>
-    <h1>Annual summary</h1>
-    <p class="intro">Each row shows one month. Use it to find the main target and the best dark period.</p>
-
-    <table class="technical-table year-table">
-      <thead><tr><th>Month</th><th>Event or target</th><th>Best low-Moon darkness</th><th>Darkest Moon</th><th>Rating</th></tr></thead>
-      <tbody>
-      {% for month in overview.months %}
-        <tr>
-          <td><strong>{{ "%02d"|format(month.month) }} {{ month.month_name|upper }}</strong></td>
-          <td><span class="micro">{{ month.lead_category|upper }}</span><br>{{ month.verdict }}</td>
-          <td>{{ month.best_dark_window or "No interval listed" }}</td>
-          <td>{{ month.moon_state }}</td>
-          <td class="rating">{{ month.rating|upper }}</td>
-        </tr>
-      {% endfor %}
-      </tbody>
-    </table>
-
-  </section>
-
   <section class="page chart-page">
     <header class="running-head"><span>{{ year }} FIELD EDITION</span><span>{{ site_name }}</span></header>
-    <p class="eyebrow">ANNUAL NIGHT CHART</p>
     <h1>Galactic Centre observing time</h1>
-    <p class="intro">Each vertical line shows when you can see the Galactic Centre. Read the dates from left to right. Read the times from top to bottom.</p>
 
     <figure class="chart-block technical-chart">
       <svg viewBox="0 0 760 350" role="img" aria-label="Usable Galactic Centre intervals through the year">
@@ -104,7 +81,7 @@
       <tbody>
       {% for guide in guides %}
         {% set item = guide.milky_way_sessions[0] if guide.milky_way_sessions else none %}
-        <tr><td><strong>{{ guide.month_name }}</strong></td>{% if item %}<td>{{ format_local_date(item.date, include_year=True) }}</td><td>{{ format_local_time(item.start_local) }} to {{ format_local_time(item.end_local) }}</td><td>{{ format_duration_minutes(item.duration_minutes) }}</td><td>{{ "%.0f°"|format(item.max_altitude_deg) }}</td><td class="rating">{{ item.rating|upper }}</td>{% else %}<td colspan="5">No qualifying session</td>{% endif %}</tr>
+        <tr><td><strong>{{ guide.month_name }}</strong></td>{% if item %}<td>{{ format_local_date(item.date, include_year=True) }}</td><td>{{ format_local_time(item.start_local) }} to {{ format_local_time(item.end_local) }}</td><td>{{ format_duration_minutes(item.duration_minutes) }}</td><td>{{ "%.0f°"|format(item.max_altitude_deg) }}</td><td class="rating">{{ item.rating|upper }}</td>{% else %}<td colspan="5">No observing session</td>{% endif %}</tr>
       {% endfor %}
       </tbody>
     </table>
@@ -120,7 +97,6 @@
         <h1>{{ guide.month_name }} {{ year }}</h1>
       </div>
       {% if entries.featured %}<img class="field-feature" src="{{ art_uri }}/{{ entries.featured }}" alt="">{% endif %}
-      <div class="month-rating">{{ guide.rating|upper }}</div>
     </div>
     <p class="verdict">{{ guide.verdict }}</p>
 
@@ -139,7 +115,7 @@
           <tbody>
           {% for item in guide.dark_windows %}
             <tr><td>{{ format_local_date(item.date, include_year=True) }}</td><td>{{ format_local_time(item.start_local) }} to {{ format_local_time(item.end_local) }}</td><td>{{ format_duration_minutes(item.duration_minutes) }}</td><td>{% if item.moon_illumination is not none %}{{ "%.0f%%"|format(item.moon_illumination * 100) }}{% else %}NA{% endif %}</td></tr>
-          {% else %}<tr><td colspan="4">No qualifying interval is listed.</td></tr>{% endfor %}
+          {% else %}<tr><td colspan="4">No low-Moon darkness</td></tr>{% endfor %}
           </tbody>
         </table>
 
@@ -151,7 +127,7 @@
           <tbody>
           {% for item in guide.milky_way_sessions %}
             <tr><td>{{ format_local_date(item.date, include_year=True) }}</td><td>{{ format_local_time(item.start_local) }} to {{ format_local_time(item.end_local) }}</td><td>{{ format_duration_minutes(item.duration_minutes) }}</td><td>{{ "%.0f°"|format(item.max_altitude_deg) }}</td><td class="rating">{{ item.rating|upper }}</td></tr>
-          {% else %}<tr><td colspan="5">No qualifying core session is listed.</td></tr>{% endfor %}
+          {% else %}<tr><td colspan="5">No observing session</td></tr>{% endfor %}
           </tbody>
         </table>
       </div>
@@ -173,15 +149,17 @@
     {% endfor %}
   </section>
   {% endif %}
-  {% if entries.other or entries.leads %}
+  {% if entries.other or entries.occultations or entries.leads %}
   <section class="page">
     <header class="running-head"><span>{{ guide.month_name }} {{ year }}</span><span>{{ site_name }}</span></header>
     <h1>Selected targets and events</h1>
     {% if entries.other %}
     {{ table(entries.other, art_uri, 'Target or event') }}
-    {% if entries.other|selectattr('target', 'equalto', 'Moon')|list %}
-    <p class="field-detail">Keep binoculars and telescopes away from the Sun.</p>
     {% endif %}
+    {% if entries.occultations %}
+    <h2>Lunar occultations</h2>
+    <p class="intro">Coordinates are for the Moon at each contact.</p>
+    {{ table(entries.occultations, art_uri, 'Object covered by the Moon') }}
     {% endif %}
 
     {% if entries.leads %}

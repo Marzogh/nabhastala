@@ -61,7 +61,7 @@ const monthPaths = Array.from(
           await page.locator('[data-view-link="months"][href="#months"]')
             .count(),
         );
-        await page.getByRole("link", { name: "Sources & Disclaimers" }).click();
+        await page.getByRole("link", { name: "Sources and methods" }).click();
         assert.ok(await page.locator("dialog").evaluate((node) => node.open));
         await page.keyboard.press("Escape");
 
@@ -190,7 +190,10 @@ const monthPaths = Array.from(
           );
           assert.equal(href.pathname, new URL(view(slug, year, path)).pathname);
         }
-        await page.locator("#date-month").selectOption("09");
+        if (!await page.locator("#date").isVisible()) {
+          await page.locator('.context-date[data-panel="time"]').click();
+        }
+        await page.locator("#date").fill(`${year}-09-12`);
         await page.waitForFunction(() =>
           document.querySelector('[data-view-link="months"]').href.endsWith(
             "/months/09.html",

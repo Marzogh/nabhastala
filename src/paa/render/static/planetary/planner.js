@@ -45,6 +45,10 @@ const fmtDate = (date, includeYear = false) =>
     ...(includeYear ? { year: "numeric" } : {}),
     timeZone: "UTC",
   }).format(date);
+const zoneName = new Intl.DateTimeFormat("en-AU", {
+  timeZone: zone,
+  timeZoneName: "short",
+});
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const esc = (value) =>
   String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;")
@@ -150,7 +154,7 @@ function altitudeColour(a) {
 }
 const period = (v) =>
   v.alt == null
-    ? "No eligible interval"
+    ? "No night view"
     : v.time >= 16 * 60 && v.time < 22 * 60
     ? "Evening"
     : v.time >= 22 * 60 || v.time < 3 * 60
@@ -160,7 +164,7 @@ const periodColors = {
   "Evening": "#b87583",
   "Overnight": "#799dbe",
   "Predawn": "#a7b4cf",
-  "No eligible interval": "#19252f",
+  "No night view": "#19252f",
 };
 function renderNames() {
   $("rowNames").innerHTML = "<span></span>" +
@@ -177,6 +181,8 @@ function renderNames() {
   );
 }
 let geom = { w: 1, h: 320, top: 24, row: 42 };
+let drag = null;
+const annualDate = $("annualDate");
 function renderAnnual() {
   if (!ready) return;
   const el = $("annual"),
@@ -233,21 +239,19 @@ function renderAnnual() {
     }
   }
   el.innerHTML =
-    `<defs>${defs}</defs>${rows}${ticks}<rect id="selRow" fill="none" stroke="#f5f1f1" stroke-width="1.5" pointer-events="none"/><line id="selLine" stroke="#ffffff" stroke-width="1.1" pointer-events="none"/><circle id="selPoint" r="3.5" fill="#ffffff" stroke="#19252f" pointer-events="none"/>`;
+    `<defs>${defs}</defs>${rows}${ticks}<rect id="selRow" fill="none" stroke="#f5f1f1" stroke-width="1.5" pointer-events="none"/><line id="selLine" stroke="#ffffff" stroke-width="1.1" pointer-events="none"/><line id="selHandle" data-date-handle="" stroke="transparent" stroke-width="24" pointer-events="stroke"/><circle id="selPoint" r="3.5" fill="#ffffff" stroke="#19252f" pointer-events="none"/>`;
   renderSelection();
   $("range").textContent = count === TOTAL
     ? "Full year"
     : fmtDate(dateOf(start)) + " - " + fmtDate(dateOf(start + count - 1));
-  $("pan").max = TOTAL - count;
-  $("pan").value = start;
-  $("pan").disabled = count === TOTAL;
+  el.classList.toggle("is-zoomed", count < TOTAL);
   $("minus").disabled = count === TOTAL;
   $("plus").disabled = count <= 7;
   $("full").disabled = count === TOTAL;
 }
 function renderLegend() {
   $("legend").innerHTML = mode === "alt"
-    ? '<span><span class="swatch" style="background:#19252f"></span>No eligible interval</span><div><div class="ramp"></div><div class="ramp-labels"><span>0&deg;</span><span>30&deg;</span><span>60&deg;</span><span>90&deg;</span></div></div><span>Highest eligible altitude</span>'
+    ? '<span><span class="swatch" style="background:#19252f"></span>No night view</span><div><div class="ramp"></div><div class="ramp-labels"><span>0&deg;</span><span>30&deg;</span><span>60&deg;</span><span>90&deg;</span></div></div><span>Altitude</span>'
     : Object.entries(periodColors).map(([n, c]) =>
       `<span><span class="swatch" style="background:${c}"></span>${n}</span>`
     ).join("");
@@ -260,7 +264,7 @@ function renderSelection() {
     { w, h, top, row } = geom;
   const visible = selected >= start && selected < start + count,
     px = (selected - start) / (count - 1) * w;
-  for (const id of ["selLine", "selPoint"]) {
+  for (const id of ["selLine", "selHandle", "selPoint"]) {
     if ($(id)) $(id).style.display = visible ? "" : "none";
   }
   if ($("selRow")) {
@@ -271,21 +275,31 @@ function renderSelection() {
     q.setAttribute("height", row - 4);
   }
   if (visible && $("selLine")) {
-    const l = $("selLine");
-    l.setAttribute("x1", clamp(px, .6, w - .6));
-    l.setAttribute("x2", clamp(px, .6, w - .6));
-    l.setAttribute("y1", top);
-    l.setAttribute("y2", h);
+    for (const line of [$("selLine"), $("selHandle")]) {
+      line.setAttribute("x1", clamp(px, .6, w - .6));
+      line.setAttribute("x2", clamp(px, .6, w - .6));
+      line.setAttribute("y1", top);
+      line.setAttribute("y2", h);
+    }
     $("selPoint").setAttribute("cx", clamp(px, 3.5, w - 3.5));
     $("selPoint").setAttribute("cy", top + (p + .5) * row);
   }
-  $("day").value = selected;
-  updatePlannerLinks(iso(d));
-  $("dayLabel").textContent = fmtDate(d, true);
+  const date = iso(d);
+  if (annualDate.value !== date) annualDate.value = date;
+  $("annualZone").textContent = zoneName.formatToParts(new Date(+d + 12 * 3600000))
+    .find((part) => part.type === "timeZoneName").value;
+  const preview = $("annualDatePreview");
+  preview.hidden = !visible || !(drag?.date && drag.moved);
+  if (!preview.hidden) {
+    preview.textContent = fmtDate(d, true);
+    const width = preview.offsetWidth;
+    preview.style.left = clamp(px - width / 2, 0, Math.max(0, w - width)) + "px";
+  }
+  updatePlannerLinks(date);
   $("planetTitle").textContent = planet;
   $("planetPhoto").src = PHOTOS[planet];
   $("planetStatus").textContent = v.alt == null
-    ? "No eligible observing interval"
+    ? (v.aboveHorizon === 0 ? "Below horizon" : "No night view")
     : period(v) + " · " + v.twilight;
   const f = (x, d = 1) => x == null ? "—" : Number(x).toFixed(d);
   $("planetFacts").innerHTML = `<div><dt>Best altitude</dt><dd>${f(v.alt)}${
@@ -302,7 +316,7 @@ function renderSelection() {
     f(v.mag, 2)
   }</dd></div><div><dt>Maximum altitude</dt><dd>${
     f(v.maximum)
-  }°</dd></div><div><dt>Eligible duration</dt><dd>${
+  }°</dd></div><div><dt>Time above horizon at night</dt><dd>${
     Math.round(v.duration / 60)
   } min</dd></div>`;
   $("skyLink").hidden = !v.local;
@@ -352,46 +366,61 @@ $("full").addEventListener("click", () => {
   count = TOTAL;
   renderAnnual();
 });
-$("pan").addEventListener("input", () => {
-  start = Number($("pan").value);
-  renderAnnual();
+annualDate.addEventListener("change", () => {
+  if (!annualDate.validity.valid) return;
+  const day = (Date.parse(annualDate.value + "T00:00:00Z") - +dateOf(0)) / 86_400_000;
+  selectIndex(day, true);
 });
-$("day").addEventListener(
-  "input",
-  () => selectIndex(Number($("day").value), true),
-);
+annualDate.addEventListener("blur", () => {
+  if (!annualDate.validity.valid) annualDate.value = iso(dateOf(selected));
+});
+
 const annual = $("annual");
-let drag = null;
 annual.addEventListener("pointerdown", (e) => {
-  const r = annual.getBoundingClientRect();
-  drag = { x: e.clientX, start, rect: r, py: e.clientY, moved: false };
+  if (!e.isPrimary || e.button !== 0) return;
+  drag = {
+    id: e.pointerId,
+    x: e.clientX,
+    start,
+    selected,
+    width: annual.getBoundingClientRect().width,
+    date: e.target.hasAttribute("data-date-handle"),
+    moved: false,
+  };
   annual.setPointerCapture(e.pointerId);
 });
 annual.addEventListener("pointermove", (e) => {
-  if (!drag || count === TOTAL) return;
-  let dx = e.clientX - drag.x;
-  if (Math.abs(dx) > 4) drag.moved = true;
-  if (drag.moved) {
-    start = clamp(
-      Math.round(drag.start - dx / drag.rect.width * (count - 1)),
-      0,
-      TOTAL - count,
-    );
+  if (drag?.id !== e.pointerId) return;
+  const dx = e.clientX - drag.x;
+  if (!drag.moved && Math.abs(dx) <= 4) return;
+  drag.moved = true;
+  const offset = dx / drag.width * (count - 1);
+  if (drag.date) {
+    selectIndex(clamp(drag.selected + offset, start, start + count - 1));
+  } else if (count < TOTAL) {
+    start = clamp(Math.round(drag.start - offset), 0, TOTAL - count);
     renderAnnual();
   }
 });
+function endAnnualDrag(e) {
+  if (drag?.id !== e.pointerId) return;
+  drag = null;
+  $("annualDatePreview").hidden = true;
+}
 annual.addEventListener("pointerup", (e) => {
-  if (!drag) return;
-  if (!drag.moved) {
+  if (drag?.id !== e.pointerId) return;
+  const moved = drag.moved;
+  endAnnualDrag(e);
+  if (!moved) {
     const r = annual.getBoundingClientRect();
     planet = names[
       clamp(Math.floor((e.clientY - r.top - geom.top) / geom.row), 0, 6)
     ];
     selectIndex(start + (e.clientX - r.left) / r.width * (count - 1));
   }
-  drag = null;
 });
-annual.addEventListener("pointercancel", () => drag = null);
+annual.addEventListener("pointercancel", endAnnualDrag);
+annual.addEventListener("lostpointercapture", endAnnualDrag);
 annual.addEventListener("wheel", (e) => {
   if (e.ctrlKey || e.metaKey) {
     e.preventDefault();
@@ -994,7 +1023,7 @@ function renderSatellite() {
     }"></i>${moonThumb(n)}<span>${n}</span></button></td><td>${
       fmtOffset(a, "E", "W")
     }</td><td>${fmtOffset(b, "N", "S")}</td><td>${
-      esc(moonState(n, t).map(eventLabel).join(", ") || "—")
+      esc(moonState(n, t).map((event) => eventLabel(event, current)).join(", ") || "—")
     }</td></tr>`;
   }).join("");
   $("satState").textContent = displayTime(epochAt(t), true);
@@ -1063,7 +1092,7 @@ function renderGRS() {
     ? "System II model · " + (g.near
       ? "Within the configured meridian window."
       : "Outside the configured meridian window.") +
-      " Shading indicates Earth-facing, near-meridian and altitude-eligible intervals."
+      " Shading shows when the spot faces Earth, nears the meridian or meets the altitude limit."
     : "No Great Red Spot forecast at the selected instant.";
   s += line(xx(satMinute), top, xx(satMinute), b, "#f6eee1", 1, "3 3");
   $("grsPlot").innerHTML = s;
@@ -1194,7 +1223,7 @@ function refreshObjectPop() {
       moonValue(n, satMinute, "separation_arcsec")?.toFixed(1) ?? "unavailable"
     }″ · magnitude ${
       moonValue(n, satMinute, "magnitude")?.toFixed(2) ?? "unavailable"
-    }. ${moonState(n, satMinute).map(eventLabel).join(", ")}`;
+    }. ${moonState(n, satMinute).map((event) => eventLabel(event, current)).join(", ")}`;
   $("objectPop").hidden = false;
   setPressed();
   positionObjectPop(p);
@@ -1481,6 +1510,7 @@ async function loadEdition() {
           mag: row.magnitude,
           maximum: row.maximum_altitude_deg,
           duration: row.criteria_seconds,
+          aboveHorizon: row.above_horizon_seconds,
         };
       }),
     ]));
@@ -1655,10 +1685,10 @@ function moonState(n, t) {
     activeInterval(q, t)
   ).map((q) => q.event);
 }
-function eventLabel(n) {
+function eventLabel(n, system) {
   return ({
     transit: "Transit",
-    occultation: "Occultation",
+    occultation: `Occultation · behind ${system}`,
     umbral_eclipse: "Umbral eclipse",
     total_eclipse: "Total eclipse",
     shadow_axis_transit: "Shadow-axis transit",
@@ -1697,10 +1727,10 @@ function updateCircumstances(t, g) {
     alt?.toFixed(1) ?? "—"
   }° · Sun ${sun?.toFixed(1) ?? "—"}° · ${
     alt <= 0
-      ? "Below geometric horizon"
+      ? "Below horizon"
       : sun > index.criteria.sun_limit_deg
-      ? "Outside solar-altitude criterion"
-      : "Meets geometric observing criteria"
+      ? "Sky too bright"
+      : "Above horizon at night"
   }.`;
   $("ringGeometryText").textContent = current === "Saturn"
     ? `Ring opening ${(g.observer_planetocentric_lat_deg?.toFixed(2) ??
@@ -1724,14 +1754,14 @@ function updateCircumstances(t, g) {
     : filtered.length
     ? `<table class="moon-table"><thead><tr><th>Moon</th><th>Event</th><th>Start (local)</th><th>End (local)</th></tr></thead><tbody>${
       filtered.map((q) =>
-        `<tr><td>${esc(q.moon)}</td><td>${esc(eventLabel(q.event))}${
+        `<tr><td>${esc(q.moon)}</td><td>${esc(eventLabel(q.event, q.system))}${
           activeInterval(q, t) ? " · active" : ""
         }</td><td>${displayTime(Date.parse(q.start_utc))}</td><td>${
           displayTime(Date.parse(q.end_utc))
         }</td></tr>`
       ).join("")
-    }</tbody></table><p class="small muted">Contact estimates include daylight and below-horizon events. Shadow-axis crossings do not specify shadow size or exact limb contacts.</p>`
-    : '<p class="small muted">No supported satellite events in this observing night.</p>';
+    }</tbody></table><p class="small muted">Times include daylight and events below the horizon. Shadow times follow the centre of the shadow.</p>`
+    : '<p class="small muted">No satellite events this night.</p>';
 }
 
 $("jupIcon").src = PHOTOS.Jupiter;

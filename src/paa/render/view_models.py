@@ -47,6 +47,7 @@ class OpportunityView:
     complete: bool = True
     include_when_poor: bool = False
     event_type: str = ""
+    target: str = ""
 
 
 @dataclass(frozen=True)
@@ -63,6 +64,10 @@ class MonthSummaryView:
     index_summary: str = ""
     index_dark_window: str | None = None
     moon_illumination: float | None = None
+    calendar_events: tuple[OpportunityView, ...] = ()
+    dark_period: str = ""
+    least_moon_date: str = ""
+    lead_planet: str = ""
 
     def __post_init__(self) -> None:
         _validate_month(self.month)
@@ -177,6 +182,8 @@ class MonthGuideView:
     other_opportunities: tuple[OpportunityView, ...] = ()
     data_notes: tuple[str, ...] = ()
     downloads: tuple[DownloadView, ...] = ()
+    lead_planet: str = ""
+    lead_category: str = ""
 
     def __post_init__(self) -> None:
         _validate_month(self.month)
