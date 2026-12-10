@@ -155,6 +155,9 @@ def _copy_directory(
         relative = path.relative_to(source)
         if relative in exclude:
             continue
+        # The field stylesheet and its cover fonts are used by the PDF renderer.
+        if source_virtual_root.name == "assets" and relative == Path("field_pdf.css"):
+            continue
         if source_virtual_root.name == "data" and relative.name == "daily_ephemeris.csv":
             continue
         target = destination / relative

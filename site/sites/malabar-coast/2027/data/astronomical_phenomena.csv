@@ -1,33 +1,33 @@
-datetime_local,category,target,event,value,visibility,altitude_deg,details
-2027-01-04T05:30:00+05:30,Planetary phenomena,Venus,Greatest western elongation,46.9°,Morning sky,,Western of the Sun.
-2027-01-11T05:30:00+05:30,Planetary phenomena,Mars,Stationary point,Direct to retrograde,Date applies worldwide,,Apparent motion changes direction.
-2027-02-03T05:30:00+05:30,Planetary phenomena,Mercury,Greatest eastern elongation,18.3°,Evening sky,,Eastern of the Sun.
-2027-02-06T22:26:07.253285+05:30,Eclipse,Sun,Partial solar eclipse,79% obscuration,Below horizon,-56.98,Maximum local geometric obscuration.
-2027-02-09T05:30:00+05:30,Planetary phenomena,Uranus,Stationary point,Retrograde to direct,Date applies worldwide,,Apparent motion changes direction.
-2027-02-10T05:30:00+05:30,Planetary phenomena,Mercury,Stationary point,Direct to retrograde,Date applies worldwide,,Apparent motion changes direction.
-2027-02-11T05:58:48.663259+05:30,Planetary phenomena,Jupiter,Opposition,180° solar elongation,Best annual placement,,The planet is opposite the Sun and visible for most of the night.
-2027-02-19T21:20:55.163527+05:30,Planetary phenomena,Mars,Opposition,180° solar elongation,Best annual placement,,The planet is opposite the Sun and visible for most of the night.
-2027-02-21T04:42:54.665108+05:30,Eclipse,Moon,Penumbral lunar eclipse,umbral magnitude -0.06,Visible at maximum,29.17,Greatest eclipse; visibility refers to the observing horizon.
-2027-03-04T05:30:00+05:30,Planetary phenomena,Mercury,Stationary point,Retrograde to direct,Date applies worldwide,,Apparent motion changes direction.
-2027-03-17T05:30:00+05:30,Planetary phenomena,Mercury,Greatest western elongation,27.6°,Morning sky,,Western of the Sun.
-2027-04-02T05:30:00+05:30,Planetary phenomena,Mars,Stationary point,Retrograde to direct,Date applies worldwide,,Apparent motion changes direction.
-2027-04-14T05:30:00+05:30,Planetary phenomena,Jupiter,Stationary point,Retrograde to direct,Date applies worldwide,,Apparent motion changes direction.
-2027-05-28T05:30:00+05:30,Planetary phenomena,Mercury,Greatest eastern elongation,22.9°,Evening sky,,Eastern of the Sun.
-2027-06-11T05:30:00+05:30,Planetary phenomena,Mercury,Stationary point,Direct to retrograde,Date applies worldwide,,Apparent motion changes direction.
-2027-07-05T05:30:00+05:30,Planetary phenomena,Mercury,Stationary point,Retrograde to direct,Date applies worldwide,,Apparent motion changes direction.
-2027-07-10T05:30:00+05:30,Planetary phenomena,Neptune,Stationary point,Direct to retrograde,Date applies worldwide,,Apparent motion changes direction.
-2027-07-16T05:30:00+05:30,Planetary phenomena,Mercury,Greatest western elongation,20.7°,Morning sky,,Western of the Sun.
-2027-07-18T21:33:00.034068+05:30,Eclipse,Moon,Penumbral lunar eclipse,umbral magnitude -1.07,Visible at maximum,33.44,Greatest eclipse; visibility refers to the observing horizon.
-2027-08-02T16:55:14.392582+05:30,Eclipse,Sun,Partial solar eclipse,47% obscuration,Visible,26.53,Maximum local geometric obscuration.
-2027-08-10T05:30:00+05:30,Planetary phenomena,Saturn,Stationary point,Direct to retrograde,Date applies worldwide,,Apparent motion changes direction.
-2027-08-17T12:43:46.949690+05:30,Eclipse,Moon,Penumbral lunar eclipse,umbral magnitude -0.53,Below horizon at maximum,-86.28,Greatest eclipse; visibility refers to the observing horizon.
-2027-09-16T05:30:00+05:30,Planetary phenomena,Uranus,Stationary point,Direct to retrograde,Date applies worldwide,,Apparent motion changes direction.
-2027-09-25T05:30:00+05:30,Planetary phenomena,Mercury,Greatest eastern elongation,26.3°,Evening sky,,Eastern of the Sun.
-2027-09-28T19:48:50.656498+05:30,Planetary phenomena,Neptune,Opposition,180° solar elongation,Best annual placement,,The planet is opposite the Sun and visible for most of the night.
-2027-10-08T05:30:00+05:30,Planetary phenomena,Mercury,Stationary point,Direct to retrograde,Date applies worldwide,,Apparent motion changes direction.
-2027-10-18T06:05:33.822800+05:30,Planetary phenomena,Saturn,Opposition,180° solar elongation,Best annual placement,,The planet is opposite the Sun and visible for most of the night.
-2027-10-29T05:30:00+05:30,Planetary phenomena,Mercury,Stationary point,Retrograde to direct,Date applies worldwide,,Apparent motion changes direction.
-2027-11-04T05:30:00+05:30,Planetary phenomena,Mercury,Greatest western elongation,18.8°,Morning sky,,Western of the Sun.
-2027-11-30T14:51:53.686632+05:30,Planetary phenomena,Uranus,Opposition,180° solar elongation,Best annual placement,,The planet is opposite the Sun and visible for most of the night.
-2027-12-16T05:30:00+05:30,Planetary phenomena,Neptune,Stationary point,Retrograde to direct,Date applies worldwide,,Apparent motion changes direction.
-2027-12-25T05:30:00+05:30,Planetary phenomena,Saturn,Stationary point,Retrograde to direct,Date applies worldwide,,Apparent motion changes direction.
+datetime_local,category,target,event,value,visibility,altitude_deg,details,eclipse_phases,best_visible_datetime_local,best_visible_phase,best_visible_altitude_deg,solar_magnitude,solar_obscuration_pct,penumbral_magnitude,umbral_magnitude,observing_rating
+2027-01-04T05:30:00+05:30,Planetary phenomena,Venus,Greatest western elongation,46.9°,Morning sky,,Western of the Sun.,,,,,,,,,
+2027-01-11T05:30:00+05:30,Planetary phenomena,Mars,Stationary point,Direct to retrograde,Date applies worldwide,,Apparent motion changes direction.,,,,,,,,,
+2027-02-03T05:30:00+05:30,Planetary phenomena,Mercury,Greatest eastern elongation,18.3°,Evening sky,,Eastern of the Sun.,,,,,,,,,
+2027-02-06T22:26:26+05:30,Eclipse,Sun,Partial solar eclipse,,Below horizon,-57.05,The Sun is below the horizon for this event.,"[{""phase"":""Partial"",""start_local"":""2027-02-06T21:37:57+05:30"",""end_local"":""2027-02-06T23:13:25+05:30"",""above_horizon"":[]}]",,,,,,,,poor
+2027-02-09T05:30:00+05:30,Planetary phenomena,Uranus,Stationary point,Retrograde to direct,Date applies worldwide,,Apparent motion changes direction.,,,,,,,,,
+2027-02-10T05:30:00+05:30,Planetary phenomena,Mercury,Stationary point,Direct to retrograde,Date applies worldwide,,Apparent motion changes direction.,,,,,,,,,
+2027-02-11T05:58:48.663259+05:30,Planetary phenomena,Jupiter,Opposition,180° solar elongation,Best annual placement,,The planet is opposite the Sun and visible for most of the night.,,,,,,,,,
+2027-02-19T21:20:55.163527+05:30,Planetary phenomena,Mars,Opposition,180° solar elongation,Best annual placement,,The planet is opposite the Sun and visible for most of the night.,,,,,,,,,
+2027-02-21T04:42:54+05:30,Eclipse,Moon,Penumbral lunar eclipse,Penumbral magnitude 0.926,Entire eclipse above horizon,29.17,Look for subtle shading along one edge of the Moon near maximum.,"[{""phase"":""Penumbral"",""start_local"":""2027-02-21T02:43:01+05:30"",""end_local"":""2027-02-21T06:43:55+05:30"",""above_horizon"":[[""2027-02-21T02:43:01+05:30"",""2027-02-21T06:43:55+05:30""]]}]",2027-02-21T04:42:54+05:30,Penumbral,29.17,,,0.925911,-0.058588,good
+2027-03-04T05:30:00+05:30,Planetary phenomena,Mercury,Stationary point,Retrograde to direct,Date applies worldwide,,Apparent motion changes direction.,,,,,,,,,
+2027-03-17T05:30:00+05:30,Planetary phenomena,Mercury,Greatest western elongation,27.6°,Morning sky,,Western of the Sun.,,,,,,,,,
+2027-04-02T05:30:00+05:30,Planetary phenomena,Mars,Stationary point,Retrograde to direct,Date applies worldwide,,Apparent motion changes direction.,,,,,,,,,
+2027-04-14T05:30:00+05:30,Planetary phenomena,Jupiter,Stationary point,Retrograde to direct,Date applies worldwide,,Apparent motion changes direction.,,,,,,,,,
+2027-05-28T05:30:00+05:30,Planetary phenomena,Mercury,Greatest eastern elongation,22.9°,Evening sky,,Eastern of the Sun.,,,,,,,,,
+2027-06-11T05:30:00+05:30,Planetary phenomena,Mercury,Stationary point,Direct to retrograde,Date applies worldwide,,Apparent motion changes direction.,,,,,,,,,
+2027-07-05T05:30:00+05:30,Planetary phenomena,Mercury,Stationary point,Retrograde to direct,Date applies worldwide,,Apparent motion changes direction.,,,,,,,,,
+2027-07-10T05:30:00+05:30,Planetary phenomena,Neptune,Stationary point,Direct to retrograde,Date applies worldwide,,Apparent motion changes direction.,,,,,,,,,
+2027-07-16T05:30:00+05:30,Planetary phenomena,Mercury,Greatest western elongation,20.7°,Morning sky,,Western of the Sun.,,,,,,,,,
+2027-07-18T21:32:59+05:30,Eclipse,Moon,Penumbral lunar eclipse,Penumbral magnitude 0.0022,Entire eclipse above horizon,33.44,No shading is expected to be visible.,"[{""phase"":""Penumbral"",""start_local"":""2027-07-18T21:26:19+05:30"",""end_local"":""2027-07-18T21:41:04+05:30"",""above_horizon"":[[""2027-07-18T21:26:19+05:30"",""2027-07-18T21:41:04+05:30""]]}]",2027-07-18T21:32:59+05:30,Penumbral,33.44,,,0.002222,-1.068249,poor
+2027-08-02T16:54:49+05:30,Eclipse,Sun,Partial solar eclipse,"Solar magnitude 0.561, 46.9% obscuration",Entire eclipse above horizon,26.63,The Moon takes a bite out of the Sun. Use certified eclipse glasses for direct viewing whenever the Sun’s bright disc is visible.,"[{""phase"":""Partial"",""start_local"":""2027-08-02T15:57:21+05:30"",""end_local"":""2027-08-02T17:47:10+05:30"",""above_horizon"":[[""2027-08-02T15:57:21+05:30"",""2027-08-02T17:47:10+05:30""]]}]",2027-08-02T16:54:49+05:30,Partial,26.63,0.56117,46.864,,,good
+2027-08-10T05:30:00+05:30,Planetary phenomena,Saturn,Stationary point,Direct to retrograde,Date applies worldwide,,Apparent motion changes direction.,,,,,,,,,
+2027-08-17T12:43:47+05:30,Eclipse,Moon,Penumbral lunar eclipse,,Below horizon,-86.27,The Moon is below the horizon for this event.,"[{""phase"":""Penumbral"",""start_local"":""2027-08-17T10:55:21+05:30"",""end_local"":""2027-08-17T14:33:44+05:30"",""above_horizon"":[]}]",,,,,,,,poor
+2027-09-16T05:30:00+05:30,Planetary phenomena,Uranus,Stationary point,Direct to retrograde,Date applies worldwide,,Apparent motion changes direction.,,,,,,,,,
+2027-09-25T05:30:00+05:30,Planetary phenomena,Mercury,Greatest eastern elongation,26.3°,Evening sky,,Eastern of the Sun.,,,,,,,,,
+2027-09-28T19:48:50.656498+05:30,Planetary phenomena,Neptune,Opposition,180° solar elongation,Best annual placement,,The planet is opposite the Sun and visible for most of the night.,,,,,,,,,
+2027-10-08T05:30:00+05:30,Planetary phenomena,Mercury,Stationary point,Direct to retrograde,Date applies worldwide,,Apparent motion changes direction.,,,,,,,,,
+2027-10-18T06:05:33.822800+05:30,Planetary phenomena,Saturn,Opposition,180° solar elongation,Best annual placement,,The planet is opposite the Sun and visible for most of the night.,,,,,,,,,
+2027-10-29T05:30:00+05:30,Planetary phenomena,Mercury,Stationary point,Retrograde to direct,Date applies worldwide,,Apparent motion changes direction.,,,,,,,,,
+2027-11-04T05:30:00+05:30,Planetary phenomena,Mercury,Greatest western elongation,18.8°,Morning sky,,Western of the Sun.,,,,,,,,,
+2027-11-30T14:51:53.686632+05:30,Planetary phenomena,Uranus,Opposition,180° solar elongation,Best annual placement,,The planet is opposite the Sun and visible for most of the night.,,,,,,,,,
+2027-12-16T05:30:00+05:30,Planetary phenomena,Neptune,Stationary point,Retrograde to direct,Date applies worldwide,,Apparent motion changes direction.,,,,,,,,,
+2027-12-25T05:30:00+05:30,Planetary phenomena,Saturn,Stationary point,Retrograde to direct,Date applies worldwide,,Apparent motion changes direction.,,,,,,,,,

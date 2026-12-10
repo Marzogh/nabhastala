@@ -49,6 +49,18 @@ h2 { font-size: 12pt; margin: 7mm 0 2.2mm; padding-top: 2mm; border-top: 0.35mm 
 .technical-table th { background: #ece9e1; border-top: 0.45mm solid #25231f; border-bottom: 0.35mm solid #77736b; padding: 1.7mm 1.5mm; text-align: left; font-size: 6.5pt; letter-spacing: 0.07em; text-transform: uppercase; }
 .technical-table td { border-bottom: 0.22mm solid #c5c1b8; padding: 1.55mm 1.5mm; vertical-align: top; }
 .technical-table tr { break-inside: avoid; }
+.eclipse-table tbody th {
+  background: transparent;
+  border-top: 0;
+  border-bottom: 0.22mm solid #c5c1b8;
+  padding: 1.55mm 1.5mm;
+  vertical-align: top;
+  font-size: inherit;
+  font-weight: normal;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.eclipse-table th:nth-child(4) { width: 30%; }
 .highlights th:nth-child(1), .highlights td:nth-child(1) { width: 8%; }
 .highlights th:nth-child(2), .highlights td:nth-child(2) { width: 16%; }
 .highlights th:nth-child(3), .highlights td:nth-child(3) { width: 16%; }
