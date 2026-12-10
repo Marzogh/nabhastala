@@ -36,6 +36,14 @@
 
   </section>
 
+  {% if overview.eclipses %}
+  <section class="page">
+    <header class="running-head"><span>{{ year }} FIELD EDITION</span><span>{{ site_name }}</span></header>
+    <h1>Eclipses</h1>
+    {% include "_eclipse_table.html" %}
+  </section>
+  {% endif %}
+
   <section class="page annual-page">
     <header class="running-head"><span>{{ year }} FIELD EDITION</span><span>{{ site_name }}</span></header>
     <p class="eyebrow">ANNUAL INDEX</p>

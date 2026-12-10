@@ -772,6 +772,30 @@
   font-weight: 700;
   text-align: right;
 }
+.almanac-annual main .eclipse-table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 630px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.almanac-annual main .eclipse-table th,
+.almanac-annual main .eclipse-table td {
+  padding: 10px 16px 10px 0;
+  text-align: left;
+  vertical-align: top;
+  white-space: normal;
+}
+.almanac-annual main .eclipse-table tbody th {
+  position: static;
+  background: transparent;
+  font: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.almanac-annual main .eclipse-table tbody tr {
+  border-top: 1px solid var(--line);
+}
 .almanac-annual main .annual-planets {
   border-collapse: collapse;
   width: 100%;

@@ -18,7 +18,7 @@ def _release_fixture(tmp_path: Path) -> Path:
     output = tmp_path / "output"
     static = resources.files("paa.render").joinpath("static")
     with resources.as_file(static) as static_path:
-        shutil.copytree(static_path, output / "assets")
+        shutil.copytree(static_path, output / "assets", ignore=shutil.ignore_patterns("covers"))
     _write(
         output / "index.html",
         '<html><head>  </head><body><a href="se_qld/2026/almanac.html">Edition</a>'
@@ -59,6 +59,8 @@ def test_release_assembles_stable_routes_without_private_build_files(
     output = _release_fixture(tmp_path)
     monkeypatch.setattr(release_module, "validation_failures", lambda *_: [])
     _write(output / "assets/.DS_Store")
+    _write(output / "se_qld/2026/assets/field_pdf.css",
+           (output / "assets/field_pdf.css").read_text(encoding="utf-8"))
     _write(output / "se_qld/2026/charts/.DS_Store")
 
     destination = assemble_release(
@@ -91,6 +93,7 @@ def test_release_assembles_stable_routes_without_private_build_files(
     assert not list(destination.rglob("cache"))
     assert not list(destination.rglob("logs"))
     assert not list(destination.rglob(".DS_Store"))
+    assert not list(destination.rglob("field_pdf.css"))
     published_data = destination / "sites" / "se-qld" / "2026" / "data"
     assert not (published_data / "daily_ephemeris.csv").exists()
     assert (published_data / "daily_ephemeris.csv.gz").exists()

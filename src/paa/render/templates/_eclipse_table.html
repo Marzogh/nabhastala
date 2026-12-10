@@ -1,0 +1,13 @@
+<table class="technical-table eclipse-table">
+  <thead><tr><th scope="col">Eclipse maximum</th><th scope="col">Phases above the horizon</th><th scope="col">Greatest visible depth</th><th scope="col">What to expect</th></tr></thead>
+  <tbody>
+  {% for eclipse in overview.eclipses %}
+    <tr>
+      <th scope="row"><strong>{{ eclipse.title }}</strong><br>{{ eclipse.maximum }}</th>
+      <td>{% for name, times in eclipse.visible_phases %}{{ name }}: {{ times }}{% if not loop.last %}<br>{% endif %}{% endfor %}</td>
+      <td>{% if eclipse.depth %}{{ eclipse.depth }}<br>{{ eclipse.best_visible }}{% else %}None{% endif %}</td>
+      <td>{{ eclipse.expectation }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>

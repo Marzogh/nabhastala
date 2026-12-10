@@ -124,6 +124,39 @@ through GitHub Pages. The workflow validates links and assets, but deliberately
 does not run `build`, `annual-release`, PostgreSQL or any external astronomy
 query.
 
+## Eclipse predictions
+
+The annual eclipse table gives the greatest eclipse, the local portions of each
+contact window above the horizon, and the depth and observing conditions at
+the greatest point available from the site. The solar calculation uses apparent
+Sun and Moon discs at the reference coordinates. Solar magnitude measures
+coverage along the diameter and obscuration measures the percentage of disc area
+covered. For central solar eclipses, magnitude is the ratio of apparent disc
+diameters. Lunar contacts use the Danjon model for Earth's shadow and lunar
+magnitudes measure the depth of penetration into the penumbra or umbra in Moon
+diameters. Contact windows are nested, so the lunar penumbral contact window
+includes any umbral and total phases.
+
+The horizon calculation uses a level horizon and standard upper-limb rise and
+set thresholds. Terrain and variable refraction can shift those times. Contact
+times for very shallow lunar grazes also vary by shadow model. Local depth is
+evaluated at greatest eclipse if it is above the horizon, or at the closest
+available time otherwise.
+
+The `astronomical_phenomena.csv` export keeps the reference maximum and its
+altitude in `datetime_local` and `altitude_deg`. The `eclipse_phases` field contains
+JSON with a start, end and zero or more `above_horizon` intervals for each
+contact window. Eclipse timestamps are local ISO 8601 times with UTC offsets.
+The `best_visible_*` fields describe the greatest visible phase and its time
+and altitude. The numeric solar and lunar depths refer to that instant and
+are blank when the event stays below the horizon.
+
+Penumbral shading is not expected below a magnitude of about 0.6. The observing
+highlights use the expected appearance and local conditions, so low or faint
+eclipses may appear only in the eclipse table. See
+[NASA's guide to lunar eclipse appearance](https://eclipse.gsfc.nasa.gov/LEcat5/appearance.html)
+and [EclipseWise's 2027 predictions](https://www.eclipsewise.com/oh/ec2027.html).
+
 ## Focused local reruns
 
 During review, a calculation family can be rerun without rebuilding everything:

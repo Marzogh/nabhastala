@@ -71,6 +71,16 @@ class MonthSummaryView:
 
 
 @dataclass(frozen=True)
+class EclipseView:
+    title: str
+    maximum: str
+    best_visible: str
+    visible_phases: tuple[tuple[str, str], ...]
+    depth: str
+    expectation: str
+
+
+@dataclass(frozen=True)
 class AnnualOverviewView:
     year: int
     site_id: str
@@ -78,6 +88,7 @@ class AnnualOverviewView:
     months: tuple[MonthSummaryView, ...]
     highlights: tuple[OpportunityView, ...] = ()
     planet_seasons: tuple[PlanetSeasonView, ...] = ()
+    eclipses: tuple[EclipseView, ...] = ()
 
     def __post_init__(self) -> None:
         if tuple(month.month for month in self.months) != tuple(range(1, 13)):

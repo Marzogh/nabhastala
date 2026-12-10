@@ -17,6 +17,7 @@ from paa.render.view_models import (
     RATING_PRIORITY,
     AnnualOverviewView,
     DownloadView,
+    EclipseView,
     MilkyWaySessionView,
     MonthGuideView,
     MonthSummaryView,
@@ -523,11 +524,27 @@ def _candidate_rows(data_dir: Path) -> list[OpportunityView]:
         event = row.get("event", "")
         visibility = row.get("visibility", "")
         visible = "below horizon" not in visibility.lower()
+        date_local = row.get("datetime_local", "")
         if "eclipse" in event.lower():
-            rating = "excellent" if visible else "poor"
+            best = row.get("best_visible_datetime_local", "")
+            if row.get("eclipse_phases"):
+                visible = bool(best)
+                rating = row.get("observing_rating", "poor")
+                date_local = best or date_local
+                reason_parts = [
+                    f"{row.get('value', '')} at {_short_time(_round_eclipse_time(best))}" if best else "",
+                    row.get("details", "").rstrip("."),
+                ]
+            else:
+                # Older exports can identify an umbral or solar event at maximum.
+                # They do not contain enough depth information to rate a penumbral event.
+                rating = "good" if visible and not event.startswith("Penumbral") else "poor"
+                reason_parts = [visibility, row.get("value", "")]
             category = "Eclipses"
             title = event
-            reason_parts = [visibility, row.get("value", "")]
+            if phase := row.get("best_visible_phase"):
+                local_phase = "Partial" if phase == "Umbral" else phase
+                title = f"{local_phase} {event.split(' ', 1)[1]}"
         elif event == "Opposition" or "elongation" in event.lower():
             rating = "good"
             category = "Planetary events"
@@ -548,9 +565,9 @@ def _candidate_rows(data_dir: Path) -> list[OpportunityView]:
                 key=f"phenomenon-{source_order}",
                 category=category,
                 title=title,
-                date_local=row.get("datetime_local", ""),
+                date_local=date_local,
                 rating=rating,
-                reason="; ".join(reason_parts) + ".",
+                reason=". ".join(reason_parts) + ".",
                 source_order=source_order,
                 observable=visible,
                 complete=bool(row.get("datetime_local") and event),
@@ -707,7 +724,7 @@ def _annual_highlights(
 ) -> tuple[OpportunityView, ...]:
     """Include significant events, then representative seasonal opportunities.
 
-    Use the source eclipse visibility at maximum and retain meteor peaks with
+    Use computed eclipse observing ratings and retain meteor peaks with
     a radiant above the horizon at peak or predawn. Include greatest elongation
     as a geometric milestone, with the published morning/evening circumstance.
     Keep one best example per recurring opportunity category so nightly windows
@@ -737,6 +754,43 @@ def _annual_highlights(
             representatives.setdefault(item.category, item)
     highlights = [*events, *representatives.values(), *_annual_conjunctions(year, data_dir)]
     return tuple(sorted(highlights, key=lambda item: (item.date_local, item.title.casefold())))
+
+
+def _round_eclipse_time(stamp: str) -> str:
+    return (datetime.fromisoformat(stamp) + timedelta(seconds=30)).isoformat(timespec="minutes")
+
+
+def _eclipse_table(year: int, data_dir: Path) -> tuple[EclipseView, ...]:
+    def local_time(stamp: str, event_day: str) -> str:
+        rounded = _round_eclipse_time(stamp)
+        time = f"{rounded[11:16]} UTC{rounded[16:]}"
+        return f"{_index_date(rounded)} {time}" if rounded[:10] != event_day else time
+
+    results = []
+    for row in _read_rows(data_dir, "astronomical_phenomena.csv"):
+        maximum = row.get("datetime_local", "")
+        if not row.get("eclipse_phases") or not maximum.startswith(f"{year}-"):
+            continue
+        best = row["best_visible_datetime_local"]
+        event_day = maximum[:10]
+        peak_label = f"{_index_date(maximum)} {local_time(maximum, event_day)}"
+        if best and row["visibility"].endswith("maximum below horizon"):
+            peak_label += " (below horizon)"
+        results.append(EclipseView(
+            title=row["event"],
+            maximum=peak_label,
+            best_visible=local_time(best, event_day) if best else "",
+            visible_phases=tuple(
+                (f"{phase['phase']} contacts", ", ".join(
+                    f"{local_time(start, event_day)} to {local_time(end, event_day)}"
+                    for start, end in phase["above_horizon"]
+                ) or "Below horizon")
+                for phase in json.loads(row["eclipse_phases"])
+            ),
+            depth=row["value"],
+            expectation=row["details"],
+        ))
+    return tuple(results)
 
 
 def build_annual_overview(year: int, site_id: str, data_dir: Path) -> AnnualOverviewView:
@@ -888,6 +942,7 @@ def build_annual_overview(year: int, site_id: str, data_dir: Path) -> AnnualOver
         months=tuple(months),
         highlights=highlights,
         planet_seasons=_planet_seasons(data_dir),
+        eclipses=_eclipse_table(year, data_dir),
     )
 
 
