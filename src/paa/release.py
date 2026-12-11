@@ -15,7 +15,7 @@ from paa.paths import field_pdf_filename, public_site_slug, site_year_dir
 
 PUBLIC_BASE_URL = "https://chipsncode.com/nabhastala"
 PUBLISH_DIRECTORIES = ("assets", "charts", "data", "months", "sky")
-OPTIONAL_DIRECTORIES = ("galactic-centre", "planetary-observing")
+OPTIONAL_DIRECTORIES = ("field-editions", "galactic-centre", "planetary-observing")
 LINK_ATTRIBUTE = re.compile(
     r'(?P<prefix>\b(?:href|src|data-source|data-moon-src|data-edition-catalog)=["\'])'
     r'(?P<url>[^"\']+)(?P<quote>["\'])'

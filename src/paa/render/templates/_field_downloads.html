@@ -1,6 +1,6 @@
-{% if pdf_href or photo_pdf_href %}
+{% if field_viewer_href or photo_viewer_href %}
 <span class="field-edition-links">
-  {% if pdf_href %}<a class="open" href="{{ pdf_href }}">Polar atlas cover (PDF)</a>{% endif %}
-  {% if photo_pdf_href %}<a class="open" href="{{ photo_pdf_href }}">Photographic cover (PDF)</a>{% endif %}
+  {% if field_viewer_href %}<a class="open" href="{{ field_viewer_href }}">Polar atlas cover (PDF)</a>{% endif %}
+  {% if photo_viewer_href %}<a class="open" href="{{ photo_viewer_href }}">Photographic cover (PDF)</a>{% endif %}
 </span>
 {% endif %}

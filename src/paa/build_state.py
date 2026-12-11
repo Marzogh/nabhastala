@@ -334,6 +334,7 @@ class BuildState:
             files = [
                 self.edition / "almanac.html",
                 self.edition / "data/index.html",
+                *self.edition.glob("field-editions/*.html"),
                 *self.edition.glob("months/*.html"),
                 *self.edition.glob("sky/*.html"),
                 *self.edition.glob("galactic-centre/*"),

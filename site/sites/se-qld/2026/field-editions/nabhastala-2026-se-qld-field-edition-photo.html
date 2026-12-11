@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>2026 Photographic cover · South East Queensland, Australia · Nabhastala</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="../assets/brand/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="../assets/brand/icon-192.png">
+    <link rel="stylesheet" href="../assets/styles.css">
+    <script>
+      try {
+        const theme = localStorage.getItem("nabhastala-theme");
+        if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+      } catch (_) {}
+    </script>
+    <style>
+      .field-viewer {
+        display: grid;
+        grid-template-rows: auto minmax(20rem, 1fr);
+        min-height: 100vh;
+        min-height: 100dvh;
+      }
+      .field-viewer-bar,
+      .field-viewer-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 1.5rem;
+      }
+      .field-viewer-bar {
+        justify-content: space-between;
+        padding: 0.75rem clamp(1rem, 4vw, 2rem);
+      }
+      .field-viewer-bar h1 {
+        margin: 0.125rem 0 0;
+        font-size: 1.375rem;
+        line-height: 1.2;
+      }
+      .field-viewer-bar p { margin: 0; color: var(--ink-soft); }
+      .field-viewer a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 2rem;
+        color: var(--ink);
+        text-decoration: underline;
+        text-underline-offset: 0.18em;
+      }
+      .field-viewer a:focus-visible { outline: 2px solid currentColor; }
+      .field-viewer img { margin-inline-end: 0.5rem; }
+      .field-viewer iframe {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border: 0;
+      }
+    </style>
+    <link rel="canonical" href="https://chipsncode.com/nabhastala/sites/se-qld/2026/field-editions/nabhastala-2026-se-qld-field-edition-photo.html">
+  </head>
+  <body>
+    <main class="field-viewer">
+      <header class="field-viewer-bar">
+        <div>
+          <a href="../index.html#downloads" aria-label="Nabhastala field editions">
+            <img src="../assets/brand/favicon-32.png" width="24" height="24" alt="">
+            Nabhastala
+          </a>
+          <h1>Photographic cover</h1>
+          <p>South East Queensland, Australia · 2026</p>
+        </div>
+        <nav class="field-viewer-actions" aria-label="PDF actions">
+          <a href="../../../../downloads/nabhastala-2026-se-qld-field-edition-photo.pdf">Open PDF directly</a>
+          <a href="../../../../downloads/nabhastala-2026-se-qld-field-edition-photo.pdf" download>Download PDF</a>
+        </nav>
+      </header>
+      <iframe src="../../../../downloads/nabhastala-2026-se-qld-field-edition-photo.pdf" title="2026 Photographic cover field edition PDF"></iframe>
+    </main>
+  </body>
+</html>

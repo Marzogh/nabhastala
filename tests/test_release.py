@@ -56,12 +56,20 @@ def _release_fixture(tmp_path: Path) -> Path:
 def test_release_assembles_stable_routes_without_private_build_files(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    from paa.render.html import SITE_CATALOG, render_field_edition_viewers
+
     output = _release_fixture(tmp_path)
     monkeypatch.setattr(release_module, "validation_failures", lambda *_: [])
     _write(output / "assets/.DS_Store")
     _write(output / "se_qld/2026/assets/field_pdf.css",
            (output / "assets/field_pdf.css").read_text(encoding="utf-8"))
     _write(output / "se_qld/2026/charts/.DS_Store")
+    edition = output / "se_qld/2026"
+    for asset in ("brand/favicon-32.png", "brand/icon-192.png", "styles.css"):
+        _write(edition / "assets" / asset)
+    cover, photo = render_field_edition_viewers(edition, SITE_CATALOG[0], 2026, output / "pdf")
+    assert cover and photo
+    _write(edition / "data/index.html", f'<a href="../{photo}">Photographic cover (PDF)</a>')
 
     destination = assemble_release(
         years=(2026,),
@@ -81,6 +89,15 @@ def test_release_assembles_stable_routes_without_private_build_files(
         encoding="utf-8"
     )
     assert (destination / "downloads/nabhastala-2026-se-qld-field-edition-photo.pdf").read_text() == "%PDF-photo"
+    for viewer_path, filename in ((cover, "field-edition.pdf"), (photo, "field-edition-photo.pdf")):
+        viewer = annual.parent / viewer_path
+        html = viewer.read_text(encoding="utf-8")
+        pdf = f"../../../../downloads/nabhastala-2026-se-qld-{filename}"
+        assert '<link rel="icon" type="image/png" sizes="32x32" href="../assets/brand/favicon-32.png">' in html
+        assert f'<iframe src="{pdf}" title=' in html
+        assert f'<a href="{pdf}" download>Download PDF</a>' in html
+        assert 'href="../index.html#downloads"' in html
+    assert f'href="../{photo}"' in (annual.parent / "data/index.html").read_text()
     assert '../index.html' in month.read_text(encoding="utf-8")
     assert 'href="sites/se-qld/2026/"' in (
         destination / "index.html"
