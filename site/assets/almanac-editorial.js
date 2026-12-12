@@ -350,6 +350,7 @@ function library(root) {
     });
   }
   function filter() {
+    const fileFormat = format.elements.format.value;
     const terms = search.value.trim().toLowerCase().split(/\s+/);
     let visible = 0;
     for (const [index, section] of sections.entries()) {
@@ -358,7 +359,7 @@ function library(root) {
       let matches = 0;
       for (const row of rows[index]) {
         const show = subject &&
-          (format.value === "all" || format.value === row.dataset.format) &&
+          (fileFormat === "all" || fileFormat === row.dataset.format) &&
           terms.every((term) => indexed.get(row).includes(term));
         row.hidden = !show;
         if (show) matches++;
@@ -389,7 +390,7 @@ function library(root) {
   format.addEventListener("change", filter);
   $("reset").addEventListener("click", () => {
     search.value = "";
-    format.value = "all";
+    format.reset();
     category = "all";
     filter();
     search.focus();

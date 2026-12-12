@@ -964,26 +964,43 @@ body { background-image: var(--paper-wash); }
   .monthly-sky-disclosure:not([open]) > .monthly-sky-chart { display: block !important; }
 }
 
+@media screen and (max-width: 54rem) {
+  body:has(.gc-planner, .planetary-planner) .site-header__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .5rem;
+  }
+  body:has(.gc-planner, .planetary-planner) .site-nav {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 .75rem;
+  }
+}
+@media screen and (max-width: 36rem) {
+  body:has(.gc-planner, .planetary-planner) .site-nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) 44px;
+    justify-items: center;
+    text-align: center;
+    gap: 0;
+  }
+  body:has(.gc-planner, .planetary-planner) .theme-toggle {
+    grid-column: 5;
+    grid-row: 1 / 3;
+  }
+  body:has(.gc-planner, .planetary-planner) .site-nav a {
+    font-size: clamp(11px, 3.1vw, 13px);
+    overflow-wrap: anywhere;
+  }
+}
+
 .edition-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: .65rem;
   margin-top: 1rem;
-}
-
-.edition-controls select {
-  max-width: 100%;
-  padding: .45rem .65rem;
-  font: inherit;
-  color: inherit;
-  background: var(--surface, Canvas);
-  border: 1px solid currentColor;
-  border-radius: 0;
-}
-
-.edition-controls select:disabled {
-  opacity: 1;
 }
 
 .gc-planner .back-link,
@@ -1001,72 +1018,58 @@ body { background-image: var(--paper-wash); }
   min-width: 0;
 }
 .edition-picker [hidden] { display: none !important; }
-.edition-picker details {
-  position: relative;
-  width: fit-content;
+
+.edition-choices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.25rem;
+}
+.text-picker {
+  display: inline-grid;
+  align-items: center;
   max-width: 100%;
+  color: var(--accent);
 }
-.edition-picker summary {
-  display: flex;
-  align-items: center;
-  gap: .65rem;
-  min-height: 44px;
-  cursor: pointer;
-  font-weight: 600;
-  list-style: none;
-}
-.edition-picker summary::-webkit-details-marker { display: none; }
-.edition-picker summary::after {
+.text-picker::after {
   content: "";
-  width: .45rem;
-  height: .45rem;
-  border: solid currentColor;
-  border-width: 0 2px 2px 0;
-  transform: translateY(-2px) rotate(45deg);
+  grid-area: 1 / 1;
+  justify-self: end;
+  width: 12px;
+  height: 12px;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1.5 4l4.5 4.5L10.5 4' fill='none' stroke='black' stroke-width='1.5'/%3E%3C/svg%3E") center/contain no-repeat;
+  pointer-events: none;
 }
-.edition-picker details[open] summary::after { transform: rotate(225deg); }
-.edition-picker .edition-options {
-  position: absolute;
-  z-index: 10;
-  width: min(21rem, 88vw);
-  padding: .75rem 1rem;
-  background: var(--surface);
-  color: var(--ink);
-  border: 1px solid var(--ink-soft);
-}
-.edition-picker fieldset {
-  margin: 0;
-  padding: 0;
+main .text-picker select:is([data-edition-site],[data-edition-year],#lunarRule) {
+  grid-area: 1 / 1;
+  appearance: none;
   min-width: 0;
-  border: 0;
-}
-.edition-picker legend {
-  padding: 0;
-  font: .82rem var(--font-mono);
-  color: var(--ink-soft);
-}
-.edition-picker fieldset + fieldset { margin-top: .6rem; }
-.edition-picker [data-year-options] { display: flex; flex-wrap: wrap; gap: 1rem; }
-main .edition-picker .edition-options button {
-  display: flex;
-  align-items: center;
-  gap: .4rem;
-  background: none;
-  border: none;
-  color: inherit;
-  text-align: left;
-  font: inherit;
+  width: auto;
+  field-sizing: content;
   min-height: 44px;
-  padding: 0;
+  padding: 0 17px 0 0;
+  margin: 0;
+  background: transparent;
+  color: inherit;
+  border: 0;
+  border-radius: 0;
+  font: 600 1rem/1.4 var(--font-sans);
   cursor: pointer;
 }
-.edition-picker :is(summary, button):hover,
-.edition-picker button[aria-pressed=true] {
-  text-decoration: underline;
-  text-underline-offset: .25em;
-}
-.edition-picker button[aria-pressed=true]::after { content: "✓"; text-decoration: none; }
-.edition-picker :is(summary, button, a):focus-visible {
-  outline: 2px solid currentColor;
+.text-picker option { background: var(--paper); color: var(--ink); }
+.text-picker select:enabled:hover { text-decoration: underline; text-underline-offset: 4px; }
+main .text-picker select:focus-visible, .month-heading a:focus-visible {
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
+}
+.text-picker:has(select:disabled)::after { display: none; }
+@media (forced-colors: active) {
+  .text-picker::after { display: none; }
+  main .text-picker select:is([data-edition-site],[data-edition-year],#lunarRule) {
+    appearance: auto;
+    color: ButtonText;
+    border: 1px solid ButtonText;
+    padding: 0;
+  }
 }

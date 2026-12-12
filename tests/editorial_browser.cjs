@@ -121,7 +121,11 @@ const monthPaths = Array.from(
             );
           }
         }
-        await page.locator("#format").selectOption("json");
+        await page.locator('#format input[value="all"]').focus();
+        await page.keyboard.press("ArrowRight");
+        assert.ok(await page.locator('#format input[value="csv"]').isChecked());
+        assert.equal(await page.locator('.data-row[data-format="json"]:visible').count(), 0);
+        await page.getByRole("radio", { name: "JSON including gzip" }).check();
         assert.ok(await page.locator(".data-row:visible").count() < initial);
         assert.equal(
           await page.locator('.data-row[data-format="csv"]:visible').count(),
@@ -130,6 +134,7 @@ const monthPaths = Array.from(
         await page.locator("#search").fill("unobtainium");
         await page.locator("#empty").waitFor();
         await page.locator("#reset").click();
+        assert.ok(await page.locator('#format input[value="all"]').isChecked());
         assert.equal(await page.locator(".data-row:visible").count(), initial);
         await page.locator('button[data-group="galactic-centre"]').click();
         assert.ok(await page.locator(".data-row:visible").count() >= 4);
@@ -233,21 +238,10 @@ const monthPaths = Array.from(
     );
     const navigate = async (chooser, value, expected) => {
       const changed = page.waitForURL(expected);
-      const picker = page.locator(".edition-picker");
-      if (await picker.count()) {
-        const summary = picker.locator("summary");
-        await summary.waitFor();
-        assert.equal(await picker.locator('[aria-pressed="true"]').count(), 2);
-        await summary.focus();
-        await page.keyboard.press("Enter");
-        await page.keyboard.press("Tab");
-        await page.keyboard.press("Escape");
-        assert.ok(await summary.evaluate((node) => document.activeElement === node));
-        await summary.click();
-        await picker.locator(`button[value="${value}"]`).click();
-      } else {
-        await page.locator(chooser).selectOption(value);
-      }
+      const select = page.locator(chooser);
+      await select.focus();
+      assert.ok(await select.evaluate(node => node === document.activeElement));
+      await select.selectOption(value);
       await changed;
     };
     await page.goto(

@@ -87,15 +87,16 @@
 <a class="back-link" href="../../index.html">‹ Southern Tasmania Today</a>
 <header class="region-head">
   <div>
-    <p class="eyebrow">2027 edition · Southern Tasmania</p>
     <h1>Data library</h1>
     <p class="muted">42.75° S · 146.98° E · Australia/Hobart</p>
 <div class="month-controls edition-controls"
      data-edition-catalog="../../../../edition-catalog.json"
      data-site="southern_tasmania" data-year="2027" data-month=""
      data-view="data">
-  <label class="small">Edition <select aria-label="Edition year" data-edition-year disabled><option>2027</option></select></label>
-  <label class="small">Location <select aria-label="Location" data-edition-site disabled><option>Southern Tasmania, Australia</option></select></label>
+  <div class="edition-choices">
+    <span class="text-picker"><select aria-label="Location" data-edition-site disabled><option>Southern Tasmania</option></select></span>
+    <span class="text-picker"><select aria-label="Edition year" data-edition-year disabled><option>2027</option></select></span>
+  </div>
   <a class="edition-fallback" href="../../../../index.html">All editions</a>
 </div>  </div>
   <figure class="art"><img class="light" src="../assets/art/heroes/southern-tasmania-light.webp" width="1440" height="480" alt="">
@@ -103,15 +104,19 @@
 </header><section class="library-intro">
   <p>Published astronomical calculations for Southern Tasmania. Download tabular data for analysis or use the structured files that power the observing tools.</p>
 <span class="field-edition-links">
-<a class="open" href="../field-editions/nabhastala-2027-southern-tasmania-field-edition.html">Polar atlas cover (PDF)</a><a class="open" href="../field-editions/nabhastala-2027-southern-tasmania-field-edition-photo.html">Photographic cover (PDF)</a><a class="open" href="../field-editions/nabhastala-2027-southern-tasmania-field-edition-red-light.html">Red light edition (PDF)</a></span>
+<a class="open" href="../field-editions/nabhastala-2027-southern-tasmania-field-edition.html">Polar atlas cover <small>(PDF)</small></a><a class="open" href="../field-editions/nabhastala-2027-southern-tasmania-field-edition-photo.html">Photographic cover <small>(PDF)</small></a><a class="open" href="../field-editions/nabhastala-2027-southern-tasmania-field-edition-red-light.html">Red light edition <small>(PDF)</small></a></span>
 </section>
 <section class="band library" id="catalogue" data-library>
   <span id="dataset-catalogue"></span>
   <div class="section-head"><h2>Browse datasets</h2><span class="muted small" id="resultCount" role="status">35 datasets</span></div>
   <div class="filters" hidden>
     <label class="search-label">Search datasets<input autocomplete="off" id="search" placeholder="Search titles, filenames or fields" type="search"></label>
-    <label>Format<select id="format"><option value="all">All formats</option><option value="csv">CSV (including gzip)</option><option value="json">JSON (including gzip)</option></select></label>
-    <button id="reset" type="button">Clear filters</button>
+    <form id="format" aria-label="File format">
+      <label><input type="radio" name="format" value="all" checked><span>All</span></label>
+      <label><input type="radio" name="format" value="csv" aria-label="CSV including gzip"><span>CSV</span></label>
+      <label><input type="radio" name="format" value="json" aria-label="JSON including gzip"><span>JSON</span></label>
+    </form>
+    <button id="reset" type="button"><span aria-hidden="true">× </span>Clear filters</button>
   </div>
   <div class="library-layout">
     <aside>

@@ -10,8 +10,12 @@
   <div class="section-head"><h2>Browse datasets</h2><span class="muted small" id="resultCount" role="status">{{ dataset_count }} datasets</span></div>
   <div class="filters" hidden>
     <label class="search-label">Search datasets<input autocomplete="off" id="search" placeholder="Search titles, filenames or fields" type="search"></label>
-    <label>Format<select id="format"><option value="all">All formats</option><option value="csv">CSV (including gzip)</option><option value="json">JSON (including gzip)</option></select></label>
-    <button id="reset" type="button">Clear filters</button>
+    <form id="format" aria-label="File format">
+      <label><input type="radio" name="format" value="all" checked><span>All</span></label>
+      <label><input type="radio" name="format" value="csv" aria-label="CSV including gzip"><span>CSV</span></label>
+      <label><input type="radio" name="format" value="json" aria-label="JSON including gzip"><span>JSON</span></label>
+    </form>
+    <button id="reset" type="button"><span aria-hidden="true">× </span>Clear filters</button>
   </div>
   <div class="library-layout">
     <aside>

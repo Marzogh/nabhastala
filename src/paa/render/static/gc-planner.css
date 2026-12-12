@@ -160,15 +160,15 @@
 }
 .gc-planner .tabs {
   display: flex;
-  gap: 0;
-  border-bottom: 1px solid var(--line);
+  gap: clamp(8px, 3vw, 24px);
   margin-right: auto;
 }
 .gc-planner .tabs button {
   border: 0;
   background: none;
   border-bottom: 2px solid transparent;
-  padding: 8px 13px;
+  padding: 8px 0;
+  min-height: 44px;
   border-radius: 0;
   color: var(--soft);
 }
@@ -309,18 +309,22 @@
   font-size: 14px;
   margin-top: 12px;
 }
-.gc-planner .primary {
-  color: var(--paper);
-  background: var(--olive);
+.gc-planner .primary, .gc-planner #reset {
+  color: var(--olive);
+  background: none;
   border: 0;
-  padding: 8px 13px;
-  text-decoration: none;
+  padding: 8px 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
   display: inline-block;
   font-weight: 700;
 }
-.gc-planner .primary:hover {
-  color: var(--paper);
-  opacity: .85;
+.gc-planner .preference-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  flex-wrap: wrap;
 }
 .gc-planner details {
   border-top: 1px solid var(--line);
@@ -334,15 +338,17 @@
 }
 .gc-planner .preferences {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: 1fr 1fr minmax(17rem, 1.2fr) 1fr;
   gap: 20px;
   padding: 15px 0;
+}
+@media (max-width: 1100px) {
+  .gc-planner .preferences { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
 .gc-planner .preferences label {
   display: block;
   font-size: 13px;
 }
-.gc-planner .preferences select,
 .gc-planner .preferences input[type=range] {
   width: 100%;
   margin-top: 6px;
@@ -519,7 +525,7 @@
     gap: 1px;
   }
   .gc-planner .tabs button {
-    padding: 8px;
+    font-size: clamp(12px, 3.5vw, 14px);
   }
   .gc-planner .orientation {
     gap: 6px;
@@ -595,8 +601,14 @@
   flex-wrap: wrap;
 }
 .gc-planner .zoom-actions button {
-  min-height: 32px;
-  padding: 3px 12px;
+  display: grid;
+  place-items: center;
+  height: 44px;
+  width: 40px;
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 22px;
 }
 .gc-planner .zoom-actions button:disabled {
   opacity: .45;
@@ -678,13 +690,19 @@
 .gc-planner .annual-help p {
   margin: 0;
 }
-.gc-planner #nightHelp {
-  color: var(--ink);
+.gc-planner .night-jump #annualRead { font-size: .95rem; }
+.gc-planner .night-jump a { margin-left: auto; }
+.gc-planner .layers { gap: 8px 20px; }
+.gc-planner .datebar button {
+  border: none;
+  background: transparent;
+  font-size: 22px;
+  min-width: 36px;
 }
 .gc-planner .night-jump {
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
+  border-top: 1px solid var(--line);
   gap: 8px 16px;
   flex-wrap: wrap;
   padding: 8px 0 12px;

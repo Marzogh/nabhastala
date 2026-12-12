@@ -90,47 +90,10 @@ async function enableNavigation(controls) {
     }
   }
 
-  const picker = controls.querySelector("details");
-  if (picker) {
-    const summary = picker.querySelector("summary");
-    function addChoices(container, entries, key, current) {
-      for (const entry of entries) {
-        const choice = document.createElement("button");
-        choice.type = "button";
-        choice.textContent = key === "site" ? entry.name : entry.year;
-        choice.value = entry[key];
-        const selected = entry[key] === current;
-        choice.setAttribute("aria-pressed", String(selected));
-        choice.addEventListener("click", () => {
-          picker.open = false;
-          summary.focus();
-          if (!selected) open(entry);
-        });
-        container.append(choice);
-      }
-    }
-    addChoices(picker.querySelector("[data-location-options]"), locations, "site", site);
-    addChoices(picker.querySelector("[data-year-options]"), years, "year", year);
-    picker.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && picker.open) {
-        picker.open = false;
-        summary.focus();
-      }
-    });
-    const dismiss = (event) => {
-      if (!picker.contains(event.target)) picker.open = false;
-    };
-    document.addEventListener("click", dismiss);
-    document.addEventListener("focusin", dismiss);
-    controls.querySelector(".edition-fallback").hidden = true;
-    picker.hidden = false;
-    return;
-  }
-
   setOptions(yearSelect, years.map((entry) => [entry.year, entry.year]), year);
   setOptions(
     siteSelect,
-    locations.map((entry) => [entry.site, entry.name]),
+    locations.map((entry) => [entry.site, entry.name.split(", ")[0]]),
     site,
   );
   yearSelect.disabled = years.length < 2;

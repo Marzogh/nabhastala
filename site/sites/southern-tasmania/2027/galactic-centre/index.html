@@ -86,15 +86,15 @@
 <div class="gc-planner" id="gc-planner" data-source="annual.json.gz" data-site="southern_tasmania" data-year="2027">
 <a class="back-link" href="../../index.html">‹ Southern Tasmania Today</a><div class="intro">
 <div>
-<div class="eyebrow">Southern Tasmania, Australia · 2027</div>
+<h1>Galactic Centre</h1>
 <div class="edition-controls" data-edition-catalog="../../../../edition-catalog.json"
      data-site="southern_tasmania" data-year="2027" data-view="galacticCentre">
-  <label>Edition <select aria-label="Edition year" data-edition-year disabled><option>2027</option></select></label>
-  <label>Location <select aria-label="Location" data-edition-site disabled><option>Southern Tasmania, Australia</option></select></label>
+  <div class="edition-choices">
+    <span class="text-picker"><select aria-label="Location" data-edition-site disabled><option>Southern Tasmania</option></select></span>
+    <span class="text-picker"><select aria-label="Edition year" data-edition-year disabled><option>2027</option></select></span>
+  </div>
   <a class="edition-fallback" href="../../../../index.html">All editions</a>
 </div>
-<h1>Galactic Centre</h1>
-<p class="lead">Follow the Galactic Centre through the year, then choose a night to see its altitude, the Moon and the available observing time.</p>
 </div>
 <div class="links">
 <a href="../sky/index.html?now=1">View live sky chart →</a>
@@ -102,46 +102,45 @@
 </div>
 <section class="section">
 <div class="secthead">
-<h2>Galactic Centre visibility throughout the year</h2>
+<h2>Annual visibility</h2>
 <span class="small">Local time · evening date</span>
 </div>
 <div class="controls">
 <div aria-label="Annual plot mode" class="tabs" role="group">
-<button class="active" data-mode="alt">Galactic Centre altitude</button>
-<button data-mode="windows">Suitable observing times</button>
-<button data-mode="moon">Moon above the horizon</button>
+<button class="active" data-mode="alt">Altitude</button>
+<button data-mode="windows">Observing times</button>
+<button data-mode="moon">Moon visibility</button>
 </div>
+<div aria-label="Annual chart zoom" class="annual-zoom">
+<div class="zoom-actions">
+<button aria-label="Zoom out" id="zoomOut" type="button">−</button>
+<button aria-label="Zoom in" id="zoomIn" type="button">+</button>
+<button id="zoomReset" type="button" aria-label="Show full year" title="Show full year"><svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 8V2H8M12 2H18V8M18 12V18H12M8 18H2V12"/></svg></button>
+</div>
+<span class="small" id="zoomLabel" aria-label="Visible date range">Full year</span>
+</div>
+</div>
+<div class="annual-help">
+<p class="small" id="zoomHelp">Drag the marker or use ← → to select a night. Drag the zoomed chart to pan.</p>
+</div>
+<div class="plotwrap">
+<canvas aria-label="Annual Galactic Centre visibility. Select a time, drag the marker to change nights, or drag the zoomed chart to pan. Left and right arrows select nights; plus and minus zoom; Home resets." aria-describedby="zoomHelp" class="canvas heat" id="heat" role="img" tabindex="0">
+</canvas>
+<span class="plot-preview" id="annualPreview" aria-hidden="true" hidden></span>
+</div>
+<div class="legend" id="heatLegend">
+</div>
+<div class="controls layers">
 <label>
 <input checked="" id="moonToggle" type="checkbox"/> Hide unsuitable lunar conditions</label>
 <label>
 <input checked="" id="transitToggle" type="checkbox"/> <span id="traceLabel">Highest altitude</span>
 </label>
 </div>
-<div aria-label="Annual chart zoom" class="annual-zoom">
-<div class="zoom-actions">
-<button aria-label="Zoom out" id="zoomOut" type="button">−</button>
-<button aria-label="Zoom in" id="zoomIn" type="button">+</button>
-<button id="zoomReset" type="button">Full year</button>
-</div>
-<span class="small" id="zoomLabel" aria-label="Visible date range">Full year</span>
-</div>
-<div class="annual-help">
-<p class="small zoom-hint" id="zoomHelp">Drag the marker to change nights, or drag the zoomed chart to pan.</p>
-<p class="small" id="nightHelp">Select a night on the chart to see its observing times and sky charts below.</p>
-</div>
-<div class="plotwrap">
-<canvas aria-label="Annual Galactic Centre visibility. Select a time, drag the marker to change nights, or drag the zoomed chart to pan. Left and right arrows select nights; plus and minus zoom; Home resets." aria-describedby="zoomHelp nightHelp" class="canvas heat" id="heat" role="img" tabindex="0">
-</canvas>
-<span class="plot-preview" id="annualPreview" aria-hidden="true" hidden></span>
-</div>
-<div class="legend" id="heatLegend">
-</div>
-<div aria-live="polite" class="chartread" id="annualRead">
-</div>
 <div class="night-jump">
-<span class="small" id="selectedNightLabel">
-</span>
-<a href="#nightSection" id="nightJump">View selected night ↓</a>
+<strong id="selectedNightLabel"></strong>
+<div aria-live="polite" class="chartread" id="annualRead"></div>
+<a href="#nightSection" id="nightJump">View night charts ↓</a>
 </div>
 <p class="status" id="dataStatus" role="status" hidden>
 </p>
@@ -154,12 +153,17 @@
 <input id="minAlt" max="75" min="0" step="5" type="range" value="20"/>
 </div>
 <div>
+<label for="minDuration">Minimum dark-sky duration <strong id="durValue">60 min</strong>
+</label>
+<input id="minDuration" max="240" min="0" step="15" type="range" value="60"/>
+</div>
+<div>
 <label for="lunarRule">Lunar conditions</label>
-<select id="lunarRule">
+<span class="text-picker"><select id="lunarRule">
 <option value="faint">Moon below horizon or faint Moon</option>
 <option value="down">Moon below horizon</option>
 <option value="any">Any lunar conditions</option>
-</select>
+</select></span>
 </div>
 <div id="illuminationPreference">
 <label for="maxIllumination">Permitted lunar illumination <strong id="illumValue">
@@ -167,14 +171,11 @@
 </label>
 <input id="maxIllumination" type="range" min="0" max="100" step="1">
 </div>
-<div>
-<label for="minDuration">Minimum dark-sky duration <strong id="durValue">60 min</strong>
-</label>
-<input id="minDuration" max="240" min="0" step="15" type="range" value="60"/>
 </div>
-</div>
+<div class="preference-footer">
 <p class="small">Observing times require astronomical darkness and your selected lunar and altitude conditions.</p>
-<button id="reset">Reset observing preferences</button>
+<button id="reset"><span aria-hidden="true">↺ </span>Reset preferences</button>
+</div>
 </details>
 </section>
 <section class="section" id="nightSection">
@@ -218,7 +219,7 @@
 </strong>
 </div>
 <div class="metric">
-<span>Galactic Centre altitude</span>
+<span>Altitude</span>
 <strong id="gcAlt">
 </strong>
 </div>

@@ -5,7 +5,7 @@
     {% include "_edition_picker.html" %}
     <p class="muted small">{{ region.horizon }} · {{ site_timezone }}</p>
     {% else %}
-    <p class="eyebrow">{{ page_kicker }} · {{ region.short_name }}</p>
+    {% if edition_view|default != "data" %}<p class="eyebrow">{{ page_kicker }} · {{ region.short_name }}</p>{% endif %}
     <h1>{{ page_title }}</h1>
     <p class="muted">{{ region.horizon }} · {{ site_timezone }}</p>
     {% include "_almanac_edition_controls.html" %}

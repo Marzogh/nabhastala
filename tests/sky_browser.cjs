@@ -236,12 +236,9 @@ async function screenshot(page, name) {
         "Checking edition and location changes preserve the monthly view",
       );
       await page.goto(new URL("months/11.html", edition(paths[0])).href);
-      const picker = page.locator(".edition-picker");
-      await picker.locator("summary").click();
-      await picker.getByRole("button", { name: "2027" }).click();
+      await page.selectOption("[data-edition-year]", "2027");
       await page.waitForURL("**/2027/months/11.html");
-      await picker.locator("summary").click();
-      await picker.getByRole("button", { name: /Southern Tasmania/ }).click();
+      await page.selectOption("[data-edition-site]", "southern_tasmania");
       await page.waitForURL(
         new URL("months/11.html", edition(paths[1], 2027)).href,
       );

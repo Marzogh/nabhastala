@@ -15,12 +15,6 @@
     {% endfor %}
   </div>
   {% endif %}
-  <details hidden>
-    <summary>{{ site_name.rsplit(', ', 1)[0] }} · {{ year }}</summary>
-    <div class="edition-options">
-      <fieldset><legend>Location</legend><div data-location-options></div></fieldset>
-      <fieldset><legend>Year</legend><div data-year-options></div></fieldset>
-    </div>
-  </details>
+  {% include "_edition_choices.html" %}
   <a class="edition-fallback" href="{{ identity_href }}">{{ site_name.rsplit(', ', 1)[0] }} · {{ year }} · All editions</a>
 </div>

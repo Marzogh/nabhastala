@@ -129,7 +129,7 @@ async function checkDarknessFallback(page, site) {
     const y = plot.y + 95;
     assert.deepEqual(await page.locator('input[type="range"]').evaluateAll(
       (sliders) => sliders.map((input) => input.id)
-    ), ["minAlt", "maxIllumination", "minDuration", "time"]);
+    ), ["minAlt", "minDuration", "maxIllumination", "time"]);
     await page.mouse.move(x, y);
     await text(page, "annualPreview", /8 June 2027/);
     await page.mouse.down();

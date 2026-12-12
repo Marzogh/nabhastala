@@ -180,7 +180,7 @@
   const optics = { eyepieceFL: "eyepiece-fl", eyepieceAF: "eyepiece-af", amplifier: "amplifier",
     reducer: "reducer", fieldMode: "field-mode" };
   const preferences = { minAlt: "min-alt", minDuration: "min-duration", maxIllumination: "max-illumination" };
-  const changes = { year: "archive/", step: "step-minutes/", format: "format/", lunarRule: "preference/lunar-rule/",
+  const changes = { year: "archive/", step: "step-minutes/", lunarRule: "preference/lunar-rule/",
     mag: "magnitude/stars/", dsoMag: "magnitude/deep/" };
   document.addEventListener("change", ({ target: node }) => {
     const { id, value } = node;
@@ -191,6 +191,7 @@
     }
     if (node.matches("[data-shard]")) return record("file-month/" + dataset(node) + "/" + pad(node.selectedIndex + 1));
     if (id === "search" && tool === "data") return record("search/" + ($("empty").hidden ? "matches" : "empty"));
+    if (node.name === "format" && tool === "data") return record("format/" + slug(value));
     if (changes[id]) return record(changes[id] + slug(value));
     if (preferences[id]) return record("preference/" + preferences[id]);
     if (optics[id]) return record("optics/" + optics[id] + "/" + slug(value));

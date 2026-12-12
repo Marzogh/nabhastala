@@ -70,34 +70,30 @@
   margin-top: 8px;
 }
 .almanac-editorial main .month-nav {
-  display: flex;
-  gap: 0;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0,1fr));
   position: static;
-  margin-block: 0;
-  border-block: 1px solid var(--line);
-  overflow: auto;
+  margin: 0;
+  border-bottom: 1px solid var(--line);
+}
+@media (max-width: 680px) {
+  .almanac-editorial main .month-nav { grid-template-columns: repeat(6,minmax(0,1fr)); }
 }
 .almanac-editorial main .month-nav a {
-  flex: 1;
-  min-width: 50px;
-  min-height: 0;
-  border-inline-end: 0;
-  font-family: inherit;
+  min-width: 0;
+  padding: 11px 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
   text-decoration: none;
   text-align: center;
-  padding: 10px 8px;
-  color: var(--soft);
-  font-size: 14px;
+  color: var(--olive);
 }
-.almanac-editorial main .month-nav a[aria-current] {
-  background: var(--olive);
-  color: var(--button-ink);
-  box-shadow: none;
+.almanac-editorial main .month-nav a:is([aria-current],:hover) {
   font-weight: 700;
-}
-.almanac-editorial main .month-nav a:hover:not([aria-current]) {
-  background: var(--surface);
+  box-shadow: none;
+  text-decoration: underline 2px;
+  text-underline-offset: 6px;
 }
 .almanac-editorial main .month-controls {
   display: flex;
@@ -106,17 +102,16 @@
   flex-wrap: wrap;
   margin-top: 15px;
 }
-.almanac-editorial main .month-controls select,
-.almanac-editorial main .month-controls a,
 .almanac-editorial main button.control {
-  font: inherit;
-  border: 1px solid var(--line);
-  padding: 6px 10px;
-  color: var(--ink);
+  border: 0;
+  padding: 0;
+  font-size: 22px;
+  color: var(--olive);
   background: transparent;
-  text-decoration: none;
-  min-height: 36px;
+  min-width: 36px;
+  min-height: 44px;
 }
+.almanac-editorial main button.control:disabled { opacity: .5; cursor: default; }
 .almanac-editorial main .band {
   padding: 28px 0;
   border-bottom: 1px solid var(--line);
@@ -157,7 +152,6 @@
   display: grid;
   grid-template-columns: repeat(7,minmax(0,1fr));
   border-top: 1px solid var(--line);
-  border-left: 1px solid var(--line);
 }
 .almanac-editorial main .weekday {
   text-align: center;
@@ -165,12 +159,10 @@
   font-size: 12px;
   padding: 5px;
   border-bottom: 1px solid var(--line);
-  border-right: 1px solid var(--line);
 }
 .almanac-editorial main .day,
 .almanac-editorial main .empty {
   border: 0;
-  border-right: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
   background: transparent;
   min-height: 80px;
@@ -189,8 +181,8 @@
   background: var(--surface);
 }
 .almanac-editorial main .day[aria-pressed=true] {
-  background: var(--surface);
-  box-shadow: inset 0 0 0 2px var(--olive);
+  background: color-mix(in srgb, var(--olive) 12%, var(--paper));
+  box-shadow: inset 0 3px var(--olive);
 }
 .almanac-editorial main .day-top {
   display: flex;
@@ -338,17 +330,15 @@
   margin-top: 16px;
 }
 .almanac-editorial main .open {
-  background: var(--olive);
-  color: var(--button-ink);
-  text-decoration: none;
-  padding: 8px 13px;
-  font-weight: 700;
   display: inline-block;
+  color: var(--olive);
+  background: transparent;
+  padding: 8px 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-weight: 700;
 }
-.almanac-editorial main .open:hover {
-  color: var(--button-ink);
-  filter: brightness(1.1);
-}
+.almanac-editorial main .open:hover { color: var(--accent); }
 .almanac-editorial main .events {
   display: grid;
   grid-template-columns: 1.5fr 1fr;
@@ -868,17 +858,22 @@
   opacity: .8;
 }
 .almanac-editorial main .field-edition-links {
-  display: inline-grid;
-  grid-auto-flow: column;
-  gap: 12px;
-  max-width: 100%;
+  display: grid;
+  width: min(100%, 360px);
 }
 .almanac-editorial main .field-edition-links .open {
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
   min-height: 44px;
-  text-align: center;
+  background: var(--paper);
+  gap: .65rem;
+  border-bottom: 1px solid var(--line);
+  text-decoration: none;
+  font-weight: 500;
 }
+.field-edition-links .open::before { content: "↓" / ""; }
+.field-edition-links small { margin-left: auto; }
+.almanac-editorial main .field-edition-links .open:hover { text-decoration: underline; }
 .almanac-annual main .planet-legend {
   gap: 15px;
 }
@@ -1023,9 +1018,7 @@
   font-size: 12px;
   color: var(--soft);
 }
-.almanac-library main .filters input,
-.almanac-library main .filters select,
-.almanac-library main .filters button,
+.almanac-library main .search-label input,
 .almanac-library main .month-select select {
   font: inherit;
   font-size: 15px;
@@ -1036,7 +1029,42 @@
   padding: 9px 12px;
   border-radius: 0;
 }
+#format {
+  display: flex;
+  gap: 1rem;
+  margin: 0;
+}
+.almanac-library main #format label {
+  position: relative;
+  color: var(--olive);
+  font-size: 1rem;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 28px;
+}
+#format input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+#format input:checked + span {
+  font-weight: 700;
+  text-decoration: underline 2px;
+  text-underline-offset: 6px;
+}
+#format input:focus-visible + span { outline: 2px solid currentColor; outline-offset: 5px; }
 .almanac-library main .filters button {
+  background: none;
+  border: none;
+  min-height: 44px;
+  color: var(--olive);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font: inherit;
   cursor: pointer;
 }
 .almanac-library main .search-label {
@@ -1063,19 +1091,15 @@
   justify-content: space-between;
   text-align: left;
   width: 100%;
-  padding: 11px 10px;
+  padding: 9px 0;
   background: transparent;
   color: var(--ink);
   border: 0;
-  border-bottom: 1px solid var(--line);
   cursor: pointer;
 }
-.almanac-library main .category-list button:first-of-type {
-  border-top: 1px solid var(--line);
-}
-.almanac-library main .category-list button[aria-pressed=true] {
-  background: var(--surface);
-  box-shadow: inset 3px 0 var(--olive);
+.almanac-library main .category-list button:is([aria-pressed=true],:hover) {
+  text-decoration: underline;
+  text-underline-offset: 4px;
   font-weight: 700;
   color: var(--olive);
 }
@@ -1173,15 +1197,14 @@
   justify-content: space-between;
   gap: 8px;
   padding: 8px 10px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 4px;
   font-size: 13px;
   font-weight: 700;
   white-space: nowrap;
 }
 .almanac-library main .file-link:hover {
-  border-color: var(--olive);
+  color: var(--accent);
 }
 .almanac-library main .file-link span {
   font-size: 18px;
@@ -1257,7 +1280,6 @@
   }
   .almanac-library main .category-list button {
     width: auto;
-    border: 1px solid var(--line)!important;
     font-size: 13px;
     padding: 6px 9px;
   }
@@ -1268,9 +1290,7 @@
   .almanac-library main .search-label {
     flex-basis: 100%;
   }
-  .almanac-library main .filters label:not(.search-label) {
-    flex: 1;
-  }
+  .almanac-library main #format { margin-right: auto; }
   .almanac-library main .data-head {
     display: none;
   }

@@ -2,7 +2,6 @@
      data-edition-catalog="{{ identity_href|replace('index.html', 'edition-catalog.json') }}"
      data-site="{{ site_id }}" data-year="{{ year }}" data-month="{{ '%02d'|format(active_month) if active_month|default else '' }}"
      data-view="{{ edition_view|default('annual') }}">
-  <label class="small">Edition <select aria-label="Edition year" data-edition-year disabled><option>{{ year }}</option></select></label>
-  <label class="small">Location <select aria-label="Location" data-edition-site disabled><option>{{ site_name }}</option></select></label>
+  {% include "_edition_choices.html" %}
   <a class="edition-fallback" href="{{ identity_href }}">All editions</a>
 </div>

@@ -488,7 +488,7 @@ async function selectDay(index, selectedInstant, record = true) {
   $("prev").disabled = day === 0;
   $("next").disabled = day === data.nights.length - 1;
   $("nightTitle").textContent = dateText(entry.date, false, true);
-  $("selectedNightLabel").textContent = "Selected night: " +
+  $("selectedNightLabel").textContent = "Night of " +
     $("nightTitle").textContent;
   $("nightSub").textContent = "Loading night data…";
   $("time").disabled = true;
