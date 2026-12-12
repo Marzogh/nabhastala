@@ -254,10 +254,10 @@ async function updatePlanetPortrait(name, edition, instant, isCurrent) {
     portrait.src = url;
     await portrait.decode();
     if (version !== portraitVersion || !isCurrent()) return;
-    portrait.alt = name + " rendered at selected time";
+    portrait.alt = name + ", simulated view at the selected time";
     portrait.hidden = false;
     $("mediaImage").hidden = true;
-    $("planetImageLabel").textContent = "Rendered at selected time";
+    $("planetImageLabel").textContent = "Simulated view at the selected time";
   } catch {
     // The existing archival photograph stays visible if the portrait cannot be calculated.
   }

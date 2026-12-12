@@ -16,11 +16,12 @@ export function record(row, fields) {
   return Object.fromEntries(fields.map((field, index) => [field, row[index]]));
 }
 
-export function readData(edition, filename) {
+export function readData(edition, filename, { reload = false } = {}) {
   if (!/^[a-z0-9.-]+$/.test(filename)) {
     throw new Error("Invalid observing data filename");
   }
   const url = new URL("data/" + filename, edition.path).href;
+  if (reload) cache.delete(url);
   if (cache.has(url)) {
     const value = cache.get(url);
     cache.delete(url);
@@ -29,7 +30,7 @@ export function readData(edition, filename) {
   }
   if (inFlight.has(url)) return inFlight.get(url);
   const request = (async () => {
-    const response = await fetch(url);
+    const response = await fetch(url, { cache: reload ? "reload" : "default" });
     if (!response.ok) {
       throw new Error(`${filename} unavailable (HTTP ${response.status})`);
     }

@@ -69,18 +69,18 @@
     {% else %}<p>{{ 'No low-Moon window this month.' if window_available else 'Low-Moon data unavailable.' }}</p>{% endfor %}
     <div class="section-head gc-section"><h2>Galactic Centre</h2></div>
     {% for item in guide.milky_way_sessions %}<div class="session"><strong>{{ format_local_date(item.date) }}</strong><span>{{ format_local_time(item.start_local) }}–{{ format_local_time(item.end_local) }}</span><span>{{ format_duration_minutes(item.duration_minutes) }}</span></div>
-    {% else %}<p>{{ 'No published window this month.' if core_available else 'Galactic Centre data unavailable.' }}</p>{% endfor %}
+    {% else %}<p>{{ 'No suitable time to observe the Galactic Centre this month.' if core_available else 'Galactic Centre data unavailable.' }}</p>{% endfor %}
     {% if has_planner %}<a href="../galactic-centre/index.html?date={{ guide.milky_way_sessions[0].date if guide.milky_way_sessions else first_night }}">Open Galactic Centre planner →</a>{% endif %}
   </div>
 </section>
 <section class="band" id="planets">
   <div class="section-head"><h2>Planet visibility this month</h2>{% if has_planets %}<a href="../planetary-observing/index.html?date={{ first_night }}">Planetary observing planner →</a>{% endif %}</div>
-  <p class="muted small">Altitude ratings describe geometric placement.</p>
+  <p class="muted small">Ratings are based on the planet’s altitude.</p>
   <div class="table-wrap" tabindex="0" role="region" aria-label="Planet visibility this month">
     <table class="planet-table"><thead><tr><th scope="col">Planet</th><th scope="col">Period</th><th scope="col">Featured date</th><th scope="col">Local time</th><th scope="col">Altitude</th><th scope="col">Rating</th></tr></thead>
     <tbody>{% for group in guide.planet_groups %}{% for item in group.planets %}
       <tr><th scope="row">{{ item.planet }}</th><td>{{ item.period }}</td><td>{{ format_local_date(item.best_date) }}</td><td>{{ format_local_time(item.best_time_local) }}</td><td>{{ '%.0f°'|format(item.altitude_deg) }}</td><td>{{ item.rating|capitalize }}</td></tr>
-    {% endfor %}{% else %}<tr><td colspan="6">No planet visibility records available.</td></tr>{% endfor %}</tbody></table>
+    {% endfor %}{% else %}<tr><td colspan="6">Planet viewing times are unavailable.</td></tr>{% endfor %}</tbody></table>
   </div>
 </section>
 <span id="sky-chart"></span>

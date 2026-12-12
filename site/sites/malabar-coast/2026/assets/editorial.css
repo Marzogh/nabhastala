@@ -994,3 +994,79 @@ body { background-image: var(--paper-wash); }
   letter-spacing: normal;
   text-transform: none;
 }
+
+.edition-controls.edition-picker {
+  display: block;
+  margin: 0;
+  min-width: 0;
+}
+.edition-picker [hidden] { display: none !important; }
+.edition-picker details {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+}
+.edition-picker summary {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+}
+.edition-picker summary::-webkit-details-marker { display: none; }
+.edition-picker summary::after {
+  content: "";
+  width: .45rem;
+  height: .45rem;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.edition-picker details[open] summary::after { transform: rotate(225deg); }
+.edition-picker .edition-options {
+  position: absolute;
+  z-index: 10;
+  width: min(21rem, 88vw);
+  padding: .75rem 1rem;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--ink-soft);
+}
+.edition-picker fieldset {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  border: 0;
+}
+.edition-picker legend {
+  padding: 0;
+  font: .82rem var(--font-mono);
+  color: var(--ink-soft);
+}
+.edition-picker fieldset + fieldset { margin-top: .6rem; }
+.edition-picker [data-year-options] { display: flex; flex-wrap: wrap; gap: 1rem; }
+main .edition-picker .edition-options button {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  background: none;
+  border: none;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  min-height: 44px;
+  padding: 0;
+  cursor: pointer;
+}
+.edition-picker :is(summary, button):hover,
+.edition-picker button[aria-pressed=true] {
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+.edition-picker button[aria-pressed=true]::after { content: "✓"; text-decoration: none; }
+.edition-picker :is(summary, button, a):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}

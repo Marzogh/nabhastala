@@ -8,15 +8,11 @@
      data-year="{{ year }}" data-zone="{{ site_timezone }}">
 {% include "_tool_today_back.html" %}
 <section class="intro">
-  <p class="eyebrow">{{ site_name }} · {{ year }}</p>
   <h1>Planetary observing</h1>
-  <div class="edition-controls" data-edition-catalog="{{ asset_prefix }}../edition-catalog.json"
-       data-view="planetary" data-site="{{ site_id }}" data-year="{{ year }}">
-    <select aria-label="Edition year" data-edition-year disabled><option>{{ year }}</option></select>
-    <select aria-label="Location" data-edition-site disabled><option>{{ site_name }}</option></select>
-    <a class="edition-fallback" href="{{ identity_href }}">All editions</a>
+  <div class="planetary-context">
+    {% with edition_view="planetary" %}{% include "_edition_picker.html" %}{% endwith %}
+    <a href="#sources-disclaimers" id="topSources">Sources and methods</a>
   </div>
-  <p class="preview-note"><a href="#sources-disclaimers" id="topSources">Sources and methods</a></p>
   <p id="loadState" class="small muted" role="status">Loading ephemerides…</p>
   <button class="object-link" id="retryData" type="button" hidden>Retry</button>
 </section>

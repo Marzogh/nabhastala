@@ -148,7 +148,7 @@ export function drawChart(
   const sky = printing
     ? "#fff"
     : sun >= 0
-    ? options.darkField ? "#263c55" : "#d8e8ed"
+    ? "#d8e8ed"
     : sun >= -6
     ? "#526b83"
     : sun >= -12
@@ -158,7 +158,7 @@ export function drawChart(
     : "#060e1a";
   const textInk = (colour) => legibleInk(colour, sky, 4.5);
   const lineInk = (colour, opacity = 1) => legibleInk(colour, sky, 3, opacity);
-  const day = sun >= 0 && !printing && !options.darkField,
+  const day = sun >= 0 && !printing,
     ink = printing ? "#111" : color("ink"),
     field = printing ? "#777" : day ? "#5c6c75" : "#a1b4c8",
     bright = textInk(printing ? "#111" : day ? "#263c49" : "#f8efe0"),

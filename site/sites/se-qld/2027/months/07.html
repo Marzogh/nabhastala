@@ -86,19 +86,33 @@
 <a class="back-link" href="../../index.html">‹ South East Queensland Today</a>
 <header class="region-head">
   <div>
-    <p class="eyebrow">Monthly observing guide · South East Queensland</p>
-    <h1>July 2027</h1>
-    <p class="muted">27.5° S · 153.0° E · Australia/Brisbane</p>
-<div class="month-controls edition-controls"
+<div class="edition-controls edition-picker"
      data-edition-catalog="../../../../edition-catalog.json"
-     data-site="se_qld" data-year="2027" data-month="07"
-     data-view="months">
-  <a href="06.html" data-adjacent-month="-1" aria-label="Previous month">‹ June</a>
-  <a href="08.html" data-adjacent-month="1" aria-label="Next month">August ›</a>
-  <label class="small">Edition <select aria-label="Edition year" data-edition-year disabled><option>2027</option></select></label>
-  <label class="small">Location <select aria-label="Location" data-edition-site disabled><option>South East Queensland, Australia</option></select></label>
-  <a class="edition-fallback" href="../../../../index.html">All editions</a>
-</div>  </div>
+     data-site="se_qld" data-year="2027" data-view="months"
+     data-month="07">
+  <div class="month-heading">
+    <h1>July</h1>
+    <a href="06.html"       data-adjacent-month="-1" aria-label="Previous month" title="Previous month">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M15 5l-7 7 7 7"/>
+      </svg>
+    </a>
+    <a href="08.html"       data-adjacent-month="1" aria-label="Next month" title="Next month">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M9 5l7 7-7 7"/>
+      </svg>
+    </a>
+  </div>
+  <details hidden>
+    <summary>South East Queensland · 2027</summary>
+    <div class="edition-options">
+      <fieldset><legend>Location</legend><div data-location-options></div></fieldset>
+      <fieldset><legend>Year</legend><div data-year-options></div></fieldset>
+    </div>
+  </details>
+  <a class="edition-fallback" href="../../../../index.html">South East Queensland · 2027 · All editions</a>
+</div>    <p class="muted small">27.5° S · 153.0° E · Australia/Brisbane</p>
+  </div>
   <figure class="art"><img class="light" src="../assets/art/heroes/se-qld-light.webp" width="1440" height="480" alt="">
 <img class="dark" src="../assets/art/heroes/se-qld-dark.webp" width="1440" height="480" alt=""></figure>
 </header><nav class="month-nav" aria-label="Monthly observing guides">
@@ -331,12 +345,12 @@
 <section class="band events" id="highlights">
   <div>
     <div class="section-head"><h2>Events and highlights</h2></div>
-    <article class="event-row"><time>1 Jul</time><div><h3>Milky Way core window</h3><p>9h 54m with 89° altitude.</p></div></article>
-    <article class="event-row"><time>1 Jul</time><div><h3>HIP 15380 lunar occultation</h3><p>4:42 am to 5:48 am; Moon at 14° altitude for the first listed contact.</p></div></article>
+    <article class="event-row"><time>1 Jul</time><div><h3>Galactic Centre</h3><p>1 Jul 6:27 pm to 2 Jul 4:21 am · 89° altitude at highest</p></div></article>
+    <article class="event-row"><time>1 Jul</time><div><h3>Moon covers HIP 15380</h3><p>Disappears 4:42 am · Reappears 5:49 am · Moon altitude 14° at first contact.</p></div></article>
     <article class="event-row"><time>1 Jul</time><div><h3>15 Eunomia</h3><p>86° altitude; magnitude 9.7.</p></div></article>
     <article class="event-row"><time>5 Jul</time><div><h3>Mercury stationary point</h3><p>Apparent motion changes direction.</p></div></article>
     <article class="event-row"><time>10 Jul</time><div><h3>Neptune stationary point</h3><p>Apparent motion changes direction.</p></div></article>
-    <article class="event-row"><time>10 Jul</time><div><h3>HIP 61903 lunar occultation</h3><p>9:04 pm to 9:54 pm; Moon at 34° altitude for the first listed contact.</p></div></article>
+    <article class="event-row"><time>10 Jul</time><div><h3>Moon covers HIP 61903</h3><p>Disappears 9:05 pm · Reappears 9:54 pm · Moon altitude 34° at first contact.</p></div></article>
     <article class="event-row"><time>11 Jul</time><div><h3>Mars</h3><p>Best monthly date at 57° altitude.</p></div></article>
     <article class="event-row"><time>16 Jul</time><div><h3>Mercury greatest western elongation</h3><p>Morning sky. 20.7° from the Sun.</p></div></article>
   </div>
@@ -353,7 +367,7 @@
 </section>
 <section class="band" id="planets">
   <div class="section-head"><h2>Planet visibility this month</h2><a href="../planetary-observing/index.html?date=2027-07-01">Planetary observing planner →</a></div>
-  <p class="muted small">Altitude ratings describe geometric placement.</p>
+  <p class="muted small">Ratings are based on the planet’s altitude.</p>
   <div class="table-wrap" tabindex="0" role="region" aria-label="Planet visibility this month">
     <table class="planet-table"><thead><tr><th scope="col">Planet</th><th scope="col">Period</th><th scope="col">Featured date</th><th scope="col">Local time</th><th scope="col">Altitude</th><th scope="col">Rating</th></tr></thead>
     <tbody>      <tr><th scope="row">Mars</th><td>Evening</td><td>11 Jul</td><td>5:30 pm</td><td>57°</td><td>Excellent</td></tr>
@@ -410,16 +424,15 @@
     </div>
     <div class="site-footer__meta">
 <span>South East Queensland, Australia</span><span>2027</span>      <a href="https://chipsncode.com/">A Chips’nCode project</a>
-<a href="#sources-disclaimers" id="sourcesLink">Sources &amp; Disclaimers</a>    </div>
+<a href="#sources-disclaimers" id="sourcesLink">Sources and methods</a>    </div>
     <div class="site-footer__notes" aria-label="Identity translations">
       <p id="identity-title-note"><span aria-hidden="true">*</span> Nabhastala means “a place in the sky.”</p>
       <p id="identity-motto-note"><span aria-hidden="true">†</span> <span lang="sa-Latn">Triṣu diganteṣv ekaṃ nabhaḥ</span> means “one sky at three horizons.”</p>
     </div>
   </div>
 </footer><dialog id="sources-disclaimers" aria-labelledby="almanac-sources-title">
-  <h2 id="almanac-sources-title">Sources &amp; Disclaimers</h2>
-  <p>Times refer to the observing location. Astronomical darkness uses the published solar threshold. Low-Moon periods follow the edition’s lunar observing policy. Planet ratings describe altitude under the published solar criterion.</p>
-  <p>Positions and viewing windows are estimates. Terrain, weather and local horizons affect visibility.</p>
+  <h2 id="almanac-sources-title">Sources and methods</h2>
+  <p>All times are local. Low-Moon darkness includes times when the Moon is below the horizon or faint enough for the edition’s lunar cutoff.</p>
   <ul>
     <li><a href="https://rhodesmill.org/skyfield/">Skyfield</a> and <a href="https://ssd.jpl.nasa.gov/horizons/">JPL Horizons</a></li>
     <li><a href="https://github.com/Marzogh/nabhastala/tree/main/docs">Calculation and data documentation</a></li>

@@ -688,6 +688,7 @@
   text-decoration: none;
   border-bottom: 1px solid var(--line);
   min-height: 62px;
+  align-items: start;
 }
 .almanac-annual main .ledger-row:hover {
   background: var(--surface);
@@ -712,6 +713,10 @@
 .almanac-annual main .ledger-month strong {
   font-size: 18px;
 }
+.almanac-annual main .ledger-events { display: grid; gap: 6px; }
+.almanac-annual main .ledger-event { display: block; }
+.almanac-annual main .ledger-event time { font-variant-numeric: tabular-nums; }
+.almanac-annual main .ledger-dark { font-size: 13px; }
 .almanac-annual main .ledger-dark strong {
   font-size: 15px;
 }
@@ -934,7 +939,7 @@
     display: none;
   }
   .almanac-annual main .ledger-row {
-    grid-template-columns: 1fr 80px 16px;
+    grid-template-columns: minmax(0,1fr) 16px;
     gap: 4px 10px;
     padding: 11px 0;
   }
@@ -947,13 +952,14 @@
     font-size: 13px;
   }
   .almanac-annual main .ledger-dark {
-    grid-column: 2;
-    grid-row: 1/3;
-    align-self: center;
+    grid-column: 1;
+    grid-row: 3;
+    color: var(--soft);
   }
+  .almanac-annual main .ledger-dark:not(:empty)::before { content: "Low-Moon darkness · "; }
   .almanac-annual main .ledger-row > span:last-child {
-    grid-column: 3;
-    grid-row: 1/3;
+    grid-column: 2;
+    grid-row: 1;
   }
   .almanac-annual main .ledger-month strong {
     font-size: 19px;
@@ -1406,3 +1412,20 @@
   padding: .25rem;
   text-align: left;
 }
+
+.month-heading {
+  display: flex;
+  align-items: center;
+}
+.almanac-month main .month-heading h1 {
+  font-size: clamp(1.85rem, min(9vw, 5vw + 1rem), 3.75rem);
+  margin-right: .3em;
+}
+.month-heading a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+}
+.month-heading a:hover svg { stroke-width: 3; }
+.almanac-month main .region-head .muted { margin-top: 0; }

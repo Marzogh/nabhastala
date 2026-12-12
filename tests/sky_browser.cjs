@@ -236,12 +236,12 @@ async function screenshot(page, name) {
         "Checking edition and location changes preserve the monthly view",
       );
       await page.goto(new URL("months/11.html", edition(paths[0])).href);
-      const year = page.getByRole("combobox", { name: "Edition year" });
-      await year.selectOption("2027");
+      const picker = page.locator(".edition-picker");
+      await picker.locator("summary").click();
+      await picker.getByRole("button", { name: "2027" }).click();
       await page.waitForURL("**/2027/months/11.html");
-      await page.getByRole("combobox", { name: "Location" }).selectOption(
-        "southern_tasmania",
-      );
+      await picker.locator("summary").click();
+      await picker.getByRole("button", { name: /Southern Tasmania/ }).click();
       await page.waitForURL(
         new URL("months/11.html", edition(paths[1], 2027)).href,
       );
@@ -409,7 +409,7 @@ async function screenshot(page, name) {
     const link = await page.evaluate(() => navigator.clipboard.readText());
     assert.match(link, /date=2026-11-15&time=22%3A\d\d&offset=%2B10%3A00/);
     await element("sourcesLink").click();
-    await page.getByRole("dialog", { name: "Sources and methods" }).waitFor();
+    await page.locator("#sources-disclaimers[open]").waitFor();
     await page.keyboard.press("Escape");
     assert.equal(await element("sources-disclaimers").isVisible(), false);
     await page.evaluate(() => {

@@ -908,7 +908,7 @@ try {
   recording = true;
   writeURL();
   loadMilky().then(schedule).catch(() =>
-    toast("Milky Way texture unavailable.")
+    toast("The Milky Way image couldn’t load.")
   );
 } catch (error) {
   console.error(error);

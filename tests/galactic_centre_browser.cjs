@@ -89,7 +89,8 @@ async function checkDarknessFallback(page, site) {
 }
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(process.env.CHROMIUM
+    ? { executablePath: process.env.CHROMIUM } : {});
   try {
     const context = await browser.newContext({
       viewport: { width: 1370, height: 1000 },
@@ -121,32 +122,41 @@ async function checkDarknessFallback(page, site) {
       assert.equal(await button.getAttribute("aria-pressed"), "true");
     }
 
-    await element(page, "zoomIn").click();
-    const before = await element(page, "annualPan").boundingBox();
-    await element(page, "annualPan").press("End");
-    const after = await element(page, "annualPan").boundingBox();
-    assert.deepEqual([before.x, before.width], [after.x, after.width]);
-    assert.doesNotMatch(
-      await element(page, "zoomLabel").innerText(),
-      /Full year/,
-    );
-    const plot = await element(page, "heat").boundingBox();
-    const oldPan = Number(await element(page, "annualPan").inputValue());
-    await page.mouse.move(plot.x + plot.width / 2, plot.y + plot.height / 2);
+    const heat = element(page, "heat");
+    await heat.scrollIntoViewIfNeeded();
+    const plot = await heat.boundingBox();
+    const x = plot.x + 46 + (158.5 / 365) * (plot.width - 58);
+    const y = plot.y + 95;
+    assert.deepEqual(await page.locator('input[type="range"]').evaluateAll(
+      (sliders) => sliders.map((input) => input.id)
+    ), ["minAlt", "maxIllumination", "minDuration", "time"]);
+    await page.mouse.move(x, y);
+    await text(page, "annualPreview", /8 June 2027/);
     await page.mouse.down();
-    await page.mouse.move(
-      plot.x + plot.width / 2 + 100,
-      plot.y + plot.height / 2,
-      { steps: 10 },
-    );
+    await page.mouse.move(x + 92, y, { steps: 10 });
+    await text(page, "annualPreview", /July 2027/);
+    assert.equal(await element(page, "date").inputValue(), "2027-06-08");
     await page.mouse.up();
-    assert.ok(Number(await element(page, "annualPan").inputValue()) < oldPan);
+    assert.notEqual(await element(page, "date").inputValue(), "2027-06-08");
+    await element(page, "annualPreview").waitFor({ state: "hidden" });
+    await chooseDate(page, "2027-06-08");
+
+    await element(page, "zoomIn").click();
+    const previousRange = await element(page, "zoomLabel").innerText();
+    assert.doesNotMatch(previousRange, /Full year/);
+    const backgroundX = plot.x + plot.width * .70;
+    await page.mouse.move(backgroundX, y);
+    await page.mouse.down();
+    await page.mouse.move(backgroundX + 100, y, { steps: 10 });
+    await page.mouse.up();
+    assert.notEqual(await element(page, "zoomLabel").innerText(), previousRange);
+    assert.equal(await element(page, "date").inputValue(), "2027-06-08");
     await page.keyboard.down("Control");
     await page.mouse.wheel(0, -150);
     await page.keyboard.up("Control");
     await element(page, "zoomReset").click();
     await text(page, "zoomLabel", "Full year");
-    await element(page, "heat").scrollIntoViewIfNeeded();
+    await heat.scrollIntoViewIfNeeded();
     const scroll = await page.evaluate(() => scrollY);
     await element(page, "heat").click({ position: { x: 100, y: 112 } });
     assert.notEqual(await element(page, "date").inputValue(), "2027-06-08");
@@ -164,6 +174,7 @@ async function checkDarknessFallback(page, site) {
     await element(page, "night").scrollIntoViewIfNeeded();
     const chart = await element(page, "night").boundingBox();
     await page.mouse.move(chart.x + 80, chart.y + 60);
+    await element(page, "nightPreview").waitFor();
     await page.mouse.down();
     await page.mouse.move(chart.x + chart.width * .65, chart.y + 60, {
       steps: 25,
@@ -179,7 +190,7 @@ async function checkDarknessFallback(page, site) {
     assert.ok(nightly.height > 0);
     const picked = await element(page, "skyLink").getAttribute("href");
     assert.equal(await thumb(page, 1).getAttribute("href"), picked);
-    await element(page, "time").press("End");
+    await element(page, "night").press("End");
     await page.waitForFunction(() => {
       const planner = new URL(location.href).searchParams;
       const sky = new URL(document.querySelector("#skyLink").href).searchParams;
@@ -348,19 +359,36 @@ async function checkDarknessFallback(page, site) {
     await screenshot(small, "mobile-dark");
     await small.locator("[data-theme-toggle]").click();
     await screenshot(small, "mobile-light");
+    await element(small, "heat").scrollIntoViewIfNeeded();
+    const touchPlot = await element(small, "heat").boundingBox();
+    const touchX = touchPlot.x + 46 + (158.5 / 365) * (touchPlot.width - 58);
+    const touchY = touchPlot.y + 80;
+    const cdp = await mobile.newCDPSession(small);
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchStart", touchPoints: [{ x: touchX, y: touchY }],
+    });
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchMove", touchPoints: [{ x: touchX + 36, y: touchY }],
+    });
+    await element(small, "annualPreview").waitFor();
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchEnd", touchPoints: [],
+    });
+    assert.notEqual(await element(small, "date").inputValue(), "2027-06-08");
+    await element(small, "annualPreview").waitFor({ state: "hidden" });
+    await text(small, "gcAlt", /°/);
     await element(small, "night").scrollIntoViewIfNeeded();
     const plotMobile = await element(small, "night").boundingBox();
     const meeting = await element(small, "selectedTime").innerText();
-    const cdp = await mobile.newCDPSession(small);
-    const y = plotMobile.y + 45;
+    const nightY = plotMobile.y + 45;
     await cdp.send("Input.dispatchTouchEvent", {
       type: "touchStart",
-      touchPoints: [{ x: plotMobile.x + 54, y }],
+      touchPoints: [{ x: plotMobile.x + 54, y: nightY }],
     });
     for (let i = 1; i <= 15; i++) {
       await cdp.send("Input.dispatchTouchEvent", {
         type: "touchMove",
-        touchPoints: [{ x: plotMobile.x + 54 + i * 11, y }],
+        touchPoints: [{ x: plotMobile.x + 54 + i * 11, y: nightY }],
       });
     }
     await cdp.send("Input.dispatchTouchEvent", {

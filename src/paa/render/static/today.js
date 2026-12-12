@@ -405,7 +405,7 @@ function renderNight() {
     const [i, caption] of [
       "Evening and overnight",
       "Before dawn · following morning",
-      "No qualifying time",
+      "No suitable time listed",
     ].entries()
   ) {
     if (!groups[i].length) continue;

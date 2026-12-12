@@ -1,0 +1,26 @@
+<div class="edition-controls edition-picker"
+     data-edition-catalog="{{ identity_href|replace('index.html', 'edition-catalog.json') }}"
+     data-site="{{ site_id }}" data-year="{{ year }}" data-view="{{ edition_view }}"
+     data-month="{{ '%02d'|format(active_month) if active_month|default else '' }}">
+  {% if active_month|default %}
+  <div class="month-heading">
+    <h1>{{ guide.month_name }}</h1>
+    {% for step, label in [(-1, 'Previous month'), (1, 'Next month')] %}
+    <a {% if 1 <= active_month + step <= 12 %}href="{{ '%02d'|format(active_month + step) }}.html"{% else %}hidden{% endif %}
+       data-adjacent-month="{{ step }}" aria-label="{{ label }}" title="{{ label }}">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="{{ 'M15 5l-7 7 7 7' if step == -1 else 'M9 5l7 7-7 7' }}"/>
+      </svg>
+    </a>
+    {% endfor %}
+  </div>
+  {% endif %}
+  <details hidden>
+    <summary>{{ site_name.rsplit(', ', 1)[0] }} · {{ year }}</summary>
+    <div class="edition-options">
+      <fieldset><legend>Location</legend><div data-location-options></div></fieldset>
+      <fieldset><legend>Year</legend><div data-year-options></div></fieldset>
+    </div>
+  </details>
+  <a class="edition-fallback" href="{{ identity_href }}">{{ site_name.rsplit(', ', 1)[0] }} · {{ year }} · All editions</a>
+</div>

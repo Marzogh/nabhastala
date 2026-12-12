@@ -180,6 +180,21 @@
 .gc-planner .plotwrap {
   position: relative;
 }
+.gc-planner .plot-preview {
+  position: absolute;
+  z-index: 1;
+  top: 14px;
+  padding: 3px 7px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  white-space: nowrap;
+  font-size: .82rem;
+  pointer-events: none;
+}
+.gc-planner .heat[data-marker] {
+  cursor: ew-resize;
+}
 .gc-planner .canvas {
   width: 100%;
   display: block;
@@ -285,10 +300,6 @@
 }
 .gc-planner .windowlist div {
   padding: 5px 0;
-}
-.gc-planner .timeslider {
-  width: 100%;
-  margin: 8px 0;
 }
 .gc-planner .links {
   display: flex;
@@ -520,6 +531,8 @@
   cursor: ew-resize;
 }
 .gc-planner .timeslider {
+  width: 100%;
+  margin: 8px 0;
   cursor: ew-resize;
 }
 .gc-planner .sky-legend {
@@ -589,18 +602,6 @@
   opacity: .45;
   cursor: default;
 }
-.gc-planner .annual-scroll {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  gap: 10px;
-  min-width: 180px;
-}
-.gc-planner .annual-scroll input {
-  flex: 1;
-  min-width: 60px;
-  max-width: 260px;
-}
 .gc-planner .zoom-hint {
   margin: 3px 0 7px;
 }
@@ -614,9 +615,6 @@
 @media (max-width:600px) {
   .gc-planner .annual-zoom {
     gap: 7px;
-  }
-  .gc-planner .annual-scroll {
-    flex-basis: 100%;
   }
   .gc-planner .zoom-hint {
     font-size: .78rem;
@@ -653,9 +651,9 @@
 .gc-planner .key-ticks span:last-child {
   transform: translateX(-100%);
 }
-.gc-planner /* Stable annual navigation: variable date text cannot resize the slider. */ .annual-zoom {
+.gc-planner .annual-zoom {
   display: grid;
-  grid-template-columns: max-content 19ch minmax(0,1fr);
+  grid-template-columns: max-content minmax(0,1fr);
   align-items: center;
   gap: 14px;
 }
@@ -668,21 +666,6 @@
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
   text-align: left;
-}
-.gc-planner .annual-scroll {
-  min-width: 0;
-  width: 100%;
-  gap: 10px;
-}
-.gc-planner .annual-scroll span {
-  flex: none;
-  white-space: nowrap;
-}
-.gc-planner .annual-scroll input {
-  width: 100%;
-  min-width: 0;
-  max-width: none;
-  flex: 1 1 0;
 }
 .gc-planner .annual-help {
   margin: 5px 0 12px;
@@ -722,9 +705,6 @@
     grid-template-columns: max-content minmax(0,1fr);
     gap: 8px 12px;
   }
-  .gc-planner .annual-scroll {
-    grid-column: 1/-1;
-  }
   .gc-planner .annual-help {
     display: block;
   }
@@ -735,9 +715,6 @@
 @media (max-width:380px) {
   .gc-planner .annual-zoom {
     grid-template-columns: minmax(0,1fr);
-  }
-  .gc-planner .annual-scroll {
-    grid-column: 1;
   }
   .gc-planner .night-jump {
     align-items: start;

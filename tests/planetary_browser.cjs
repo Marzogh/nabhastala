@@ -529,7 +529,7 @@ async function verifyGeometry(page) {
       );
       assert.equal(
         await sky.locator("#planetImageLabel").textContent(),
-        "Rendered at selected time",
+        "Simulated view at the selected time",
       );
       await sky.locator("#next").click();
       await sky.waitForFunction((old) => {

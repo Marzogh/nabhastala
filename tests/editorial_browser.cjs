@@ -13,7 +13,8 @@ const monthPaths = Array.from(
 );
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(process.env.CHROMIUM
+    ? { executablePath: process.env.CHROMIUM } : {});
   try {
     const page = await browser.newPage({
       viewport: { width: 1440, height: 1000 },
@@ -38,6 +39,9 @@ const monthPaths = Array.from(
         await page.waitForFunction(() =>
           document.querySelector("#selectedMonth").textContent === "June"
         );
+        const moonFacts = await page.locator("#monthFacts").innerText();
+        assert.match(moonFacts, /Moon at its fullest/i);
+        assert.match(moonFacts, /Moon at its thinnest/i);
         const matrix = await page.locator(".pcell").evaluateAll((links) =>
           links.map((a) => a.href)
         );
@@ -61,7 +65,7 @@ const monthPaths = Array.from(
           await page.locator('[data-view-link="months"][href="#months"]')
             .count(),
         );
-        await page.getByRole("link", { name: "Sources and methods" }).click();
+        await page.locator('footer a[href="#sources-disclaimers"]').click();
         assert.ok(await page.locator("dialog").evaluate((node) => node.open));
         await page.keyboard.press("Escape");
 
@@ -229,7 +233,21 @@ const monthPaths = Array.from(
     );
     const navigate = async (chooser, value, expected) => {
       const changed = page.waitForURL(expected);
-      await page.locator(chooser).selectOption(value);
+      const picker = page.locator(".edition-picker");
+      if (await picker.count()) {
+        const summary = picker.locator("summary");
+        await summary.waitFor();
+        assert.equal(await picker.locator('[aria-pressed="true"]').count(), 2);
+        await summary.focus();
+        await page.keyboard.press("Enter");
+        await page.keyboard.press("Tab");
+        await page.keyboard.press("Escape");
+        assert.ok(await summary.evaluate((node) => document.activeElement === node));
+        await summary.click();
+        await picker.locator(`button[value="${value}"]`).click();
+      } else {
+        await page.locator(chooser).selectOption(value);
+      }
       await changed;
     };
     await page.goto(

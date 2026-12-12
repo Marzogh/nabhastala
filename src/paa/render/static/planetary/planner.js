@@ -133,6 +133,21 @@ const scaleTicks = (end, interval) => [
   ),
   end,
 ];
+function observingError(error) {
+  console.warn(error);
+  const message = error?.message ?? "";
+  if (message === "Missing solar criterion") return "The Sun’s altitude limit is missing.";
+  const missingPlanet = "Missing annual row for ";
+  if (message.startsWith(missingPlanet)) {
+    return "Yearly observing times are missing for " + message.slice(missingPlanet.length) + ".";
+  }
+  if (message === "Satellite offset schema unavailable") return "The moon positions couldn’t be read.";
+  if (message === "Observing data do not match the selected location, year or schema") {
+    return "The observing data don’t match this edition.";
+  }
+  return "The file couldn’t be downloaded or read.";
+}
+
 function displayTime(instant, includeYear = false) {
   const local = clock(instant);
   return fmtDate(new Date(local.date + "T00:00:00Z"), includeYear) +
@@ -534,7 +549,7 @@ async function readNight() {
     if (ticket === nightTicket) {
       night = null;
       $("satelliteContent").hidden = true;
-      $("satNote").textContent = `Unable to load ${system}: ${error.message}.`;
+      $("satNote").textContent = `Unable to load ${system}. ${observingError(error)}`;
     }
   }
 }
@@ -883,7 +898,7 @@ function renderSatellite() {
   }
   portrait.alt = current +
     (textureHref.startsWith("data:")
-      ? " rendered at selected time"
+      ? ", simulated view at the selected time"
       : ", archival image");
   portrait.style.transform = `scale(${pxFlip},${pyFlip})`;
   updateCircumstances(t, pg);
@@ -1090,8 +1105,8 @@ function renderGRS() {
     : "Earth-facing";
   $("grsText").textContent = g.valid
     ? "System II model · " + (g.near
-      ? "Within the configured meridian window."
-      : "Outside the configured meridian window.") +
+      ? "The Great Red Spot is near Jupiter’s central meridian."
+      : "The Great Red Spot is away from Jupiter’s central meridian.") +
       " Shading shows when the spot faces Earth, nears the meridian or meets the altitude limit."
     : "No Great Red Spot forecast at the selected instant.";
   s += line(xx(satMinute), top, xx(satMinute), b, "#f6eee1", 1, "3 3");
@@ -1464,7 +1479,7 @@ document.addEventListener("keydown", (e) => {
   }
 }, true);
 
-async function loadEdition() {
+async function loadEdition({ reload = false } = {}) {
   const ticket = ++editionTicket;
   ++nightTicket;
   ++planetTicket;
@@ -1477,7 +1492,7 @@ async function loadEdition() {
   $("loadState").textContent = "Loading ephemerides…";
   try {
     index = assertEdition(
-      await getData("planetary-nights-index.json.gz"),
+      await readData(edition, "planetary-nights-index.json.gz", { reload }),
       edition,
     );
     if (ticket !== editionTicket) return;
@@ -1521,7 +1536,7 @@ async function loadEdition() {
   } catch (error) {
     if (ticket !== editionTicket) return;
     $("loadState").textContent =
-      `Planetary ephemerides unavailable: ${error.message}.`;
+      `Planetary ephemerides unavailable. ${observingError(error)}`;
     $("retryData").hidden = false;
     return;
   }
@@ -1534,7 +1549,7 @@ async function loadEdition() {
     $("satellites").hidden = false;
     $("satelliteContent").hidden = true;
     $("satNote").textContent =
-      `Satellite ephemerides unavailable: ${error.message}.`;
+      `Satellite ephemerides unavailable. ${observingError(error)}`;
   });
   const eventsRequest = getData("satellite-events.json.gz").then((file) => {
     events = file.events.map((row) => record(row, file.fields));
@@ -1560,7 +1575,7 @@ async function loadEdition() {
     renderSatellite();
   }
 }
-$("retryData").addEventListener("click", loadEdition);
+$("retryData").addEventListener("click", () => loadEdition({ reload: true }));
 function queuePlanetNight() {
   clearTimeout(planetTimer);
   const ticket = ++planetTicket;
@@ -1653,8 +1668,8 @@ async function loadPlanetNight(ticket) {
       "No geometric horizon or transit event in this interval.";
   } catch (e) {
     if (ticket === planetTicket) {
-      $("planetNightStatus").textContent = "Nightly track unavailable: " +
-        e.message;
+      $("planetNightStatus").textContent = "Nightly track unavailable. " +
+        observingError(e);
     }
   }
 }

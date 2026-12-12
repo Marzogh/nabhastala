@@ -2,10 +2,6 @@
      data-edition-catalog="{{ identity_href|replace('index.html', 'edition-catalog.json') }}"
      data-site="{{ site_id }}" data-year="{{ year }}" data-month="{{ '%02d'|format(active_month) if active_month|default else '' }}"
      data-view="{{ edition_view|default('annual') }}">
-  {% if active_month|default %}
-  <a {% if active_month > 1 %}href="{{ '%02d'|format(active_month - 1) }}.html"{% else %}hidden{% endif %} data-adjacent-month="-1" aria-label="Previous month">‹ {{ all_month_names[active_month - 1] if active_month > 1 else 'December' }}</a>
-  <a {% if active_month < 12 %}href="{{ '%02d'|format(active_month + 1) }}.html"{% else %}hidden{% endif %} data-adjacent-month="1" aria-label="Next month">{{ all_month_names[active_month + 1] if active_month < 12 else 'January' }} ›</a>
-  {% endif %}
   <label class="small">Edition <select aria-label="Edition year" data-edition-year disabled><option>{{ year }}</option></select></label>
   <label class="small">Location <select aria-label="Location" data-edition-site disabled><option>{{ site_name }}</option></select></label>
   <a class="edition-fallback" href="{{ identity_href }}">All editions</a>

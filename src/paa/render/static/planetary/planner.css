@@ -40,13 +40,6 @@
 .planetary-planner .intro a {
   color: var(--olive);
 }
-.eyebrow {
-  font-size: 12px!important;
-  font-weight: 700;
-  letter-spacing: .13em;
-  color: var(--olive)!important;
-  margin-bottom: 8px!important;
-}
 .intro {
   max-width: 890px;
   margin-bottom: 30px;
@@ -58,9 +51,19 @@
 .intro p {
   font-size: 17px;
 }
-.intro .preview-note {
-  font-size: 12px;
-  margin-top: 10px;
+.planetary-context {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.5rem;
+}
+.planetary-context > a {
+  font-size: .875rem;
+  text-underline-offset: .22em;
+}
+.planetary-planner :is(.toolbar button, .planetary-context a):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }
 .band {
   border-top: 1px solid var(--line);
@@ -79,11 +82,12 @@
   gap: 10px;
 }
 .annual-date input {
-  min-height: 36px;
-  padding: 5px 9px;
-  border: 1px solid var(--olive);
+  min-height: 44px;
+  padding: 4px 0;
+  border: 0;
+  border-bottom: 1px solid currentColor;
   border-radius: 0;
-  background: var(--surface);
+  background: transparent;
   color: var(--ink);
   font: inherit;
   font-variant-numeric: tabular-nums;
@@ -111,21 +115,35 @@
   align-items: center;
   gap: 5px;
 }
-.tabs button {
+.toolbar button {
+  color: var(--ink);
+  min-width: 44px;
+  min-height: 44px;
+  cursor: pointer;
   border: 0;
+  background: none;
+  font: inherit;
+}
+.toolbar button:enabled:hover {
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+.tabs button {
   border-bottom: 2px solid transparent;
   background: none;
   padding: 8px 12px;
   font-size: 14px;
 }
 .tabs button[aria-pressed=true] {
-  border-color: var(--sage);
+  border-color: currentColor;
   font-weight: 700;
 }
 .zoom {
   margin-left: auto;
 }
-.zoom button,
+.zoom button:not(#full) { font-size: 1.35rem; }
+.zoom #full { font-size: .875rem; }
+.zoom:has(#full:disabled) + .range { visibility: hidden; }
 select,
 dialog button {
   background: var(--surface);

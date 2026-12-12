@@ -40,13 +40,6 @@
 .planetary-planner .intro a {
   color: var(--olive);
 }
-.eyebrow {
-  font-size: 12px!important;
-  font-weight: 700;
-  letter-spacing: .13em;
-  color: var(--olive)!important;
-  margin-bottom: 8px!important;
-}
 .intro {
   max-width: 890px;
   margin-bottom: 30px;
@@ -58,9 +51,19 @@
 .intro p {
   font-size: 17px;
 }
-.intro .preview-note {
-  font-size: 12px;
-  margin-top: 10px;
+.planetary-context {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.5rem;
+}
+.planetary-context > a {
+  font-size: .875rem;
+  text-underline-offset: .22em;
+}
+.planetary-planner :is(.toolbar button, .planetary-context a):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }
 .band {
   border-top: 1px solid var(--line);
@@ -72,6 +75,26 @@
 }
 .section-head h2 {
   font-size: 25px;
+}
+.annual-date {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.annual-date input {
+  min-height: 44px;
+  padding: 4px 0;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.annual-date input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 .muted {
   color: var(--soft);
@@ -92,21 +115,35 @@
   align-items: center;
   gap: 5px;
 }
-.tabs button {
+.toolbar button {
+  color: var(--ink);
+  min-width: 44px;
+  min-height: 44px;
+  cursor: pointer;
   border: 0;
+  background: none;
+  font: inherit;
+}
+.toolbar button:enabled:hover {
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+.tabs button {
   border-bottom: 2px solid transparent;
   background: none;
   padding: 8px 12px;
   font-size: 14px;
 }
 .tabs button[aria-pressed=true] {
-  border-color: var(--sage);
+  border-color: currentColor;
   font-weight: 700;
 }
 .zoom {
   margin-left: auto;
 }
-.zoom button,
+.zoom button:not(#full) { font-size: 1.35rem; }
+.zoom #full { font-size: .875rem; }
+.zoom:has(#full:disabled) + .range { visibility: hidden; }
 select,
 dialog button {
   background: var(--surface);
@@ -127,8 +164,6 @@ dialog button {
   font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
-.panrow,
-.date-line,
 .timebar,
 .field-controls {
   display: flex;
@@ -137,11 +172,6 @@ dialog button {
   font-size: 13px;
   margin-top: 12px;
 }
-.panrow label {
-  flex: none;
-}
-.panrow input,
-.date-line input,
 .timebar input {
   flex: 1;
   min-width: 0;
@@ -194,6 +224,30 @@ dialog button {
   touch-action: pan-y;
   cursor: crosshair;
 }
+#annual.is-zoomed {
+  cursor: grab;
+}
+#annual.is-zoomed:active {
+  cursor: grabbing;
+}
+#annual [data-date-handle] {
+  cursor: ew-resize;
+}
+.annual-date-preview {
+  position: absolute;
+  top: 0;
+  z-index: 1;
+  padding: 3px 7px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--surface-raised);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+}
 .legend {
   display: flex;
   align-items: center;
@@ -221,7 +275,6 @@ dialog button {
   margin-right: 5px;
   border: 1px solid #82909a;
 }
-.date-line output,
 .timebar output {
   min-width: 118px;
   font-variant-numeric: tabular-nums;
@@ -515,7 +568,6 @@ input:focus-visible {
 .grs-fill {
   fill: #ad5e48;
 }
-.date-line label,
 .timebar label {
   white-space: nowrap;
 }
@@ -608,13 +660,6 @@ input:focus-visible {
   .annual-plot,
   #annual {
     height: 288px;
-  }
-  .date-line {
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-  .date-line input {
-    flex-basis: 100%;
   }
   .selected-planet {
     grid-template-columns: 1fr;

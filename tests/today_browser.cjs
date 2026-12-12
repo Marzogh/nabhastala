@@ -87,7 +87,8 @@ async function theme(page, value) {
 }
 
 async function main() {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(process.env.CHROMIUM
+    ? { executablePath: process.env.CHROMIUM } : {});
   try {
     const context = await browser.newContext({
       timezoneId: "America/Los_Angeles",
@@ -191,9 +192,38 @@ async function main() {
       await page.setViewportSize({ width: 1440, height: 1000 });
       await theme(page, "light");
 
-      await chooseNight(page, "2027-06-15");
+      await chooseNight(page, "2027-01-15");
       await page.locator("#nightTimeline").waitFor();
       await page.locator("#modeNight").click();
+      const slider = page.locator("#slider");
+      const night = await page.evaluate(async () => {
+        const dates = await fetch("2027/data/today/2027-01.json").then((response) =>
+          response.json()
+        );
+        return dates["2027-01-15"];
+      });
+      const pickTime = (instant) => slider.evaluate((input, value) => {
+        input.value = value;
+        input.dispatchEvent(new Event("input"));
+      }, String(instant));
+      for (const [instant, condition, colour] of [
+        [night.plot[0] + 5 * 60000, "Daylight", [216, 232, 237]],
+        [night.dusk[0] - 12 * 60000, "Civil twilight", [82, 107, 131]],
+      ]) {
+        await pickTime(instant);
+        await match(page, "skyState", condition);
+        assert(await page.locator("#sky").evaluate((canvas, [r, g, b]) => {
+          const ctx = canvas.getContext("2d"), center = canvas.width / 2;
+          const data = ctx.getImageData(center - 12, center - 12, 24, 24).data;
+          for (let i = 0; i < data.length; i += 4) {
+            if (data[i] === r && data[i + 1] === g && data[i + 2] === b) return true;
+          }
+          return false;
+        }, colour), condition + " background");
+      }
+      console.log("[Today] Daylight is lighter than civil twilight in Tonight", slug);
+      await chooseNight(page, "2027-06-15");
+      await page.locator("#nightTimeline").waitFor();
       const selections = [];
       for (const name of ["Jupiter", "Saturn"]) {
         await select(page, name);
@@ -236,7 +266,7 @@ async function main() {
         await page.locator("html").getAttribute("data-theme"),
         "light",
       );
-      await page.getByRole("link", { name: "Sources and methods" }).click();
+      await page.locator("#sourcesLink").click();
       await page.locator("dialog[open]").waitFor();
       await page.keyboard.press("Escape");
       await page.locator("dialog[open]").waitFor({ state: "hidden" });

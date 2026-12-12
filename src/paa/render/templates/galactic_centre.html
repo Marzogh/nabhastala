@@ -39,25 +39,22 @@
 <input checked="" id="transitToggle" type="checkbox"/> <span id="traceLabel">Highest altitude</span>
 </label>
 </div>
-<div aria-label="Annual chart zoom and scroll" class="annual-zoom">
+<div aria-label="Annual chart zoom" class="annual-zoom">
 <div class="zoom-actions">
 <button aria-label="Zoom out" id="zoomOut" type="button">−</button>
 <button aria-label="Zoom in" id="zoomIn" type="button">+</button>
 <button id="zoomReset" type="button">Full year</button>
 </div>
 <span class="small" id="zoomLabel" aria-label="Visible date range">Full year</span>
-<label class="annual-scroll">
-<span class="small">Scroll through year</span>
-<input aria-label="Scroll through year" disabled="" id="annualPan" max="0" min="0" step="1" type="range" value="0"/>
-</label>
 </div>
 <div class="annual-help">
-<p class="small zoom-hint" id="zoomHelp">Use + or − to zoom. Drag the chart or use the slider to move through the year.</p>
+<p class="small zoom-hint" id="zoomHelp">Drag the marker to change nights, or drag the zoomed chart to pan.</p>
 <p class="small" id="nightHelp">Select a night on the chart to see its observing times and sky charts below.</p>
 </div>
 <div class="plotwrap">
-<canvas aria-label="Annual Galactic Centre visibility. Click to select time; drag to pan when zoomed. Left and right arrows select nights; plus and minus zoom; Home resets." aria-describedby="zoomHelp nightHelp" class="canvas heat" id="heat" role="img" tabindex="0">
+<canvas aria-label="Annual Galactic Centre visibility. Select a time, drag the marker to change nights, or drag the zoomed chart to pan. Left and right arrows select nights; plus and minus zoom; Home resets." aria-describedby="zoomHelp nightHelp" class="canvas heat" id="heat" role="img" tabindex="0">
 </canvas>
+<span class="plot-preview" id="annualPreview" aria-hidden="true" hidden></span>
 </div>
 <div class="legend" id="heatLegend">
 </div>
@@ -117,9 +114,12 @@
 </div>
 <div class="nightgrid">
 <div>
-<canvas aria-label="Nightly altitude curves. Use left and right arrow keys to change time." class="canvas night" id="night" role="img" tabindex="0">
+<div class="plotwrap">
+<canvas aria-label="Nightly altitude curves. Drag or use the left and right arrows to change time. Home and End select the first and last time." class="canvas night" id="night" role="img" tabindex="0">
 </canvas>
-<input aria-label="Selected local time" class="timeslider" id="time" max="960" min="0" step="1" type="range" value="510"/>
+<span class="plot-preview" id="nightPreview" aria-hidden="true" hidden></span>
+</div>
+<input aria-label="Selected local time" class="timeslider" id="time" type="range" min="0" step="1" disabled/>
 <div class="legend" id="nightLegend">
 </div>
 <div class="subhead">
@@ -193,11 +193,11 @@
 </div>
 <div class="links">
 <a href="../data/milky_way_windows.csv">Download observing windows CSV</a>
-<a href="../data/galactic_centre_samples.csv.gz">Download minute samples</a>
+<a href="../data/galactic_centre_samples.csv.gz">Download minute-by-minute ephemerides</a>
 <button id="print">Print planner</button>
 </div>
 </section>
-<noscript><p>The planner requires JavaScript. Use the downloads above for observing times and minute samples.</p></noscript>
+<noscript><p>The planner requires JavaScript. Use the downloads above for observing times and minute-by-minute ephemerides.</p></noscript>
 </div>
 {% endblock %}
 {% block after_footer %}{% include "_galactic_centre_sources.html" %}{% endblock %}

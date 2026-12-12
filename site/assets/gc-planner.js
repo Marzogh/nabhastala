@@ -75,6 +75,7 @@ let mode = "alt",
   annualBackground,
   nightBackground,
   annualBox,
+  annualSelection,
   nightBox;
 let requestVersion = 0,
   preferenceVersion = 0,
@@ -182,17 +183,15 @@ function loadPlannerURL() {
   return selectDay(initial, undefined, false);
 }
 function syncZoom() {
-  $("annualPan").max = data.nights.length - view.days;
-  $("annualPan").value = view.start;
-  $("annualPan").disabled = view.days === data.nights.length;
-  $("zoomOut").disabled = $("zoomReset").disabled = $("annualPan").disabled;
+  const fullYear = view.days === data.nights.length;
+  $("zoomOut").disabled = $("zoomReset").disabled = fullYear;
   $("zoomIn").disabled = view.days <= 14;
   const first = data.nights[Math.floor(view.start)].date;
   const last = data
     .nights[
       Math.min(data.nights.length - 1, Math.ceil(view.start + view.days) - 1)
     ].date;
-  $("zoomLabel").textContent = $("annualPan").disabled
+  $("zoomLabel").textContent = fullYear
     ? "Full year"
     : `${dateText(first)} – ${dateText(last)}`;
 }
@@ -396,8 +395,8 @@ function draw() {
     data,
     raster,
     view,
-    day,
-    wallMinute(selected, moment ?? selected.start),
+    annualSelection?.day ?? day,
+    annualSelection?.minute ?? wallMinute(selected, moment ?? selected.start),
     $("transitToggle").checked,
     clock,
     dateText,
@@ -605,7 +604,7 @@ async function updatePreferences() {
     if (version === preferenceVersion) {
       preferenceInputs(policy);
       showStatus(
-        "Night data is unavailable for updating observing preferences.",
+        "Couldn’t apply your preferences because this night’s data didn’t load.",
       );
     }
   }
@@ -618,42 +617,96 @@ function plotPoint(event, canvas, box) {
     y: clamp((event.clientY - rect.top - box.y) / box.ph, 0, 1),
   };
 }
+function plotPreview(id, canvas, label, x) {
+  const note = $(id);
+  note.hidden = !label;
+  if (!label) return;
+  note.textContent = label;
+  const width = note.offsetWidth;
+  note.style.left = clamp(x - width / 2, 0, canvas.clientWidth - width) + "px";
+}
+
 function wireControls() {
   let drag, scrub = false;
+  const markerX = (index) =>
+    annualBox.x + (index + .5 - view.start) / view.days * annualBox.pw;
+  const annualPoint = (event) => {
+    const { x, y } = plotPoint(event, annualCanvas, annualBox);
+    return { day: Math.floor(view.start + x * view.days), minute: y * 960 };
+  };
+  const onMarker = (event) => {
+    if (day < view.start || day >= view.start + view.days) return false;
+    const rect = annualCanvas.getBoundingClientRect();
+    const y = event.clientY - rect.top;
+    return y >= annualBox.y && y <= annualBox.y + annualBox.ph &&
+      Math.abs(event.clientX - rect.left - markerX(day)) <= 12;
+  };
+  const annualNote = (index) => plotPreview(
+    "annualPreview", annualCanvas, dateText(data.nights[index].date, false, true),
+    markerX(index),
+  );
+  const clearAnnualNote = () => {
+    $("annualPreview").hidden = true;
+    delete annualCanvas.dataset.marker;
+  };
+  const selectAnnual = ({ day: index, minute }) => {
+    const instant = instantAt(data.nights[index], minute);
+    showStatus(instant === undefined ? "That local time is skipped by daylight saving." : "");
+    selectDay(index, instant);
+  };
   annualCanvas.addEventListener("pointerdown", (event) => {
-    if (event.button !== 0 || !annualBox) return;
-    drag = { x: event.clientX, start: view.start, moved: false };
+    if (!event.isPrimary || event.button !== 0 || !annualBox) return;
+    drag = {
+      id: event.pointerId,
+      x: event.clientX,
+      start: view.start,
+      marker: onMarker(event),
+      minute: wallMinute(data.nights[day], moment ?? data.nights[day].start),
+      moved: false,
+    };
     annualCanvas.setPointerCapture(event.pointerId);
+    if (drag.marker) annualNote(day);
   });
   annualCanvas.addEventListener("pointermove", (event) => {
-    if (!drag || !annualBox) return;
+    if (!annualBox || !event.isPrimary) return;
+    if (!drag) {
+      const marker = onMarker(event);
+      annualCanvas.toggleAttribute("data-marker", marker);
+      if (marker) annualNote(day);
+      else clearAnnualNote();
+      return;
+    }
+    if (event.pointerId !== drag.id) return;
     const delta = event.clientX - drag.x;
-    if (Math.abs(delta) > 4) drag.moved = true;
-    if (drag.moved && view.days < data.nights.length) {
+    if (!drag.moved && Math.abs(delta) <= 4) return;
+    drag.moved = true;
+    if (drag.marker) {
+      annualSelection = { day: annualPoint(event).day, minute: drag.minute };
+      annualNote(annualSelection.day);
+      schedule();
+    } else if (view.days < data.nights.length) {
       setView(drag.start - delta * view.days / annualBox.pw, view.days);
     }
   });
-  annualCanvas.addEventListener("pointerup", (event) => {
-    if (!drag?.moved && annualBox) {
-      const { x, y } = plotPoint(event, annualCanvas, annualBox);
-      const selected = Math.floor(view.start + x * view.days);
-      const instant = instantAt(data.nights[selected], y * 960);
-      if (instant === undefined) {
-        showStatus("That local time is skipped by daylight saving.");
-        selectDay(selected);
-      } else {
-        showStatus();
-        selectDay(selected, instant);
-      }
-    }
-    drag = null;
+  const endAnnualDrag = (event, commit) => {
+    if (event.pointerId !== drag?.id) return;
+    const selection = annualSelection;
+    const click = !drag.moved && !drag.marker;
+    drag = annualSelection = null;
+    clearAnnualNote();
+    if (commit && selection && selection.day !== day) selectAnnual(selection);
+    else if (commit && click) selectAnnual(annualPoint(event));
+    else schedule();
+  };
+  annualCanvas.addEventListener("pointerup", (event) => endAnnualDrag(event, true));
+  annualCanvas.addEventListener("pointerleave", () => {
+    if (!drag) clearAnnualNote();
   });
   for (const name of ["pointercancel", "lostpointercapture"]) {
-    annualCanvas.addEventListener(name, () => {
-      drag = null;
-    });
+    annualCanvas.addEventListener(name, (event) => endAnnualDrag(event, false));
     nightCanvas.addEventListener(name, () => {
       scrub = false;
+      $("nightPreview").hidden = true;
     });
   }
   annualCanvas.addEventListener("wheel", (event) => {
@@ -677,46 +730,53 @@ function wireControls() {
       action();
     }
   });
-  const scrubAt = (event) => {
+  const timeAtPointer = (event, changed = false) => {
     if (!nightBox || !night) return;
     const { x } = plotPoint(event, nightCanvas, nightBox);
-    setMoment(
-      interval.start +
-        Math.round(x * (interval.end - interval.start) / MINUTE) * MINUTE,
+    const instant = clamp(
+      interval.start + Math.round(x * (interval.end - interval.start) / MINUTE) * MINUTE,
+      interval.start,
+      interval.end,
     );
+    if (changed) setMoment(instant);
+    plotPreview("nightPreview", nightCanvas, momentText.format(instant),
+      nightBox.x + x * nightBox.pw);
   };
   nightCanvas.addEventListener("pointerdown", (event) => {
-    if (event.button !== 0 || !night) return;
+    if (!event.isPrimary || event.button !== 0 || !night) return;
     scrub = true;
     nightCanvas.setPointerCapture(event.pointerId);
-    scrubAt(event);
+    timeAtPointer(event, true);
   });
   nightCanvas.addEventListener("pointermove", (event) => {
-    if (scrub) scrubAt(event);
+    if (event.isPrimary) timeAtPointer(event, scrub);
+  });
+  nightCanvas.addEventListener("pointerleave", () => {
+    if (!scrub) $("nightPreview").hidden = true;
   });
   nightCanvas.addEventListener("pointerup", (event) => {
-    if (scrub) {
-      scrubAt(event);
-      writePlannerURL();
-    }
+    if (!scrub || !event.isPrimary) return;
+    timeAtPointer(event, true);
+    writePlannerURL();
+    $("nightPreview").hidden = true;
     scrub = false;
   });
   nightCanvas.addEventListener("keydown", (event) => {
-    if (["ArrowLeft", "ArrowRight"].includes(event.key) && night) {
-      event.preventDefault();
-      setMoment(moment + (event.key === "ArrowRight" ? MINUTE : -MINUTE));
-      writePlannerURL();
-    }
+    if (!night) return;
+    const instant = {
+      ArrowLeft: moment - MINUTE,
+      ArrowRight: moment + MINUTE,
+      Home: interval.start,
+      End: interval.end,
+    }[event.key];
+    if (instant === undefined) return;
+    event.preventDefault();
+    setMoment(instant);
+    writePlannerURL();
   });
-  $("time").addEventListener(
-    "input",
-    () => setMoment(interval.start + Number($("time").value) * MINUTE),
-  );
+  $("time").addEventListener("input", () =>
+    setMoment(interval.start + Number($("time").value) * MINUTE));
   $("time").addEventListener("change", () => writePlannerURL());
-  $("annualPan").addEventListener(
-    "input",
-    () => setView(Number($("annualPan").value), view.days),
-  );
   $("zoomIn").onclick = () => zoom(.8);
   $("zoomOut").onclick = () => zoom(1.25);
   $("zoomReset").onclick = () => setView(0, data.nights.length);
@@ -819,7 +879,7 @@ try {
   $("minDuration").step = 15;
   preferenceInputs(policy);
   $("gc-policy").textContent =
-    `This edition uses Sun altitude at or below ${policy.sun_altitude}°, Galactic Centre altitude of at least ${policy.useful_altitude}°, and at least ${policy.minimum_dark_minutes} minutes of Moon-eligible darkness. The Moon horizon is ${policy.moon_horizon}°.`;
+    `Sun ${Math.abs(policy.sun_altitude)}° or more below the horizon. Galactic Centre ${policy.useful_altitude}° or more above it. At least ${policy.minimum_dark_minutes} min of low-Moon darkness. Moon horizon ${policy.moon_horizon}°.`;
   makeOrientation();
   wireControls();
   syncZoom();

@@ -78,11 +78,11 @@ function annual(root) {
       ],
       ["Nights with Galactic Centre windows", row.core_nights ?? "Unavailable"],
       [
-        "Darkest lunar sample",
+        "Moon at its thinnest",
         row.darkest ? dateLabel(row.darkest) : "Unavailable",
       ],
       [
-        "Brightest lunar sample",
+        "Moon at its fullest",
         row.brightest ? dateLabel(row.brightest) : "Unavailable",
       ],
     ]);

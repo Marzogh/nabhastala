@@ -22,7 +22,6 @@ import { localTime } from "./sky/sky-time.js";
 const $ = (id) => document.getElementById(id);
 const options = {
   compact: true,
-  darkField: true,
   lines: true,
   planets: true,
   names: true,
