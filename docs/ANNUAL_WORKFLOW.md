@@ -180,6 +180,11 @@ PostgreSQL is stopped, the field-guide command starts the repository's
 local Docker service and waits for it to be ready. Set `PAA_DATABASE_URL`
 or use `--database-url` if you use a different PostgreSQL server.
 
+Each region gets a colour Atlas PDF and a red light screen PDF with the
+same star chart cover. The photographic PDF also builds when a cover photo
+is configured. Render HTML after the PDFs to include all available editions
+on the annual page and in the Data library.
+
 Use `--sites se_qld` for a single region. This command writes PDFs to
 `output/pdf/`; it does not regenerate astronomy tables, HTML or the published
 site. It saves selected pointings in `paa.field_pointings` and writes each

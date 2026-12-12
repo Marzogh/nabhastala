@@ -80,8 +80,8 @@ nabhastala init-config --output config
 nabhastala fetch --year 2027 --site se_qld --config-dir config
 nabhastala import-occult --year 2027 --site se_qld --file /path/to/occult_export.csv
 nabhastala build --year 2027 --site se_qld --skip-db --config-dir config
-nabhastala render --year 2027 --site se_qld --format html
 nabhastala render --year 2027 --site se_qld --format pdf
+nabhastala render --year 2027 --site se_qld --format html
 nabhastala release --years 2027 --sites se_qld --dest output/site
 nabhastala view --year 2027 --root output/site
 ```
@@ -101,6 +101,12 @@ The fetch command downloads DE440s and the Hipparcos catalogue once into
 `output/_sources/occultations/`. Later annual builds reuse those files and
 query JPL Horizons when a required response is missing from its cache. The full `daily_ephemeris.csv` remains in
 the local edition. Public releases contain only its deterministic gzip copy.
+
+Render PDFs before HTML so the Annual and Data library pages link to every
+available edition. Each build creates the colour Atlas and a red-on-black
+screen edition (`-red-light.pdf`) with the Atlas cover. A configured cover
+photograph also produces a photographic edition (`-photo.pdf`). Use the Atlas
+for printing. PDF reader controls may still appear in other colours.
 
 The PDF is a dedicated A4 field edition. It contains annual priorities, a
 technical Galactic Centre time chart and concise monthly planning sheets. The

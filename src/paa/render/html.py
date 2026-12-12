@@ -249,7 +249,7 @@ def _copy_static_assets(year_dir: Path, *, shared_sky_root: Path | None = None) 
     static = resources.files("paa.render").joinpath("static")
     with resources.as_file(static) as static_path:
         common_only = (
-            "usage.js", "usage.js", "planetary", "gc-*.js", "gc-planner.css",
+            "usage.js", "planetary", "gc-*.js", "gc-planner.css",
             "entry.css", "almanac-editorial.*", "homepage.js", "today*.js", "today.css", "tools",
         ) if shared_sky_root else ()
         shutil.copytree(
@@ -412,13 +412,18 @@ def render_field_edition_viewers(
     pdf_dir: Path,
     *,
     annual_href: str = "../almanac.html",
-) -> tuple[str | None, str | None]:
+) -> tuple[str | None, str | None, str | None]:
     """Write a branded page for each available Field edition PDF."""
     template = _environment().get_template("field_viewer.html")
     viewer_dir = year_dir / "field-editions"
     links: list[str | None] = []
-    for photographic, cover in ((False, "Polar atlas cover"), (True, "Photographic cover")):
-        pdf = pdf_dir / field_pdf_filename(year, site_record["id"], photographic=photographic)
+    variants = (
+        ("Polar atlas cover", {}),
+        ("Photographic cover", {"photographic": True}),
+        ("Red light edition", {"red_light": True}),
+    )
+    for cover, options in variants:
+        pdf = pdf_dir / field_pdf_filename(year, site_record["id"], **options)
         viewer = viewer_dir / pdf.with_suffix(".html").name
         if not pdf.is_file():
             viewer.unlink(missing_ok=True)
@@ -429,6 +434,7 @@ def render_field_edition_viewers(
             template.render(
                 annual_href=annual_href,
                 cover=cover,
+                red_light=options.get("red_light", False),
                 pdf_href=posixpath.relpath(pdf, viewer_dir),
                 site_name=site_record["name"],
                 year=year,
@@ -436,12 +442,12 @@ def render_field_edition_viewers(
             encoding="utf-8",
         )
         links.append(viewer.relative_to(year_dir).as_posix())
-    return links[0], links[1]
+    return links[0], links[1], links[2]
 
 
 def _render_data_library(
     *, year_dir: Path, site_record: dict, year: int, field_viewer_href: str | None,
-    photo_viewer_href: str | None,
+    photo_viewer_href: str | None, red_viewer_href: str | None,
 ) -> Path:
     data_dir = year_dir / "data"
     site_id, site_name = site_record["id"], site_record["name"]
@@ -457,6 +463,7 @@ def _render_data_library(
             page_kicker=f"{year} edition",
             field_viewer_href="../" + field_viewer_href if field_viewer_href else None,
             photo_viewer_href="../" + photo_viewer_href if photo_viewer_href else None,
+            red_viewer_href="../" + red_viewer_href if red_viewer_href else None,
             dataset_count=sum(len(group["datasets"]) for group in groups),
             edition_view="data",
             page_description=f"CSV astronomy data for {site_name}, {year}.",
@@ -778,7 +785,7 @@ def render_annual_html(
         for month in overview.months if month.lead_category == "Planet opposition"
         for planet, stamp in oppositions.items() if month.verdict.startswith(f"{planet} reaches opposition")
     }
-    field_viewer_href, photo_viewer_href = render_field_edition_viewers(
+    field_viewer_href, photo_viewer_href, red_viewer_href = render_field_edition_viewers(
         year_dir, site_record, year, output_dir / "pdf"
     )
     for month in range(1, 13):
@@ -860,6 +867,7 @@ def render_annual_html(
         page_description=f"{year} astronomy data and observing times for {common['site_name']}.",
         field_viewer_href=field_viewer_href,
         photo_viewer_href=photo_viewer_href,
+        red_viewer_href=red_viewer_href,
         overview=overview,
         measures=measures,
         duration_ticks=tuple(range(0, upper + 1, 3)),
@@ -890,6 +898,7 @@ def render_annual_html(
     _render_data_library(
         year_dir=year_dir, site_record=site_record, year=year, field_viewer_href=field_viewer_href,
         photo_viewer_href=photo_viewer_href,
+        red_viewer_href=red_viewer_href,
     )
     render_landing_html(output_dir)
     print(f"[render] {site_id} {year}: complete", flush=True)

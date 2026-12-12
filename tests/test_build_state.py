@@ -145,6 +145,8 @@ def test_finder_metadata_does_not_invalidate_rendered_editions(tmp_path):
     pdf = output / "pdf/nabhastala-2026-se-qld-field-edition.pdf"
     pdf.parent.mkdir()
     pdf.write_bytes(b"%PDF")
+    red = pdf.with_name(pdf.stem + "-red-light.pdf")
+    red.write_bytes(b"%PDF-red")
     for kind in ("html", "pdf"):
         write_record(state.edition / f"logs/render_manifest.{kind}.json", state.render_record(kind))
 
@@ -153,6 +155,11 @@ def test_finder_metadata_does_not_invalidate_rendered_editions(tmp_path):
     refreshed = BuildState(2026, "se_qld", config, output)
     assert refreshed.render_failures() == []
 
+    red.unlink()
+    assert "PDF missing or outdated; render pdf again" in BuildState(
+        2026, "se_qld", config, output
+    ).render_failures()
+    red.write_bytes(b"%PDF-red")
     (state.edition / "almanac.html").write_text("modified")
     assert BuildState(2026, "se_qld", config, output).render_failures() == [
         "HTML missing or outdated; render html again"

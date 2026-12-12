@@ -56,6 +56,21 @@
         height: 100%;
         border: 0;
       }
+{% if red_light %}
+      @media screen and (forced-colors: none) {
+        html:root, body, .field-viewer, .field-viewer-bar, #privacy {
+          color-scheme: dark;
+          --ink: #f00;
+          --ink-soft: #f50000;
+          --paper: #000;
+          background: #000;
+          color: var(--ink);
+        }
+        .field-viewer iframe { background: #000; }
+        .field-viewer a, #privacy a { color: #f00; }
+        .field-viewer img { display: none; }
+      }
+{% endif %}
     </style>
   </head>
   <body>
@@ -75,7 +90,7 @@
           <a id="privacy-link" href="#privacy">Privacy</a>
         </nav>
       </header>
-      <iframe src="{{ pdf_href }}" title="{{ year }} {{ cover }} field edition PDF"></iframe>
+      <iframe src="{{ pdf_href }}" title="{{ year }} {{ cover }}{% if not red_light %} field edition{% endif %} PDF"></iframe>
     </main>
 {% include "_privacy_panel.html" %}
   </body>

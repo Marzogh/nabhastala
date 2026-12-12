@@ -18,6 +18,7 @@ from paa.render.almanac_views import (
 from paa.render.field_covers import cover_view, photograph_for
 from paa.render.field_guide import field_guide_data
 from paa.render.html import SITE_NAMES, _environment
+from paa.render.red_light import render_red_light_pdf
 
 
 def _with_replaced_cover(atlas: Path, cover: Path, destination: Path) -> None:
@@ -115,6 +116,9 @@ def render_field_pdf(
 
     pdf_path = output_dir / "pdf" / field_pdf_filename(year, site_id)
     render_pdf_from_html(html_path, pdf_path)
+    red_path = pdf_path.with_name(field_pdf_filename(year, site_id, red_light=True))
+    print(f"[field guide] Rendering red light screen PDF: {red_path}", flush=True)
+    render_red_light_pdf(pdf_path, red_path)
     photo_path = pdf_path.with_name(field_pdf_filename(year, site_id, photographic=True))
     photo = photograph_for(year, site_id, config_dir)
     if photo:

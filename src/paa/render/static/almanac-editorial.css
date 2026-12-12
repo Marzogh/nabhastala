@@ -971,9 +971,6 @@
     grid-template-columns: 56px 1fr 16px;
     gap: 8px;
   }
-  .almanac-editorial main .field-edition-links {
-    grid-auto-flow: row;
-  }
   .almanac-annual main .region-head h1 {
     font-size: 58px;
   }
@@ -1231,11 +1228,16 @@
     gap: 9px;
   }
 }
-@media (max-width:760px) {
+@media (max-width:1150px) {
   .almanac-library main .library-intro {
     align-items: start;
     flex-direction: column;
     gap: 12px;
+  }
+}
+@media (max-width:760px) {
+  .almanac-editorial main .field-edition-links {
+    grid-auto-flow: row;
   }
   .almanac-library main .library-layout {
     display: block;

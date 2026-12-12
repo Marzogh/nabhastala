@@ -326,7 +326,10 @@ class BuildState:
 
         if kind == "pdf":
             directory = self.output / "pdf"
-            files = [directory / field_pdf_filename(self.year, self.site.id)]
+            files = [
+                directory / field_pdf_filename(self.year, self.site.id),
+                directory / field_pdf_filename(self.year, self.site.id, red_light=True),
+            ]
             photo = directory / field_pdf_filename(self.year, self.site.id, photographic=True)
             if photo.exists():
                 files.append(photo)
@@ -346,7 +349,15 @@ class BuildState:
         return {str(path.relative_to(self.output)): self.hash(path) for path in sorted(files)}
 
     def render_record(self, kind: str) -> dict:
-        return {"inputs": self.render_inputs(), "outputs": self.rendered_outputs(kind)}
+        inputs = self.render_inputs()
+        if kind == "html":
+            # The viewer links depend on which PDFs existed when HTML was rendered.
+            inputs = fingerprint({
+                "render": inputs,
+                "editions": sorted(name for name, digest in self.rendered_outputs("pdf").items()
+                                   if digest),
+            })
+        return {"inputs": inputs, "outputs": self.rendered_outputs(kind)}
 
     def render_failures(self) -> list[str]:
         failures = []

@@ -97,11 +97,18 @@ def test_field_pdf_uses_dedicated_curated_print_composition(
         pdf_path.write_bytes(b"%PDF-fixture")
         return pdf_path
 
+    def fake_red(atlas, destination):
+        assert atlas.read_bytes() == b"%PDF-fixture"
+        destination.write_bytes(b"%PDF-red")
+
+    monkeypatch.setattr(pdf_module, "render_red_light_pdf", fake_red)
     monkeypatch.setattr(pdf_module, "render_pdf_from_html", fake_render)
     rendered = pdf_module.render_field_pdf(2027, site_id, output, config_dir=config_dir)
 
     assert rendered == output / "pdf" / f"nabhastala-2027-{slug}-field-edition.pdf"
     assert rendered.read_bytes() == b"%PDF-fixture"
+    red = output / "pdf" / f"nabhastala-2027-{slug}-field-edition-red-light.pdf"
+    assert red.read_bytes() == b"%PDF-red"
 
 
 def test_pdf_template_and_styles_are_packaged() -> None:
@@ -169,3 +176,32 @@ def test_cover_photograph_manifest_selects_year_and_regional_override(tmp_path, 
     assert alternate.image == tmp_path / "override.jpg"
     assert alternate.subject == "Alternate subject"
     assert alternate.credit == PHOTO_CREDIT
+
+
+def test_red_light_pdf_preserves_atlas_and_maps_vector_colours(tmp_path):
+    from pypdf import PdfReader, PdfWriter
+    from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
+
+    atlas = tmp_path / "atlas.pdf"
+    red = tmp_path / "red-light.pdf"
+    writer = PdfWriter()
+    writer.add_metadata({"/Title": "Field edition"})
+    for content in (
+        b"1 1 1 rg 0 0 50 50 re f 0 0 0 rg 4 4 1 1 re f",
+        b"1 0.992 0.98 rg 0 0 50 50 re f 0.12 0.11 0.1 rg 10 10 5 5 re f",
+    ):
+        page = writer.add_blank_page(50, 50)
+        page["/Resources"][NameObject("/XObject")] = DictionaryObject()
+        stream = DecodedStreamObject()
+        stream.set_data(content)
+        page[NameObject("/Contents")] = stream.flate_encode()
+    writer.write(atlas)
+    original = atlas.read_bytes()
+    pdf_module.render_red_light_pdf(atlas, red)
+    assert atlas.read_bytes() == original
+    result = PdfReader(red)
+    assert len(result.pages) == 2
+    assert "Red light" in result.metadata.title
+    for page, levels in zip(result.pages, ([0, 1, 0], [0, 0, 1]), strict=True):
+        colours = [args for args, op in page.get_contents().operations if op == b"rg"]
+        assert colours == [[level, 0, 0] for level in levels]

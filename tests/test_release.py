@@ -49,6 +49,7 @@ def _release_fixture(tmp_path: Path) -> Path:
     _write(edition / "cache" / "private-source.txt", "must not publish")
     _write(edition / "logs" / "run.log", "must not publish")
     _write(output / "pdf" / "nabhastala-2026-se-qld-field-edition.pdf", "%PDF")
+    _write(output / "pdf" / "nabhastala-2026-se-qld-field-edition-red-light.pdf", "%PDF-red")
     _write(output / "pdf" / "nabhastala-2026-se-qld-field-edition-photo.pdf", "%PDF-photo")
     return output
 
@@ -67,8 +68,8 @@ def test_release_assembles_stable_routes_without_private_build_files(
     edition = output / "se_qld/2026"
     for asset in ("brand/favicon-32.png", "brand/icon-192.png", "styles.css"):
         _write(edition / "assets" / asset)
-    cover, photo = render_field_edition_viewers(edition, SITE_CATALOG[0], 2026, output / "pdf")
-    assert cover and photo
+    cover, photo, red = render_field_edition_viewers(edition, SITE_CATALOG[0], 2026, output / "pdf")
+    assert cover and photo and red
     _write(edition / "data/index.html", f'<a href="../{photo}">Photographic cover (PDF)</a>')
 
     destination = assemble_release(
@@ -89,7 +90,11 @@ def test_release_assembles_stable_routes_without_private_build_files(
         encoding="utf-8"
     )
     assert (destination / "downloads/nabhastala-2026-se-qld-field-edition-photo.pdf").read_text() == "%PDF-photo"
-    for viewer_path, filename in ((cover, "field-edition.pdf"), (photo, "field-edition-photo.pdf")):
+    assert (destination / "downloads/nabhastala-2026-se-qld-field-edition-red-light.pdf").read_text() == "%PDF-red"
+    for viewer_path, filename in (
+        (cover, "field-edition.pdf"), (photo, "field-edition-photo.pdf"),
+        (red, "field-edition-red-light.pdf"),
+    ):
         viewer = annual.parent / viewer_path
         html = viewer.read_text(encoding="utf-8")
         pdf = f"../../../../downloads/nabhastala-2026-se-qld-{filename}"
@@ -160,6 +165,7 @@ def test_rebuilding_one_edition_preserves_other_reviewed_years(
     photo_link = '<a href="../../pdf/nabhastala-2026-se-qld-field-edition-photo.pdf">Photo PDF</a>'
     edition.write_text(edition.read_text().replace(photo_link, "").replace("2026-", "2027-"))
     _write(output / "pdf/nabhastala-2027-se-qld-field-edition.pdf", "%PDF")
+    _write(output / "pdf/nabhastala-2027-se-qld-field-edition-red-light.pdf", "%PDF-red")
     assemble_release(
         years=(2027,), site_ids=("se_qld",), output_dir=output, destination=stage, retain=stage,
     )

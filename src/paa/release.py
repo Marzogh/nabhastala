@@ -355,6 +355,10 @@ def assemble_release(
             if not pdf.is_file():
                 raise ValueError(f"Field PDF is missing for {site_id} {year}: {pdf}")
 
+            red = output_dir / "pdf" / field_pdf_filename(year, site_id, red_light=True)
+            if not red.is_file():
+                raise ValueError(f"Red light PDF is missing for {site_id} {year}: {red}")
+
     staging = destination.parent / f".{destination.name}-staging"
     if staging.exists():
         shutil.rmtree(staging)
@@ -417,6 +421,8 @@ def assemble_release(
             downloads.mkdir(exist_ok=True)
             pdf_name = field_pdf_filename(year, site_id)
             shutil.copy2(output_dir / "pdf" / pdf_name, downloads / pdf_name)
+            red_name = field_pdf_filename(year, site_id, red_light=True)
+            shutil.copy2(output_dir / "pdf" / red_name, downloads / red_name)
             photo_name = field_pdf_filename(year, site_id, photographic=True)
             photo = output_dir / "pdf" / photo_name
             if photo.is_file():

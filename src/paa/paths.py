@@ -53,8 +53,12 @@ def public_site_year_path(site_id: str, year: int) -> PurePosixPath:
     )
 
 
-def field_pdf_filename(year: int, site_id: str, *, photographic: bool = False) -> str:
-    suffix = "-photo" if photographic else ""
+def field_pdf_filename(
+    year: int, site_id: str, *, photographic: bool = False, red_light: bool = False,
+) -> str:
+    if photographic and red_light:
+        raise ValueError("Red light editions use the Atlas cover")
+    suffix = "-red-light" if red_light else "-photo" if photographic else ""
     return f"nabhastala-{_validate_public_year(year)}-{public_site_slug(site_id)}-field-edition{suffix}.pdf"
 
 
