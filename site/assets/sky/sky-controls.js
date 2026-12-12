@@ -118,8 +118,11 @@ export function createChartControls({ chooseDate }) {
     }
   });
 
+  let wasFullscreen = false;
   function updateFullscreen() {
     const active = Boolean(document.fullscreenElement) || root.classList.contains("sky-expanded");
+    if (active !== wasFullscreen) globalThis.nabhastalaUsage?.record(active ? "fullscreen/enter" : "fullscreen/exit");
+    wasFullscreen = active;
     const button = $("full");
     const label = active ? "Exit fullscreen" : "Fullscreen";
     button.setAttribute("aria-label", label);

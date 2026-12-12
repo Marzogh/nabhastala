@@ -202,8 +202,13 @@ function setView(start, days) {
   syncZoom();
   schedule();
 }
-function zoom(factor, anchor = .5) {
+function zoom(factor, anchor = .5, wheel = false) {
   const span = clamp(Math.round(view.days * factor), 14, data.nights.length);
+  if (span !== view.days) {
+    const direction = span < view.days ? "in" : "out";
+    if (wheel) globalThis.nabhastalaUsage?.wheel(direction);
+    else globalThis.nabhastalaUsage?.record("view/zoom-" + direction);
+  }
   setView(view.start + anchor * (view.days - span), span);
 }
 function updateMap() {
@@ -692,6 +697,9 @@ function wireControls() {
     if (event.pointerId !== drag?.id) return;
     const selection = annualSelection;
     const click = !drag.moved && !drag.marker;
+    if (commit && selection && selection.day !== day) globalThis.nabhastalaUsage?.record("night/marker");
+    else if (commit && click) globalThis.nabhastalaUsage?.record("night/chart");
+    else if (commit && view.start !== drag.start) globalThis.nabhastalaUsage?.record("view/pan");
     drag = annualSelection = null;
     clearAnnualNote();
     if (commit && selection && selection.day !== day) selectAnnual(selection);
@@ -714,7 +722,7 @@ function wireControls() {
     event.preventDefault();
     zoom(
       event.deltaY > 0 ? 1.25 : .8,
-      plotPoint(event, annualCanvas, annualBox).x,
+      plotPoint(event, annualCanvas, annualBox).x, true,
     );
   }, { passive: false });
   annualCanvas.addEventListener("keydown", (event) => {
@@ -727,6 +735,9 @@ function wireControls() {
     }[event.key];
     if (action) {
       event.preventDefault();
+      if (event.key === "ArrowLeft" && day > 0) globalThis.nabhastalaUsage?.record("night/prev");
+      if (event.key === "ArrowRight" && day < data.nights.length - 1) globalThis.nabhastalaUsage?.record("night/next");
+      if (event.key === "Home" && view.days < data.nights.length) globalThis.nabhastalaUsage?.record("view/reset");
       action();
     }
   });
@@ -757,6 +768,7 @@ function wireControls() {
   nightCanvas.addEventListener("pointerup", (event) => {
     if (!scrub || !event.isPrimary) return;
     timeAtPointer(event, true);
+    globalThis.nabhastalaUsage?.record("time/chart");
     writePlannerURL();
     $("nightPreview").hidden = true;
     scrub = false;
@@ -771,6 +783,7 @@ function wireControls() {
     }[event.key];
     if (instant === undefined) return;
     event.preventDefault();
+    if (instant !== moment) globalThis.nabhastalaUsage?.record("time/chart");
     setMoment(instant);
     writePlannerURL();
   });

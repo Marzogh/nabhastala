@@ -1,8 +1,10 @@
 {% extends "base.html" %}
 {% block page_head %}
 <link rel="stylesheet" href="{{ asset_prefix }}entry.css">
+{% include "_privacy_style.html" %}
 <script type="module" src="{{ asset_prefix }}homepage.js"></script>
 {% endblock %}
+{% block after_footer %}{% include "_privacy_panel.html" %}{% endblock %}
 {% block content %}
 <section class="intro" aria-labelledby="landing-title">
   <h1 id="landing-title">One sky at three horizons.</h1>

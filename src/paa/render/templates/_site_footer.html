@@ -6,6 +6,9 @@
     <div class="site-footer__meta">
       {% if site_name %}<span{% if sky_sources|default(false) %} id="footerSite"{% endif %}>{{ site_name }}</span>{% endif %}
       {% if year %}<span{% if sky_sources|default(false) %} id="footerYear"{% endif %}>{{ year }}</span>{% endif %}
+      {% if page_class|default == "nabhastala-entry" and not site_name %}
+      <a id="privacy-link" href="#privacy">Privacy</a>
+      {% endif %}
       <a href="https://chipsncode.com/">A Chips’nCode project</a>
       {% if sky_sources|default(false) or planner_sources|default(false) %}<a href="#sources-disclaimers" id="sourcesLink">Sources and methods</a>{% endif %}
     </div>

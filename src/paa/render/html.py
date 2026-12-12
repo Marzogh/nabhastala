@@ -249,7 +249,7 @@ def _copy_static_assets(year_dir: Path, *, shared_sky_root: Path | None = None) 
     static = resources.files("paa.render").joinpath("static")
     with resources.as_file(static) as static_path:
         common_only = (
-            "planetary", "gc-*.js", "gc-planner.css",
+            "usage.js", "usage.js", "planetary", "gc-*.js", "gc-planner.css",
             "entry.css", "almanac-editorial.*", "homepage.js", "today*.js", "today.css", "tools",
         ) if shared_sky_root else ()
         shutil.copytree(

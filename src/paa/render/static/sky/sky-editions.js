@@ -304,7 +304,7 @@ function isBoundaryInstant(time) {
   );
 }
 
-async function setTime(time, historyMethod) {
+async function setTime(time, historyMethod, action) {
   const boundary = isBoundaryInstant(time);
   if (!boundary && !datePicker.supports(site, time)) {
     live = false;
@@ -316,6 +316,8 @@ async function setTime(time, historyMethod) {
   instant = time;
   const date = updateClock().date;
   const year = Number(date.slice(0, 4));
+  if (action === "date") globalThis.nabhastalaUsage?.record("date/" + year);
+  globalThis.nabhastalaUsage?.sky(sites.get(site).slug, year, action === "switch");
   const key = `${site}/${year}/${boundary}`;
   writeURL(historyMethod);
   if (targetEdition === key) {
@@ -500,7 +502,7 @@ function renderReadout(sun) {
     name.append(dot, body.name);
     detail.textContent = p.alt.toFixed(0) + "° high, " + direction(p.az);
     button.append(name, detail);
-    button.addEventListener("click", () => select(body));
+    button.addEventListener("click", () => select(body, "list"));
     list.append(button);
     if (body.id === focused) button.focus({ preventScroll: true });
   }
@@ -558,7 +560,8 @@ function schedule() {
   }
 }
 
-function select(object) {
+function select(object, source = "search") {
+  globalThis.nabhastalaUsage?.object(source, object);
   selected = object.id;
   $("search").value = object.name;
   if (object.kind === "deep") $("deep").checked = true;
@@ -622,7 +625,7 @@ function resumeLive() {
   setTime(Date.now(), "pushState");
 }
 
-function manualInput(date = datePicker.value()) {
+function manualInput(date = datePicker.value(), action = "date") {
   const zone = sites.get(site).zone;
   const choices = localInstants(date, $("time").value, zone);
   stopPlayback();
@@ -642,7 +645,8 @@ function manualInput(date = datePicker.value()) {
   const next =
     choices.find((value) => localTime(value, zone).offset === oldOffset) ??
       choices[0];
-  setTime(next, "pushState");
+  if (action === "clock") globalThis.nabhastalaUsage?.record("time/clock");
+  setTime(next, "pushState", action);
 }
 
 function loadURL() {
@@ -728,7 +732,7 @@ function wireControls() {
       localTime(desired, sites.get(site).zone).date.slice(0, 4),
     );
     live = live && datePicker.supports(site, desired);
-    setTime(datePicker.closest(site, year, desired), "pushState");
+    setTime(datePicker.closest(site, year, desired), "pushState", "switch");
   });
   datePicker.onChange(() => {
     const { zone } = sites.get(site);
@@ -745,15 +749,16 @@ function wireControls() {
           Number(datePicker.value().slice(0, 4)),
           possible[0],
         ),
-        "pushState",
+        "pushState", "date",
       );
     } else {
       manualInput();
     }
   });
-  $("time").addEventListener("change", () => manualInput());
+  $("time").addEventListener("change", () => manualInput(undefined, "clock"));
   $("offset").addEventListener("change", () => {
     live = false;
+    globalThis.nabhastalaUsage?.record("time/offset");
     setTime(Number($("offset").value), "pushState");
   });
   $("now").addEventListener("click", resumeLive);
@@ -785,6 +790,7 @@ function wireControls() {
       event.preventDefault();
       const result = search()[Math.max(0, searchIndex)];
       if (result) select(result);
+      else globalThis.nabhastalaUsage?.record("search/no-match");
     }
     if (["ArrowDown", "ArrowUp"].includes(event.key) && options.length) {
       event.preventDefault();
@@ -804,7 +810,10 @@ function wireControls() {
   $("find").addEventListener("click", () => {
     const result = search()[0];
     if (result) select(result);
-    else toast("No matching objects.");
+    else {
+      globalThis.nabhastalaUsage?.record("search/no-match");
+      toast("No matching objects.");
+    }
   });
   document.addEventListener("click", (event) => {
     if (!event.target.closest(".searchfield")) closeSearch();
@@ -817,7 +826,7 @@ function wireControls() {
       hits.map((hit) => ({ hit, distance: Math.hypot(x - hit.x, y - hit.y) }))
         .filter(({ distance, hit }) => distance < Math.max(tolerance, hit.r + 5 / chartView.transform().scale))
         .sort((a, b) => a.distance - b.distance)[0];
-    if (target) select(target.hit.o);
+    if (target) select(target.hit.o, "chart");
   });
   $("full").addEventListener("click", async () => {
     if (controls.fullscreen()) return;
@@ -837,9 +846,11 @@ function wireControls() {
     url.search = stateParams(true).toString();
     try {
       await navigator.clipboard.writeText(url.href);
+      globalThis.nabhastalaUsage?.record("share/copied");
       toast("Chart link copied.");
     } catch {
       $("shareLink").value = url.href;
+      globalThis.nabhastalaUsage?.record("share/manual-dialog");
       $("shareDialog").showModal();
       $("shareLink").select();
     }

@@ -8,6 +8,16 @@ export function createChartView(canvas, redraw) {
   const pointers = new Map();
   let scale = 1, x = 0, y = 0;
   let dragged = false;
+  let gesture;
+  const snapshot = () => ({ scale, x, y });
+  function report(before, wheel = false) {
+    if (!before) return;
+    if (before.scale !== scale) {
+      const direction = scale > before.scale ? "in" : "out";
+      if (wheel) globalThis.nabhastalaUsage?.wheel(direction);
+      else globalThis.nabhastalaUsage?.record("view/zoom-" + direction);
+    } else if (before.x !== x || before.y !== y) globalThis.nabhastalaUsage?.record("view/pan");
+  }
 
   function point(event) {
     const rect = canvas.getBoundingClientRect();
@@ -54,11 +64,14 @@ export function createChartView(canvas, redraw) {
   canvas.addEventListener("wheel", (event) => {
     event.preventDefault();
     const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? canvas.clientHeight : 1;
+    const before = snapshot();
     zoomTo(scale * Math.exp(-event.deltaY * unit * .0015), point(event));
+    report(before, true);
   }, { passive: false });
 
   canvas.addEventListener("pointerdown", (event) => {
     if (event.button !== 0 || pointers.size >= 2) return;
+    if (!pointers.size) gesture = snapshot();
     if (!pointers.size) dragged = false;
     else dragged = true;
     const position = point(event);
@@ -85,18 +98,23 @@ export function createChartView(canvas, redraw) {
   });
   for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
     canvas.addEventListener(type, (event) => {
-      pointers.delete(event.pointerId);
+      if (!pointers.delete(event.pointerId)) return;
+      if (type !== "pointerup") gesture = null;
+      if (!pointers.size) report(gesture);
       if (!pointers.size) canvas.removeAttribute("data-dragging");
     });
   }
 
   canvas.addEventListener("keydown", (event) => {
+    const before = snapshot();
     const moves = { ArrowLeft: [32, 0], ArrowRight: [-32, 0], ArrowUp: [0, 32], ArrowDown: [0, -32] };
     if (event.key === "+" || event.key === "=") zoomTo(scale * 1.25);
     else if (event.key === "-") zoomTo(scale / 1.25);
     else if (event.key === "0") zoomTo(1);
     else if (scale > 1 && Object.hasOwn(moves, event.key)) pan(...moves[event.key]);
     else return;
+    if (event.key === "0" && before.scale !== scale) globalThis.nabhastalaUsage?.record("view/reset");
+    else report(before);
     event.preventDefault();
   });
 

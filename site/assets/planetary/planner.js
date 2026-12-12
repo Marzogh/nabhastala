@@ -351,11 +351,16 @@ function selectIndex(i, makeVisible = false) {
     renderAnnual();
   } else renderSelection();
 }
-function zoom(change, anchor = selected) {
+function zoom(change, anchor = selected, wheel = false) {
   let old = count, oldStart = start;
   count = change > 0
     ? Math.max(7, Math.ceil(count / 2))
     : Math.min(TOTAL, count * 2);
+  if (count !== old) {
+    const direction = count < old ? "in" : "out";
+    if (wheel) globalThis.nabhastalaUsage?.wheel(direction);
+    else globalThis.nabhastalaUsage?.record("view/zoom-" + direction);
+  }
   let f = clamp((anchor - oldStart) / Math.max(1, old - 1), 0, 1);
   start = clamp(Math.round(anchor - f * (count - 1)), 0, TOTAL - count);
   renderAnnual();
@@ -425,12 +430,15 @@ function endAnnualDrag(e) {
 annual.addEventListener("pointerup", (e) => {
   if (drag?.id !== e.pointerId) return;
   const moved = drag.moved;
+  if (moved && drag.date && drag.selected !== selected) globalThis.nabhastalaUsage?.record("date/marker");
+  if (moved && !drag.date && drag.start !== start) globalThis.nabhastalaUsage?.record("view/pan");
   endAnnualDrag(e);
   if (!moved) {
     const r = annual.getBoundingClientRect();
     planet = names[
       clamp(Math.floor((e.clientY - r.top - geom.top) / geom.row), 0, 6)
     ];
+    globalThis.nabhastalaUsage?.record("chart/" + planet);
     selectIndex(start + (e.clientX - r.left) / r.width * (count - 1));
   }
 });
@@ -442,7 +450,7 @@ annual.addEventListener("wheel", (e) => {
     const r = annual.getBoundingClientRect();
     zoom(
       e.deltaY < 0 ? 1 : -1,
-      start + (e.clientX - r.left) / r.width * (count - 1),
+      start + (e.clientX - r.left) / r.width * (count - 1), true,
     );
   }
 }, { passive: false });
@@ -1194,7 +1202,10 @@ $("tracks").addEventListener("pointermove", (e) => {
   if (draggingTrack) trackPointer(e);
 });
 for (const ev of ["pointerup", "pointercancel"]) {
-  $("tracks").addEventListener(ev, () => draggingTrack = false);
+  $("tracks").addEventListener(ev, () => {
+    if (draggingTrack && ev === "pointerup") globalThis.nabhastalaUsage?.record("satellites/" + current + "/time/tracks");
+    draggingTrack = false;
+  });
 }
 
 let activeObject = null, fieldPoints = [], referenceReturn = null;
@@ -1274,12 +1285,16 @@ function positionObjectPop(p) {
 }
 function selectObject(n) {
   if (!OBJECT_REFERENCE[n]) return;
+  globalThis.nabhastalaUsage?.record("inspect/" + n);
   activeObject = n;
   refreshObjectPop();
 }
 function openReference(n, returnTo) {
   const ref = OBJECT_REFERENCE[n];
   if (!ref) return;
+  const source = { popMore: "more", planetInfo: "planet", parentInfo: "parent" }[returnTo?.id]
+    || (returnTo?.closest("#moonKey") ? "key" : "table");
+  globalThis.nabhastalaUsage?.record("info/" + source + "/" + n);
   referenceReturn = returnTo || document.activeElement;
   $("referenceTitle").textContent = n;
   $("referenceKind").textContent = ref.kind;
@@ -1386,6 +1401,7 @@ let eyepieceExpanded = false,
 function setEyepieceExpanded(on) {
   if (on === eyepieceExpanded) return;
   const panel = $("eyepiecePanel"), trigger = $("expandEyepiece");
+  globalThis.nabhastalaUsage?.record("satellites/" + current + "/expanded/" + (on ? "on" : "off"));
   eyepieceExpanded = on;
   if (on) {
     previousFocus = document.activeElement;

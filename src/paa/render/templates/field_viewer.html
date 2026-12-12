@@ -8,6 +8,8 @@
     <link rel="icon" type="image/png" sizes="32x32" href="../assets/brand/favicon-32.png">
     <link rel="icon" type="image/png" sizes="192x192" href="../assets/brand/icon-192.png">
     <link rel="stylesheet" href="../assets/styles.css">
+{% include "_privacy_style.html" %}
+    <script defer src="../../../assets/usage.js"></script>
     <script>
       try {
         const theme = localStorage.getItem("nabhastala-theme");
@@ -70,9 +72,11 @@
         <nav class="field-viewer-actions" aria-label="PDF actions">
           <a href="{{ pdf_href }}">Open PDF directly</a>
           <a href="{{ pdf_href }}" download>Download PDF</a>
+          <a id="privacy-link" href="#privacy">Privacy</a>
         </nav>
       </header>
       <iframe src="{{ pdf_href }}" title="{{ year }} {{ cover }} field edition PDF"></iframe>
     </main>
+{% include "_privacy_panel.html" %}
   </body>
 </html>

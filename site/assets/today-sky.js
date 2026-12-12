@@ -72,8 +72,9 @@ export function createTodaySky({ site, zone, base, editions, changed }) {
     return url;
   }
 
-  function select(id) {
+  function select(id, source = "search") {
     if (!resources?.catalogue.has(id)) return;
+    globalThis.nabhastalaUsage?.object(source, resources.catalogue.get(id));
     selected = id;
     search.value = "";
     showSearch();
@@ -121,6 +122,7 @@ export function createTodaySky({ site, zone, base, editions, changed }) {
     }
     if (event.key === "Enter") {
       if (matches.length) select(matches[Math.max(0, current)].id);
+      else globalThis.nabhastalaUsage?.record("search/no-match");
       event.preventDefault();
     }
     if (!matches.length || !["ArrowDown", "ArrowUp"].includes(event.key)) {
@@ -140,6 +142,7 @@ export function createTodaySky({ site, zone, base, editions, changed }) {
   });
   $("find").addEventListener("click", () => {
     if (matches.length) select(matches[Math.max(0, current)].id);
+    else globalThis.nabhastalaUsage?.record("search/no-match");
     search.focus();
   });
   document.addEventListener("pointerdown", (event) => {
@@ -212,7 +215,7 @@ export function createTodaySky({ site, zone, base, editions, changed }) {
       name.append(dot, body.name);
       detail.textContent = `${p.alt.toFixed(0)}° high, ${direction(p.az)}`;
       button.append(name, detail);
-      button.addEventListener("click", () => select(body.id));
+      button.addEventListener("click", () => select(body.id, "list"));
       return button;
     }));
     if (!positions.length) {
@@ -308,7 +311,7 @@ export function createTodaySky({ site, zone, base, editions, changed }) {
     const hit = hits.map((h) => [h, Math.hypot(x - h.x, y - h.y)])
       .filter(([h, distance]) => distance < Math.max(9, h.r + 5))
       .sort((a, b) => a[1] - b[1])[0];
-    if (hit) select(hit[0].o.id);
+    if (hit) select(hit[0].o.id, "chart");
   });
   new ResizeObserver(schedule).observe(canvas.parentElement);
   new MutationObserver(schedule).observe(document.documentElement, {

@@ -166,6 +166,18 @@ def test_landing_page_lists_horizons_and_available_local_editions(tmp_path: Path
     html = landing.read_text(encoding="utf-8")
 
     assert landing == render_landing_html(tmp_path / "output")
+    root = landing.parent
+    assert (root / "assets" / "usage.js").is_file()
+    for page in root.rglob("*.html"):
+        markup = page.read_text(encoding="utf-8")
+        if 'name="generator" content="Nabhastala"' not in markup:
+            continue
+        parser = _LandmarkParser()
+        parser.feed(markup)
+        assert "privacy-title" in parser.ids, page
+        assert ("privacy-link" if page == landing else "sources-disclaimers") in parser.ids, page
+        prefix = "../" * (len(page.relative_to(root).parts) - 1)
+        assert markup.count(f'src="{prefix}assets/usage.js"') == 1, page
     assert 'href="se_qld/">South East Queensland</a>' in html
     assert "Southern Tasmania" in html
     assert "Malabar Coast" in html

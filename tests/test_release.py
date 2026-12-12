@@ -95,6 +95,8 @@ def test_release_assembles_stable_routes_without_private_build_files(
         pdf = f"../../../../downloads/nabhastala-2026-se-qld-{filename}"
         assert '<link rel="icon" type="image/png" sizes="32x32" href="../assets/brand/favicon-32.png">' in html
         assert f'<iframe src="{pdf}" title=' in html
+        assert 'src="../../../../assets/usage.js"' in html
+        assert 'href="#privacy"' in html and 'id="privacy-title"' in html
         assert f'<a href="{pdf}" download>Download PDF</a>' in html
         assert 'href="../index.html#downloads"' in html
     assert f'href="../{photo}"' in (annual.parent / "data/index.html").read_text()

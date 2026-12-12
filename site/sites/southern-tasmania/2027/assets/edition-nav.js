@@ -65,6 +65,7 @@ async function enableNavigation(controls) {
       } else target.searchParams.set(key, value);
     }
     target.hash = here.hash;
+    globalThis.nabhastalaUsage?.record("switch/" + edition.site.replaceAll("_", "-") + "/" + edition.year);
     location.assign(target);
   }
 
